@@ -25,6 +25,7 @@ export const COPY = {
     'facet-charcoal': '暖炭',
     'facet-crystal': '晶石',
     'facet-alabaster': '雪石',
+    'vial.setting': '上下文水波试管',
     'vial.label': '上下文已用',
     'vial.title': '上下文明细',
     'vial.used': '上下文已用',
@@ -57,6 +58,7 @@ export const COPY = {
     'facet-charcoal': 'Charcoal',
     'facet-crystal': 'Crystal',
     'facet-alabaster': 'Alabaster',
+    'vial.setting': 'Context wave vial',
     'vial.label': 'Context used',
     'vial.title': 'Context details',
     'vial.used': 'Context used',
@@ -91,6 +93,13 @@ const ROW_CSS = [
   '.facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}',
   '.facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}',
   '.facet-seg button:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
+  '.facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}',
+  '.facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}',
+  '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
+  '.facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}',
+  '.facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-on-color,#fff)}',
+  '.facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+  '@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before{transition:none}}',
 ].join('')
 
 /**
@@ -98,7 +107,7 @@ const ROW_CSS = [
  * @returns 偏好对象，读取失败时给默认值。
  */
 function readPrefs() {
-  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft' }
+  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', vialEnabled: true }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
@@ -107,6 +116,7 @@ function readPrefs() {
       palette: typeof parsed.palette === 'string' ? parsed.palette : fallback.palette,
       accent: typeof parsed.accent === 'string' ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
+      vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
     }
   } catch {
     return fallback
@@ -273,7 +283,7 @@ export function createController(ctx) {
   const themeDisposer = ctx.on('theme/change', onThemeChange)
 
   return {
-    get: () => ({ palette: prefs.palette, accent: prefs.accent, radius: prefs.radius }),
+    get: () => ({ ...prefs }),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -292,6 +302,12 @@ export function createController(ctx) {
       prefs.radius = id
       commit()
     },
+    setVialEnabled(enabled) {
+      if (prefs.vialEnabled === enabled) return
+      prefs.vialEnabled = enabled
+      writePrefs(prefs)
+      listeners.forEach(listener => listener())
+    },
     sync,
     dispose() {
       window.clearTimeout(reassert)
@@ -307,7 +323,7 @@ export function createController(ctx) {
 
 export function createFacetRow(React) {
   /**
-   * 设置页 General 分区的一行：配色 / 强调色 / 圆角。
+   * 设置页 General 分区的皮肤控件。
    * @param props - 本插件自己注入的面。
    * @returns 行元素树。
    */
@@ -411,6 +427,18 @@ export function createFacetRow(React) {
               ),
             ),
           ),
+        ),
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            className: 'facet-switch',
+            role: 'switch',
+            'aria-checked': prefs.vialEnabled,
+            onClick: () => controller.setVialEnabled(!controller.get().vialEnabled),
+          },
+          t('vial.setting'),
+          React.createElement('span', { className: 'facet-switch-track', 'aria-hidden': true }),
         ),
       ),
     )
