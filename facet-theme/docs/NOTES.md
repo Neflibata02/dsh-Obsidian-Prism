@@ -144,3 +144,87 @@ list slot "<name>" already has an entry with id "<id>"
 另：`--dsw-alias-separator-primary` 在宿主 CSS 里查不到定义，弹层里的分隔线实际不生效，不用管。
 
 ---
+## 十、只读探测：毛玻璃/光影挂载点 + 像素宠状态数据源（2026-12-01）
+
+> 方法：只读解包 `app.asar` 到 `/tmp/probe`（tsx/ts/css 源码），逐条核对选择器与 token 消费点；**未修改 `client.js`**。路径前缀均为 `/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/`。
+
+### 10.1 结论先行
+
+- 插件能安全写的通道只有一条：**`document.body` 上的 `--dsw-*` 自定义属性**（`ui-layout/src/client/theme-presenter.ts:69-92` 把 `snapshot.active.tokens` 写进 body 的 inline style）。这也意味着卸载/切回宿主主题时会逐条 removeProperty，天然可清除。
+- 宿主**没有开放全局样式注入**：没有"往 head 插一段 CSS"的官方入口。因此"给侧栏 / 主对话区 / composer 卡叠 `backdrop-filter`"没有受支持通道——只能改宿主 CSS 选择器（属于 DOM 注入，违反本项目 AGENTS.md 的"禁止 DOM 暴力注入"）。
+- 有 token 通道的只有三样：**填充色**（各区域各自的 fill token）、**描边/阴影**（elevation 三件套 + border 系列）、**菜单类表面的模糊**（`--dsw-menu-backdrop-filter`）。
+
+### 10.2 四个区域的挂载点矩阵（token + 语义属性）
+
+| 区域 | 表面填充 token | 描边/阴影 | 模糊 | 语义属性（宿主内部） | 源码 |
+|---|---|---|---|---|---|
+| 侧边栏 | `--dsw-specific-sidebar-fill` | `--dsw-elevation-stroke-color`（默认 `--dsw-alias-border-l4`） | **无**（macOS 是原生 vibrancy，不是 CSS blur） | `html[data-platform='darwin']`（tint/wash 只在该分支生效）、`[data-sidebar-drawer]` | `ui-sidebar/src/client/SidebarRoot.module.css:19`；`ui-layout/src/client/AppFrame.module.css:136`；`ui-theme/src/styles/design-platform.css:486-512` |
+| 主对话区 | `--dsw-alias-bg-base` | 同上 | **无** | `[data-conversation-region="chat"]`、`[data-conversation-scroll]` | `ui-conversation/src/client/skeleton/ConversationRoot.module.css:7`；`ConversationContent.tsx:196` |
+| composer 卡片 | `--dsw-specific-input-major` | 该规则把 `--dsw-elevation-stroke-color` 重绑为 `--dsw-alias-border-l2`；阴影 `--dsw-elevation-soft` | **无** | `[data-composer-seat]`（含 `data-conversation-region="composer"`）、`[data-composer-dock]` | `ui-conversation/src/client/skeleton/InputBar.module.css:60-71`；`ConversationContent.tsx:185`；`InputBar.tsx:596` |
+| 弹层 / 菜单 | `--dsw-specific-menu`（macOS 被两条平台规则写死成 rgba，必须单独覆盖） | 阴影 `--dsw-elevation-prominent`；描边重绑 `--dsw-alias-border-l1` | `--dsw-menu-backdrop-filter`（默认 `blur(40px) saturate(150%)`） | `[data-menu-material]`（暗色下把描边重绑 l3） | `ContextMeter.module.css:52-63`；`chat/stat-dialog.module.css:16-19`；`TodoPanel.module.css:25`；`QueueDock.module.css:44`；`gradient-shadow-text.css:17-40` |
+
+补充：`[data-composer-dock]` 是 dock 容器（我们插槽的父节点）；`[data-chat-motion]` 是流式动画范围；`html[data-ds-theme-source]` 记录当前主题来源（`theme-presenter.ts:28`）；`body[data-ds-dark-theme]` 是明暗总开关。
+
+### 10.3 光影能"间接"做到什么程度
+
+- **elevation 三件套是逐元素派生的**：`body, body *` 规则各自用 `var(--dsw-elevation-stroke-color)` 算 `--dsw-elevation-stroke/panel/prominent/soft`（`gradient-shadow-text.css:31-40`）。所以插件改 `--dsw-elevation-stroke-color` 或 `--dsw-alias-border-l1..l4`，会全站影响"发丝高光边"；但**不能按元素给不同描边**（重绑权在组件自己手里）。
+- 侧栏"玻璃"= macOS 原生 vibrancy + tint/wash token；能调的只有 `--dsw-specific-sidebar-tint`、`--dsw-specific-sidebar-fill`、`--dsw-specific-sidebar-wash-*`，改不出 CSS blur。
+- 想让弹层更"雾"：改 `--dsw-menu-backdrop-filter`（支持，且只影响菜单类表面）。`--dsw-mask-blur` 是遮挡层专用，默认 `none`。
+- 想要 composer 卡磨砂：**没有 token**；只能改宿主 CSS（不支持）。
+
+### 10.4 顺手发现的配色缺口
+
+- 四套配色都**没有**覆盖 `--dsw-specific-input-major`（composer 卡填充，`design-platform.css:314/465`），所以卡片仍是宿主默认色，与配色不一致。建议后续补（暗色：略高于 `bg-layer-1`；明色：`#FFFFFF`）。
+- `--dsw-specific-sidebar-tint` 我们给了纯色，但宿主在 macOS 上用它做渐变 wash（`AppFrame.module.css:136`），纯色会让侧栏顶部渐变变平——属观感取舍，不是错误。
+
+### 10.5 像素宠状态数据源（精确路径）
+
+先排除一个误区：**run state 没有 projection key**。`SessionProjectionMap` 里只有 `conversationContinuation` / `sessionListMetadata` / `imageLimits`（`api-session-controller/src/types.ts:18-29`）加上 token 三兄弟（`dsh-token-meter/src/projection.ts:71-78`），没有 `status`/`activity`。所以不能用 `useProjection` 取运行状态。
+
+可用 hook（`conversation.composer.dock` 的标准 props 里都已提供，见 slot 目录）：
+
+| 需求 | 精确写法 | 类型 / 依据 |
+|---|---|---|
+| 是否在跑 | `useSession(s => s.running)` | `boolean`，`SessionSnapshot.running`（`api-session-controller/src/client/contract/snapshot.ts:73`） |
+| 同上（全局口径） | `useSessionStatus(map => map.get(sessionId)?.running)` | `boolean 或 undefined`，`SessionStatus.running`（`ui-session/src/client/index.ts:60-72`，`GlobalStandardProps`） |
+| 错误 | `useSession(s => s.promptError)` / `useSession(s => s.lastAgentError)` | `PromptError 或 null` / `string 或 null`（snapshot.ts:63-66, 89） |
+| 首轮未落地 | `useSession(s => s.awaitingFirstTurn)` | boolean（snapshot.ts:93） |
+| 历史加载态 | `useSession(s => s.openState)` / `s.historyLoadStatus` | `'cold' / 'loading' / 'open' / 'error'`（snapshot.ts:60, 86） |
+| thinking vs streaming | `useChat(chat => …)` 扫描节点 | 见下 |
+
+细粒度做法（已核对类型）：
+
+```js
+const live = useChat(chat => {
+  const running = chat.nodes.values().filter(
+    node => node.kind === 'assistant-step' && node.data.status === 'running',
+  )
+  if (running.length === 0) return null
+  const blocks = running[running.length - 1].data.blocks
+  return {
+    hasText: blocks.some(block => block.kind === 'text'),
+    hasReasoning: blocks.some(block => block.kind === 'reasoning'),
+    hasRunningTool: blocks.some(block => block.kind === 'tool-call'),
+  }
+})
+```
+
+- `ChatSnapshot.nodes` 是 `ChatNodeStore`，`values()` 返回全部节点（`ui-chat/src/client/contract/snapshot.ts:33-55`）。
+- assistant 节点 kind = `'assistant-step'`，`data.status` 三态 `running | settled | interrupted`，`data.blocks` 里 block kind = `text | reasoning | image | tool-call | other`（`ui-chat/.../contract/chat-nodes.ts:37-46`；`ui-conversation/.../contract/records.ts:34-39`）。
+- 注意：`useChat` 在 hero（无会话）阶段可能给空快照，组件要兜底 null。
+
+### 10.6 可直接落地的状态机
+
+```
+idle      = !running && !error
+error     = !running && (promptError !== null || lastAgentError !== null)
+thinking  = running && live !== null && live.hasReasoning && !live.hasText
+streaming = running && live !== null && live.hasText
+tool      = running && live !== null && live.hasRunningTool
+```
+
+### 10.7 风险与未核实
+
+- `[data-menu-material]` 只在主题 CSS 里被消费（`gradient-shadow-text.css:23`），本次解包范围内没找到设置方（应在 `ui-primitives` / `ui-context-menu`），要用它得再解包确认。
+- 上述 `data-*` 属性都是宿主内部实现，**不是契约**；升级可能改名。真正的契约只有 `exportInspectTokens()` 能列出的 token 名。
+- 本轮未改动 `client.js`；只读解包目录 `/tmp/probe` 可随时删除。
