@@ -1,18 +1,23 @@
 import { ACCENTS, RADII, THEMES } from './themes.js'
+import { GLASS_LEVELS, glassTokens } from './glass.js'
 
 /** 浏览器侧偏好键；主题 id 进不了宿主内置 schema，所以选择由本插件自己保存。 */
 const PREF_KEY = 'facet-theme:prefs'
-/** overrideTokens 的图层身份（动态包会被门面钉成包 id，因此 accent 与圆角合并成一层）。 */
+/** 动态包的图层身份会被门面钉成包 id，三个外观设置共用一层。 */
 const LAYER_SOURCE = 'facet-theme/layers'
 
 /** 设置行文案；跟随宿主语言，缺条目回退英文。 */
 export const COPY = {
   zh: {
     title: '皮肤',
-    desc: '四套暗/明配色，强调色与圆角随点随生效。',
+    desc: '选择配色后可调整强调色、圆角与光学磨砂。',
     palette: '配色',
     accent: '强调色',
     radius: '圆角',
+    glass: '光学磨砂',
+    'glass.off': '关闭',
+    'glass.standard': '标准',
+    'glass.strong': '强化',
     auto: '跟随宿主',
     cobalt: '钴蓝',
     iris: '鸢紫',
@@ -41,10 +46,14 @@ export const COPY = {
   },
   en: {
     title: 'Skin',
-    desc: 'Four dark and light palettes; accent and corner radius apply instantly.',
+    desc: 'Choose a palette to adjust its accent, corners, and optical glass.',
     palette: 'Palette',
     accent: 'Accent',
     radius: 'Corners',
+    glass: 'Optical glass',
+    'glass.off': 'Off',
+    'glass.standard': 'Standard',
+    'glass.strong': 'Enhanced',
     auto: 'Host default',
     cobalt: 'Cobalt',
     iris: 'Iris',
@@ -90,7 +99,8 @@ const ROW_CSS = [
   '.facet-seg button{box-sizing:border-box;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}',
   '.facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}',
   '.facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}',
-  '.facet-seg button:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
+  '.facet-seg button:hover:not(:disabled):not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
+  '.facet-dot:disabled,.facet-seg button:disabled{cursor:default;opacity:.5}',
 ].join('')
 
 /**
@@ -98,15 +108,16 @@ const ROW_CSS = [
  * @returns 偏好对象，读取失败时给默认值。
  */
 function readPrefs() {
-  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft' }
+  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', glass: 'off' }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw)
     return {
-      palette: typeof parsed.palette === 'string' ? parsed.palette : fallback.palette,
+      palette: THEMES.some(theme => theme.id === parsed.palette) ? parsed.palette : fallback.palette,
       accent: typeof parsed.accent === 'string' ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
+      glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
     }
   } catch {
     return fallback
@@ -135,7 +146,7 @@ export function translator(ctx) {
     let id = 'en'
     try {
       const snapshot = ctx.locale.getLocale()
-      id = String(snapshot && (snapshot.id || snapshot.locale) || 'en')
+      id = String(snapshot?.active || snapshot?.id || snapshot?.locale || 'en')
     } catch {
       /* 用英文 */
     }
@@ -206,11 +217,9 @@ export function createController(ctx) {
     }
   }
 
-  /** 把配色偏好写进主题服务；「跟随宿主」时还原宿主自己的明暗偏好。 */
+  /** 把配色偏好写进主题服务。 */
   function syncPalette() {
-    if (prefs.palette === 'auto') return
-    if (!isFacet(prefs.palette)) return
-    if (activeId() === prefs.palette) return
+    if (prefs.palette === 'auto' || activeId() === prefs.palette) return
     rememberHostPreference()
     ownWrite = true
     try {
@@ -222,22 +231,32 @@ export function createController(ctx) {
     }
   }
 
-  /** 把强调色 + 圆角合并成一层，整体替换（同一 source 重复调用即整层替换）。 */
+  function clearLayer() {
+    const dispose = layerDisposer
+    layerDisposer = null
+    dispose?.()
+  }
+
+  /** 仅在选定的 Facet 主题激活时安装覆盖层。 */
   function syncLayer() {
-    const accent = ACCENTS.find(item => item.id === prefs.accent)
-    const radius = RADII.find(item => item.id === prefs.radius)
-    const tokens = Object.assign({}, accent ? accent.tokens : {}, radius ? radius.tokens : {})
-    const present = Object.keys(tokens).length > 0
-    if (layerDisposer) {
-      layerDisposer()
-      layerDisposer = null
+    const id = activeId()
+    const theme = THEMES.find(item => item.id === id && item.id === prefs.palette)
+    if (!theme) return clearLayer()
+
+    const tokens = {
+      ...ACCENTS.find(item => item.id === prefs.accent)?.tokens,
+      ...RADII.find(item => item.id === prefs.radius)?.tokens,
+      ...glassTokens(theme, prefs.glass),
     }
-    if (!present) return
+    if (Object.keys(tokens).length === 0) return clearLayer()
+
+    const dispose = layerDisposer
     try {
       layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens)
     } catch {
       layerDisposer = null
     }
+    dispose?.()
   }
 
   /** 应用全部偏好。 */
@@ -255,16 +274,20 @@ export function createController(ctx) {
 
   // 宿主启动时会异步 adopt 自己的持久偏好，可能盖掉刚写的配色；短窗口内补写一次。
   const reassert = window.setTimeout(() => {
-    if (!ownWrite && prefs.palette !== 'auto' && !isFacet(activeId())) syncPalette()
+    if (prefs.palette !== 'auto' && activeId() !== prefs.palette) sync()
     watchExternal = true
   }, 400)
 
   /** 用户在宿主 Appearance 行改用内置明暗时，把本插件退回「跟随宿主」。 */
   function onThemeChange() {
-    if (!watchExternal || ownWrite) return
-    if (prefs.palette === 'auto' || !isFacet(prefs.palette)) return
+    if (ownWrite || prefs.palette === 'auto') return
     const id = activeId()
     if (id === prefs.palette || id === '') return
+    // 等当前快照完成派发，避免主题 presenter 用旧快照盖回已移除的 token。
+    queueMicrotask(() => {
+      if (activeId() !== prefs.palette) clearLayer()
+    })
+    if (!watchExternal) return
     prefs.palette = 'auto'
     writePrefs(prefs)
     listeners.forEach(listener => listener())
@@ -273,15 +296,17 @@ export function createController(ctx) {
   const themeDisposer = ctx.on('theme/change', onThemeChange)
 
   return {
-    get: () => ({ palette: prefs.palette, accent: prefs.accent, radius: prefs.radius }),
+    get: () => ({ ...prefs }),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
     setPalette(id) {
-      // 切回「跟随宿主」要把宿主偏好写回去，否则界面不动、只有按钮高亮。
-      if (id === 'auto') restoreHostPreference()
       prefs.palette = id
+      if (id === 'auto') {
+        clearLayer()
+        if (isFacet(activeId())) restoreHostPreference()
+      }
       commit()
     },
     setAccent(id) {
@@ -292,28 +317,31 @@ export function createController(ctx) {
       prefs.radius = id
       commit()
     },
+    setGlass(id) {
+      prefs.glass = id
+      commit()
+    },
     sync,
     dispose() {
       window.clearTimeout(reassert)
       themeDisposer()
       listeners.clear()
-      if (layerDisposer) {
-        layerDisposer()
-        layerDisposer = null
-      }
+      clearLayer()
+      if (isFacet(activeId())) restoreHostPreference()
     },
   }
 }
 
 export function createFacetRow(React) {
   /**
-   * 设置页 General 分区的一行：配色 / 强调色 / 圆角。
+   * 设置页 General 分区的一行：配色 / 强调色 / 圆角 / 光学磨砂。
    * @param props - 本插件自己注入的面。
    * @returns 行元素树。
    */
   return function FacetRow({ controller, t }) {
     const [prefs, setPrefs] = React.useState(controller.get())
     React.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller])
+    const followsHost = prefs.palette === 'auto'
 
     const palette = [{ id: 'auto', title: t('auto'), swatch: null }].concat(
       THEMES.map(theme => ({
@@ -381,6 +409,7 @@ export function createFacetRow(React) {
               key: item.id,
               type: 'button',
               className: 'facet-dot',
+              disabled: followsHost,
               'aria-pressed': prefs.accent === item.id,
               title: item.title,
               'aria-label': item.title,
@@ -397,17 +426,40 @@ export function createFacetRow(React) {
           React.createElement('span', { className: 'facet-key' }, t('radius')),
           React.createElement(
             'div',
-            { className: 'facet-seg' },
+            { className: 'facet-seg', role: 'group', 'aria-label': t('radius') },
             radii.map(item =>
               React.createElement(
                 'button',
                 {
                   key: item.id,
                   type: 'button',
+                  disabled: followsHost,
                   'aria-pressed': prefs.radius === item.id,
                   onClick: () => controller.setRadius(item.id),
                 },
                 item.title,
+              ),
+            ),
+          ),
+        ),
+        React.createElement(
+          'div',
+          { className: 'facet-row' },
+          React.createElement('span', { className: 'facet-key' }, t('glass')),
+          React.createElement(
+            'div',
+            { className: 'facet-seg', role: 'group', 'aria-label': t('glass') },
+            GLASS_LEVELS.map(id =>
+              React.createElement(
+                'button',
+                {
+                  key: id,
+                  type: 'button',
+                  disabled: followsHost,
+                  'aria-pressed': prefs.glass === id,
+                  onClick: () => controller.setGlass(id),
+                },
+                t(`glass.${id}`),
               ),
             ),
           ),
