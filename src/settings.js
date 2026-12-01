@@ -38,6 +38,7 @@ export const COPY = {
     'vial.cacheHit': '缓存命中',
     'vial.total': '总用量',
     'effort.label': '推理',
+    'pet.label': '像素伙伴',
   },
   en: {
     title: 'Skin',
@@ -70,6 +71,7 @@ export const COPY = {
     'vial.cacheHit': 'Cache hit',
     'vial.total': 'Total',
     'effort.label': 'Effort',
+    'pet.label': 'Pixel companion',
   },
 }
 
@@ -91,6 +93,7 @@ const ROW_CSS = [
   '.facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}',
   '.facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}',
   '.facet-seg button:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
+  '.facet-pet-toggle{cursor:pointer;accent-color:var(--dsw-alias-brand-primary)}',
 ].join('')
 
 /**
@@ -98,7 +101,7 @@ const ROW_CSS = [
  * @returns 偏好对象，读取失败时给默认值。
  */
 function readPrefs() {
-  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft' }
+  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', showPet: true }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
@@ -107,6 +110,7 @@ function readPrefs() {
       palette: typeof parsed.palette === 'string' ? parsed.palette : fallback.palette,
       accent: typeof parsed.accent === 'string' ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
+      showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
     }
   } catch {
     return fallback
@@ -135,7 +139,7 @@ export function translator(ctx) {
     let id = 'en'
     try {
       const snapshot = ctx.locale.getLocale()
-      id = String(snapshot && (snapshot.id || snapshot.locale) || 'en')
+      id = String(snapshot && (snapshot.active || snapshot.id || snapshot.locale) || 'en')
     } catch {
       /* 用英文 */
     }
@@ -246,10 +250,10 @@ export function createController(ctx) {
     syncLayer()
   }
 
-  /** 落盘 + 应用 + 通知行控件。 */
-  function commit() {
+  /** 落盘、应用主题偏好并通知控件。 */
+  function commit({ syncTheme = true } = {}) {
     writePrefs(prefs)
-    sync()
+    if (syncTheme) sync()
     listeners.forEach(listener => listener())
   }
 
@@ -273,7 +277,7 @@ export function createController(ctx) {
   const themeDisposer = ctx.on('theme/change', onThemeChange)
 
   return {
-    get: () => ({ palette: prefs.palette, accent: prefs.accent, radius: prefs.radius }),
+    get: () => ({ ...prefs }),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -292,6 +296,10 @@ export function createController(ctx) {
       prefs.radius = id
       commit()
     },
+    setPetVisible(visible) {
+      prefs.showPet = visible
+      commit({ syncTheme: false })
+    },
     sync,
     dispose() {
       window.clearTimeout(reassert)
@@ -307,7 +315,7 @@ export function createController(ctx) {
 
 export function createFacetRow(React) {
   /**
-   * 设置页 General 分区的一行：配色 / 强调色 / 圆角。
+   * 设置页 General 分区的一行：配色 / 强调色 / 圆角 / 像素伙伴。
    * @param props - 本插件自己注入的面。
    * @returns 行元素树。
    */
@@ -411,6 +419,18 @@ export function createFacetRow(React) {
               ),
             ),
           ),
+        ),
+        React.createElement(
+          'label',
+          { className: 'facet-row' },
+          React.createElement('span', { className: 'facet-key' }, t('pet.label')),
+          React.createElement('input', {
+            className: 'facet-pet-toggle',
+            type: 'checkbox',
+            role: 'switch',
+            checked: prefs.showPet,
+            onChange: event => controller.setPetVisible(event.currentTarget.checked),
+          }),
         ),
       ),
     )

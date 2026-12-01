@@ -2,6 +2,7 @@ import { THEMES } from './themes.js'
 import { COPY, createController, createFacetRow, translator } from './settings.js'
 import { createVialCell } from './vial.js'
 import { createEffortSlider } from './reasoning.js'
+import { createPet } from './pet.js'
 
 const React = require('react')
 const { createPortal } = require('react-dom')
@@ -10,6 +11,7 @@ const LOCALE_NS = 'facet-theme'
 const FacetRow = createFacetRow(React)
 const VialCell = createVialCell(React, createPortal)
 const EffortSlider = createEffortSlider(React)
+const Pet = createPet(React)
 
 const plugin = {
   inject: ['theme', 'slots', 'locale'],
@@ -46,6 +48,11 @@ const plugin = {
       ctx,
       t: typeof props.t === 'function' ? props.t : t,
     }))))
+
+    ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register(
+      { name: 'conversation.composer.dock', id: 'facet-pixel-pet', order: 2 },
+      props => React.createElement(Pet, { ...props, controller, t }),
+    ))
 
     ctx.slots.inject('settings.general.item', () => ctx.slots.register(
       { name: 'settings.general.item', id: 'facet-theme', order: 13 },
