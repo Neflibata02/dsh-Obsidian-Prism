@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <clipPath id="facet-clip">
+      <path d="M18 3 L33 18 L18 33 L3 18 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#facet-clip)">
+    <rect x="3" y="3" width="15" height="15" fill="#09090B" />
+    <rect x="18" y="3" width="15" height="15" fill="#141413" />
+    <rect x="3" y="18" width="15" height="15" fill="#E8EEF6" />
+    <rect x="18" y="18" width="15" height="15" fill="#EBE6DC" />
+  </g>
+  <path d="M18 3 L33 18 L18 33 L3 18 Z" fill="none" stroke="#3186FF" stroke-width="1.5" />
+</svg>
