@@ -1,5 +1,5 @@
 import { ACCENTS, RADII, THEMES } from './themes.js'
-import { GLASS_LEVELS, glassTokens } from './glass.js'
+import { GLASS_LEVELS, clearGlassStyle, glassTokens, syncGlassStyle } from './glass.js'
 
 /** 浏览器侧偏好键；主题 id 进不了宿主内置 schema，所以选择由本插件自己保存。 */
 const PREF_KEY = 'facet-theme:prefs'
@@ -182,9 +182,20 @@ export function createController(ctx) {
   const prefs = readPrefs()
   const listeners = new Set()
   let layerDisposer = null
-  let ownWrite = false
+  let ownWrites = 0
+  let pendingLayerSync = false
   let watchExternal = false
   let disposed = false
+
+  /** 标记本插件发起的 theme 写操作（setTheme / overrideTokens / disposer），避免触发 onThemeChange 重入循环。 */
+  function withOwnWrite(fn) {
+    ownWrites += 1
+    try {
+      return fn()
+    } finally {
+      ownWrites -= 1
+    }
+  }
 
   /** 主题 id 是否本插件注册的。 */
   function isFacet(id) {
@@ -222,54 +233,62 @@ export function createController(ctx) {
     } catch {
       /* 下面照样尝试写回 */
     }
-    ownWrite = true
-    try {
-      ctx.theme.setTheme(hostPreference)
-    } catch {
-      /* 宿主服务不可用时忽略 */
-    } finally {
-      ownWrite = false
-    }
+    withOwnWrite(() => {
+      try {
+        ctx.theme.setTheme(hostPreference)
+      } catch {
+        /* 宿主服务不可用时忽略 */
+      }
+    })
   }
 
   /** 把配色偏好写进主题服务。 */
   function syncPalette() {
     if (prefs.palette === 'auto' || activeId() === prefs.palette) return
     rememberHostPreference()
-    ownWrite = true
-    try {
-      ctx.theme.setTheme(prefs.palette)
-    } catch {
-      /* 本插件没注册成功时不抛给宿主 UI */
-    } finally {
-      ownWrite = false
-    }
+    withOwnWrite(() => {
+      try {
+        ctx.theme.setTheme(prefs.palette)
+      } catch {
+        /* 本插件没注册成功时不抛给宿主 UI */
+      }
+    })
   }
 
   function clearLayer() {
+    clearGlassStyle()
     const dispose = layerDisposer
     layerDisposer = null
-    dispose?.()
+    if (dispose) withOwnWrite(dispose)
   }
 
-  /** 强调色与圆角可叠加宿主主题。磨砂材质取值来自当前 Facet 配色。 */
+  /** 强调色与圆角可叠加宿主主题。磨砂材质与光影样式取值来自当前 Facet 配色。 */
   function syncLayer() {
+    if (disposed) return clearLayer()
     const id = activeId()
     const theme = THEMES.find(item => item.id === id && item.id === prefs.palette)
+    syncGlassStyle(theme, prefs.glass)
     const tokens = {
       ...ACCENTS.find(item => item.id === prefs.accent)?.tokens,
       ...RADII.find(item => item.id === prefs.radius)?.tokens,
       ...(theme && glassTokens(theme, prefs.glass)),
     }
-    if (Object.keys(tokens).length === 0) return clearLayer()
+    if (Object.keys(tokens).length === 0) {
+      const dispose = layerDisposer
+      layerDisposer = null
+      if (dispose) withOwnWrite(dispose)
+      return
+    }
 
     const dispose = layerDisposer
-    try {
-      layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens)
-    } catch {
-      layerDisposer = null
-    }
-    dispose?.()
+    withOwnWrite(() => {
+      try {
+        layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens)
+      } catch {
+        layerDisposer = null
+      }
+      dispose?.()
+    })
   }
 
   /** 应用全部偏好。 */
@@ -293,13 +312,18 @@ export function createController(ctx) {
 
   /** 用户在宿主 Appearance 行改用内置明暗时，把本插件退回「跟随宿主」。 */
   function onThemeChange() {
-    if (ownWrite || prefs.palette === 'auto') return
+    if (ownWrites > 0 || prefs.palette === 'auto') return
     const id = activeId()
     if (id === prefs.palette || id === '') return
+    clearGlassStyle()
     // 等当前快照完成派发，避免主题 presenter 用旧快照盖回已移除的 token。
-    queueMicrotask(() => {
-      if (!disposed && activeId() !== prefs.palette) syncLayer()
-    })
+    if (!pendingLayerSync) {
+      pendingLayerSync = true
+      queueMicrotask(() => {
+        pendingLayerSync = false
+        if (!disposed && activeId() !== prefs.palette) syncLayer()
+      })
+    }
     if (!watchExternal) return
     prefs.palette = 'auto'
     writePrefs(prefs)

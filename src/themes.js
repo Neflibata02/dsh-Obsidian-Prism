@@ -178,6 +178,97 @@ export const THEMES = [
   },
 ]
 
+/**
+ * 四套配色的光学参数（供 src/glass.js 在标准/强化磨砂档位消费）。
+ * 保持与 THEMES 分离，避免向 ctx.theme.register 传入非契约字段。
+ */
+export const THEME_OPTICS = {
+  'facet-obsidian': {
+    // 暗色冷青蓝弥散光 + 冰蓝点阵 + 青紫流光描边
+    ambientCore: '#1E78D8',
+    ambientAccent: '#18A4D4',
+    ambientSecondary: '#5862E8',
+    dotTint: '#9BC8FF',
+    rimTop: 'rgb(226 240 255 / 0.24)',
+    rimTopStrong: 'rgb(232 244 255 / 0.34)',
+    rimMid: 'rgb(148 184 235 / 0.10)',
+    rimBottom: 'rgb(110 155 220 / 0.05)',
+    rimQuiet: 'rgb(210 228 255 / 0.08)',
+    flowSecondary: '#38BDF8',
+    flowTertiary: '#8B5CF6',
+    bloom: '#3186FF',
+    bloomAlt: '#38BDF8',
+    innerTop: 'rgb(255 255 255 / 0.14)',
+    innerTopStrong: 'rgb(255 255 255 / 0.22)',
+    innerBottom: 'rgb(56 189 248 / 0.05)',
+    depthShadow: '0 10px 30px -12px rgb(0 0 0 / 0.56)',
+    depthShadowStrong: '0 14px 38px -12px rgb(0 0 0 / 0.68)',
+  },
+  'facet-charcoal': {
+    // 暗色柔暖青 / 琥珀弥散光 + 暖羊皮点阵 + 琥珀暖金流光描边
+    ambientCore: '#2B7A78',
+    ambientAccent: '#C97B3B',
+    ambientSecondary: '#9B6538',
+    dotTint: '#F2D8B6',
+    rimTop: 'rgb(255 245 226 / 0.22)',
+    rimTopStrong: 'rgb(255 247 232 / 0.32)',
+    rimMid: 'rgb(220 182 134 / 0.10)',
+    rimBottom: 'rgb(185 148 106 / 0.05)',
+    rimQuiet: 'rgb(245 226 198 / 0.08)',
+    flowSecondary: '#E5A952',
+    flowTertiary: '#4FA89B',
+    bloom: '#D08A44',
+    bloomAlt: '#4FA89B',
+    innerTop: 'rgb(255 248 235 / 0.13)',
+    innerTopStrong: 'rgb(255 249 238 / 0.20)',
+    innerBottom: 'rgb(229 169 82 / 0.05)',
+    depthShadow: '0 10px 30px -12px rgb(0 0 0 / 0.54)',
+    depthShadowStrong: '0 14px 38px -12px rgb(0 0 0 / 0.66)',
+  },
+  'facet-crystal': {
+    // 亮色浅蓝紫弥散光 + 冷灰蓝点阵 + 澄澈天蓝/鸢紫流光描边
+    ambientCore: '#5A92F6',
+    ambientAccent: '#8C74F4',
+    ambientSecondary: '#4AB6E8',
+    dotTint: '#4868AA',
+    rimTop: 'rgb(255 255 255 / 0.92)',
+    rimTopStrong: 'rgb(255 255 255 / 0.98)',
+    rimMid: 'rgb(92 130 206 / 0.20)',
+    rimBottom: 'rgb(112 132 198 / 0.14)',
+    rimQuiet: 'rgb(96 128 190 / 0.12)',
+    flowSecondary: '#60A5FA',
+    flowTertiary: '#8B5CF6',
+    bloom: '#2A72E8',
+    bloomAlt: '#7C6AF4',
+    innerTop: 'rgb(255 255 255 / 0.85)',
+    innerTopStrong: 'rgb(255 255 255 / 0.95)',
+    innerBottom: 'rgb(90 146 246 / 0.07)',
+    depthShadow: '0 8px 24px -10px rgb(24 44 88 / 0.10)',
+    depthShadowStrong: '0 12px 32px -10px rgb(24 44 88 / 0.15)',
+  },
+  'facet-alabaster': {
+    // 亮色暖杏弥散光 + 浅褐点阵 + 暖杏/陶红流光描边
+    ambientCore: '#E89B54',
+    ambientAccent: '#DC856A',
+    ambientSecondary: '#E4B872',
+    dotTint: '#8C643C',
+    rimTop: 'rgb(255 253 248 / 0.92)',
+    rimTopStrong: 'rgb(255 254 250 / 0.98)',
+    rimMid: 'rgb(168 124 76 / 0.19)',
+    rimBottom: 'rgb(176 132 92 / 0.13)',
+    rimQuiet: 'rgb(165 124 80 / 0.12)',
+    flowSecondary: '#E39A4B',
+    flowTertiary: '#D9795E',
+    bloom: '#C47B2B',
+    bloomAlt: '#DE8866',
+    innerTop: 'rgb(255 253 248 / 0.86)',
+    innerTopStrong: 'rgb(255 254 250 / 0.95)',
+    innerBottom: 'rgb(224 150 78 / 0.08)',
+    depthShadow: '0 8px 24px -10px rgb(74 48 20 / 0.09)',
+    depthShadowStrong: '0 12px 32px -10px rgb(74 48 20 / 0.14)',
+  },
+}
+
 /** 强调色层：只换品牌色三兄弟，其余对比色随基座。 */
 export const ACCENTS = [
   {

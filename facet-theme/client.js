@@ -169,6 +169,92 @@ var THEMES = [
     }
   }
 ];
+var THEME_OPTICS = {
+  "facet-obsidian": {
+    // 暗色冷青蓝弥散光 + 冰蓝点阵 + 青紫流光描边
+    ambientCore: "#1E78D8",
+    ambientAccent: "#18A4D4",
+    ambientSecondary: "#5862E8",
+    dotTint: "#9BC8FF",
+    rimTop: "rgb(226 240 255 / 0.24)",
+    rimTopStrong: "rgb(232 244 255 / 0.34)",
+    rimMid: "rgb(148 184 235 / 0.10)",
+    rimBottom: "rgb(110 155 220 / 0.05)",
+    rimQuiet: "rgb(210 228 255 / 0.08)",
+    flowSecondary: "#38BDF8",
+    flowTertiary: "#8B5CF6",
+    bloom: "#3186FF",
+    bloomAlt: "#38BDF8",
+    innerTop: "rgb(255 255 255 / 0.14)",
+    innerTopStrong: "rgb(255 255 255 / 0.22)",
+    innerBottom: "rgb(56 189 248 / 0.05)",
+    depthShadow: "0 10px 30px -12px rgb(0 0 0 / 0.56)",
+    depthShadowStrong: "0 14px 38px -12px rgb(0 0 0 / 0.68)"
+  },
+  "facet-charcoal": {
+    // 暗色柔暖青 / 琥珀弥散光 + 暖羊皮点阵 + 琥珀暖金流光描边
+    ambientCore: "#2B7A78",
+    ambientAccent: "#C97B3B",
+    ambientSecondary: "#9B6538",
+    dotTint: "#F2D8B6",
+    rimTop: "rgb(255 245 226 / 0.22)",
+    rimTopStrong: "rgb(255 247 232 / 0.32)",
+    rimMid: "rgb(220 182 134 / 0.10)",
+    rimBottom: "rgb(185 148 106 / 0.05)",
+    rimQuiet: "rgb(245 226 198 / 0.08)",
+    flowSecondary: "#E5A952",
+    flowTertiary: "#4FA89B",
+    bloom: "#D08A44",
+    bloomAlt: "#4FA89B",
+    innerTop: "rgb(255 248 235 / 0.13)",
+    innerTopStrong: "rgb(255 249 238 / 0.20)",
+    innerBottom: "rgb(229 169 82 / 0.05)",
+    depthShadow: "0 10px 30px -12px rgb(0 0 0 / 0.54)",
+    depthShadowStrong: "0 14px 38px -12px rgb(0 0 0 / 0.66)"
+  },
+  "facet-crystal": {
+    // 亮色浅蓝紫弥散光 + 冷灰蓝点阵 + 澄澈天蓝/鸢紫流光描边
+    ambientCore: "#5A92F6",
+    ambientAccent: "#8C74F4",
+    ambientSecondary: "#4AB6E8",
+    dotTint: "#4868AA",
+    rimTop: "rgb(255 255 255 / 0.92)",
+    rimTopStrong: "rgb(255 255 255 / 0.98)",
+    rimMid: "rgb(92 130 206 / 0.20)",
+    rimBottom: "rgb(112 132 198 / 0.14)",
+    rimQuiet: "rgb(96 128 190 / 0.12)",
+    flowSecondary: "#60A5FA",
+    flowTertiary: "#8B5CF6",
+    bloom: "#2A72E8",
+    bloomAlt: "#7C6AF4",
+    innerTop: "rgb(255 255 255 / 0.85)",
+    innerTopStrong: "rgb(255 255 255 / 0.95)",
+    innerBottom: "rgb(90 146 246 / 0.07)",
+    depthShadow: "0 8px 24px -10px rgb(24 44 88 / 0.10)",
+    depthShadowStrong: "0 12px 32px -10px rgb(24 44 88 / 0.15)"
+  },
+  "facet-alabaster": {
+    // 亮色暖杏弥散光 + 浅褐点阵 + 暖杏/陶红流光描边
+    ambientCore: "#E89B54",
+    ambientAccent: "#DC856A",
+    ambientSecondary: "#E4B872",
+    dotTint: "#8C643C",
+    rimTop: "rgb(255 253 248 / 0.92)",
+    rimTopStrong: "rgb(255 254 250 / 0.98)",
+    rimMid: "rgb(168 124 76 / 0.19)",
+    rimBottom: "rgb(176 132 92 / 0.13)",
+    rimQuiet: "rgb(165 124 80 / 0.12)",
+    flowSecondary: "#E39A4B",
+    flowTertiary: "#D9795E",
+    bloom: "#C47B2B",
+    bloomAlt: "#DE8866",
+    innerTop: "rgb(255 253 248 / 0.86)",
+    innerTopStrong: "rgb(255 254 250 / 0.95)",
+    innerBottom: "rgb(224 150 78 / 0.08)",
+    depthShadow: "0 8px 24px -10px rgb(74 48 20 / 0.09)",
+    depthShadowStrong: "0 12px 32px -10px rgb(74 48 20 / 0.14)"
+  }
+};
 var ACCENTS = [
   {
     id: "cobalt",
@@ -230,26 +316,77 @@ var RADII = [
 
 // src/glass.js
 var GLASS_LEVELS = ["off", "standard", "strong"];
+var GLASS_STYLE_ATTR = "data-facet-glass";
+var ACTIVE_CHAT_SELECTOR = [
+  '[data-conversation-region="chat"]:has(',
+  "[data-chat-running]:not([data-holding]),",
+  '[data-streaming="true"],',
+  '[data-variant="think"][data-state="running"],',
+  '.facet-pet:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"])',
+  ") [data-composer-card]"
+].join("");
+var SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending],[aria-busy="true"])';
 var MATERIALS = {
   standard: {
     menuOpacity: 93,
     menuFilter: "blur(28px) saturate(125%)",
-    inputOpacity: 96,
+    inputOpacity: 93,
+    cardBlur: "blur(18px) saturate(128%)",
     tintOpacity: 78,
     edge: 4,
-    highlight: 0.12,
-    glow: 4
+    highlight: 0.14,
+    glow: 4,
+    ambientCore: { dark: 11, light: 12 },
+    ambientAccent: { dark: 7, light: 9 },
+    ambientSecondary: { dark: 6, light: 7 },
+    seatCore: { dark: 9, light: 10 },
+    seatAccent: { dark: 6, light: 7 },
+    dot: { dark: 0, light: 0 },
+    restRimOpacity: 0.86,
+    focusRimOpacity: 0.92,
+    activeRimOpacity: 1,
+    focusBrandPct: 68,
+    focusSecPct: 48,
+    focusTertPct: 34,
+    activeBrandPct: 82,
+    activeSecPct: 66,
+    activeTertPct: 52,
+    focusBloom: { dark: 14, light: 11 },
+    activeBloom: { dark: 20, light: 15 },
+    focusDuration: "10s",
+    activeDuration: "7.5s"
   },
   strong: {
     menuOpacity: 84,
     menuFilter: "blur(44px) saturate(148%)",
-    inputOpacity: 90,
+    inputOpacity: 86,
+    cardBlur: "blur(26px) saturate(145%)",
     tintOpacity: 64,
     edge: 8,
-    highlight: 0.22,
-    glow: 7
+    highlight: 0.24,
+    glow: 7,
+    ambientCore: { dark: 18, light: 20 },
+    ambientAccent: { dark: 12, light: 14 },
+    ambientSecondary: { dark: 10, light: 11 },
+    seatCore: { dark: 14, light: 16 },
+    seatAccent: { dark: 10, light: 11 },
+    dot: { dark: 6, light: 5.5 },
+    restRimOpacity: 0.96,
+    focusRimOpacity: 0.96,
+    activeRimOpacity: 1,
+    focusBrandPct: 76,
+    focusSecPct: 58,
+    focusTertPct: 44,
+    activeBrandPct: 92,
+    activeSecPct: 78,
+    activeTertPct: 64,
+    focusBloom: { dark: 20, light: 15 },
+    activeBloom: { dark: 28, light: 21 },
+    focusDuration: "8.5s",
+    activeDuration: "6.2s"
   }
 };
+var styleEl = null;
 function mix(color, weight, withColor) {
   return `color-mix(in srgb, ${color} ${weight}%, ${withColor})`;
 }
@@ -262,10 +399,14 @@ function litSurface(fill, { highlight, glow }) {
 function glassTokens(theme, level) {
   if (level === "off") return {};
   const material = MATERIALS[level];
+  if (!material) return {};
   const base = theme.tokens;
+  const optics = THEME_OPTICS[theme.id];
   const menu = mix(base["--dsw-specific-menu"], material.menuOpacity, "transparent");
   const input = mix(base["--dsw-specific-input-major"], material.inputOpacity, "transparent");
   const edgeTint = theme.colorScheme === "dark" ? "#FFFFFF" : base["--dsw-alias-label-primary"];
+  const washTopColor = optics ? optics.ambientCore : "var(--dsw-alias-brand-primary)";
+  const washBottomColor = optics ? optics.ambientAccent : "var(--dsw-alias-brand-primary)";
   const values = {
     // The specific menu value also serves as a gradient stop, which requires a color.
     "--dsw-specific-menu": menu,
@@ -275,8 +416,10 @@ function glassTokens(theme, level) {
     "--dsw-specific-input-major": litSurface(input, material),
     // The host applies these tint and wash colors over native macOS sidebar vibrancy.
     "--dsw-specific-sidebar-tint": mix(base["--dsw-specific-sidebar-tint"], material.tintOpacity, "transparent"),
-    "--dsw-specific-sidebar-wash-top": mix("var(--dsw-alias-brand-primary)", material.glow + 3, "transparent"),
-    "--dsw-specific-sidebar-wash-bottom": mix("var(--dsw-alias-brand-primary)", material.glow, "transparent"),
+    "--dsw-specific-sidebar-wash-top": mix(washTopColor, material.glow + 3, "transparent"),
+    "--dsw-specific-sidebar-wash-top-clear": "transparent",
+    "--dsw-specific-sidebar-wash-bottom": mix(washBottomColor, material.glow, "transparent"),
+    "--dsw-specific-sidebar-wash-bottom-clear": "transparent",
     // Keep the colors usable in native borders as well as the host's per-element elevation.
     "--dsw-alias-border-l1": mix(base["--dsw-alias-border-l1"], 100 - material.edge, edgeTint),
     "--dsw-alias-border-l2": mix(base["--dsw-alias-border-l2"], 100 - material.edge, edgeTint),
@@ -284,6 +427,88 @@ function glassTokens(theme, level) {
     "--dsw-alias-border-l4": mix(base["--dsw-alias-border-l3"], 91 - material.edge, edgeTint)
   };
   return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { light: value, dark: value }]));
+}
+function buildGlassCss(theme, level) {
+  if (!theme || level === "off") return "";
+  const material = MATERIALS[level];
+  const optics = THEME_OPTICS[theme.id];
+  if (!material || !optics) return "";
+  const scheme = theme.colorScheme === "light" ? "light" : "dark";
+  const isStrong = level === "strong";
+  const coreGlow = mix(optics.ambientCore, material.ambientCore[scheme], "transparent");
+  const accentGlow = mix(optics.ambientAccent, material.ambientAccent[scheme], "transparent");
+  const secondaryGlow = mix(optics.ambientSecondary, material.ambientSecondary[scheme], "transparent");
+  const seatCoreGlow = mix(optics.ambientCore, material.seatCore[scheme], "transparent");
+  const seatAccentGlow = mix(optics.ambientAccent, material.seatAccent[scheme], "transparent");
+  const rimTop = isStrong ? optics.rimTopStrong : optics.rimTop;
+  const innerTop = isStrong ? optics.innerTopStrong : optics.innerTop;
+  const depthShadow = isStrong ? optics.depthShadowStrong : optics.depthShadow;
+  const focusStop1 = mix("var(--dsw-alias-brand-primary)", material.focusBrandPct, "transparent");
+  const focusStop2 = mix(optics.flowSecondary, material.focusSecPct, "transparent");
+  const focusStop3 = mix(optics.flowTertiary, material.focusTertPct, "transparent");
+  const activeStop1 = mix("var(--dsw-alias-brand-primary)", material.activeBrandPct, "transparent");
+  const activeStop2 = mix(optics.flowSecondary, material.activeSecPct, "transparent");
+  const activeStop3 = mix(optics.flowTertiary, material.activeTertPct, "transparent");
+  const focusBloom = mix("var(--dsw-alias-brand-primary)", material.focusBloom[scheme], "transparent");
+  const focusBloomSoft = mix(optics.bloom, Math.max(4, material.focusBloom[scheme] - 5), "transparent");
+  const activeBloom = mix("var(--dsw-alias-brand-primary)", material.activeBloom[scheme], "transparent");
+  const activeBloomAlt = mix(optics.bloomAlt, Math.max(6, material.activeBloom[scheme] - 6), "transparent");
+  const rules = [
+    '@property --facet-rim-angle{syntax:"<angle>";inherits:false;initial-value:324deg}',
+    "@keyframes facet-rim-orbit{from{--facet-rim-angle:324deg}to{--facet-rim-angle:684deg}}",
+    // 1. 主对话区环境弥散光背景层：isolation 限定 z-index:-1 位于根底色之上、正文与控件之下。
+    '[data-conversation-region="chat"]{isolation:isolate}',
+    `[data-conversation-region="chat"]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 84% 46% at 50% 104%,${coreGlow},transparent 72%),radial-gradient(ellipse 52% 36% at 78% 102%,${accentGlow},transparent 68%),radial-gradient(ellipse 46% 32% at 22% 106%,${secondaryGlow},transparent 70%)}`,
+    // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时顺延底部环境弥散光，避免底部出现生硬色块截断。
+    `[data-conversation-region="chat"][data-content-phase="active"] [data-composer-seat][data-conversation-region="composer"]{background:radial-gradient(ellipse 80% 170% at 50% 120%,${seatCoreGlow},transparent 72%),radial-gradient(ellipse 48% 145% at 78% 118%,${seatAccentGlow},transparent 68%),linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-base) 0%,transparent) 0px,color-mix(in srgb,var(--dsw-alias-bg-base) 92%,transparent) 36px,var(--dsw-alias-bg-base) 76px)}`
+  ];
+  if (isStrong && material.dot[scheme] > 0) {
+    const dotColor = mix(optics.dotTint, material.dot[scheme], "transparent");
+    rules.push(
+      `[data-conversation-region="chat"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,${dotColor} 1px,transparent 0);background-size:18px 18px;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%);mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%)}`
+    );
+  }
+  rules.push(
+    `[data-conversation-region="chat"] [data-composer-card]{-webkit-backdrop-filter:${material.cardBlur};backdrop-filter:${material.cardBlur};box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),${depthShadow};transition:box-shadow 260ms ease}`,
+    `[data-conversation-region="chat"] [data-composer-card]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(180deg,${rimTop} 0%,${optics.rimMid} 42%,${optics.rimBottom} 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:${material.restRimOpacity};transition:opacity 260ms ease}`,
+    // 聚焦态：柔和缓慢的渐变流光描边与克制外辉光。
+    `[data-conversation-region="chat"] [data-composer-card]:focus-within{box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),0 0 22px -4px ${focusBloom},0 10px 28px -10px ${focusBloomSoft}}`,
+    `[data-conversation-region="chat"] [data-composer-card]:focus-within::before{background:conic-gradient(from var(--facet-rim-angle),${focusStop1} 0deg,${focusStop2} 54deg,${focusStop3} 108deg,${optics.rimQuiet} 175deg,${optics.rimQuiet} 295deg,${focusStop1} 360deg);opacity:${material.focusRimOpacity};animation:facet-rim-orbit ${material.focusDuration} linear infinite}`,
+    // 会话思考 / 工具 / 流式输出 / 发送态：更鲜活的棱镜流光循环，优先于单纯聚焦态。
+    `${ACTIVE_CHAT_SELECTOR},${SENDING_CARD_SELECTOR}{box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),0 0 26px -3px ${activeBloom},0 12px 32px -10px ${activeBloomAlt}}`,
+    `${ACTIVE_CHAT_SELECTOR}::before,${SENDING_CARD_SELECTOR}::before{background:conic-gradient(from var(--facet-rim-angle),${activeStop1} 0deg,${activeStop2} 66deg,${activeStop3} 132deg,${optics.rimQuiet} 200deg,${optics.rimQuiet} 285deg,${activeStop1} 360deg);opacity:${material.activeRimOpacity};animation:facet-rim-orbit ${material.activeDuration} linear infinite}`,
+    // 尊重系统减少动态效果与减少透明度偏好。
+    '@media (prefers-reduced-motion:reduce){[data-conversation-region="chat"] [data-composer-card]{transition:none}[data-conversation-region="chat"] [data-composer-card]::before{animation:none !important;transition:none}}',
+    '@media (prefers-reduced-transparency:reduce){[data-conversation-region="chat"] [data-composer-card]{-webkit-backdrop-filter:none;backdrop-filter:none}' + (isStrong ? '[data-conversation-region="chat"]::after{display:none}' : "") + "}"
+  );
+  return rules.join("\n");
+}
+function clearGlassStyle() {
+  if (styleEl) {
+    styleEl.remove();
+    styleEl = null;
+  }
+  if (typeof document === "undefined" || !document.head) return;
+  const stale = document.head.querySelectorAll(`style[${GLASS_STYLE_ATTR}]`);
+  stale.forEach((node) => node.remove());
+}
+function syncGlassStyle(theme, level) {
+  const css = buildGlassCss(theme, level);
+  if (!css) {
+    clearGlassStyle();
+    return;
+  }
+  if (typeof document === "undefined" || !document.head) return;
+  if (!styleEl || !styleEl.isConnected) {
+    clearGlassStyle();
+    const node = document.createElement("style");
+    node.setAttribute(GLASS_STYLE_ATTR, "1");
+    node.textContent = css;
+    document.head.appendChild(node);
+    styleEl = node;
+    return;
+  }
+  if (styleEl.textContent !== css) styleEl.textContent = css;
 }
 
 // src/settings.js
@@ -438,9 +663,18 @@ function createController(ctx) {
   const prefs = readPrefs();
   const listeners = /* @__PURE__ */ new Set();
   let layerDisposer = null;
-  let ownWrite = false;
+  let ownWrites = 0;
+  let pendingLayerSync = false;
   let watchExternal = false;
   let disposed = false;
+  function withOwnWrite(fn) {
+    ownWrites += 1;
+    try {
+      return fn();
+    } finally {
+      ownWrites -= 1;
+    }
+  }
   function isFacet(id) {
     return THEMES.some((theme) => theme.id === id);
   }
@@ -466,46 +700,54 @@ function createController(ctx) {
       if (ctx.theme.getTheme().preference === hostPreference) return;
     } catch {
     }
-    ownWrite = true;
-    try {
-      ctx.theme.setTheme(hostPreference);
-    } catch {
-    } finally {
-      ownWrite = false;
-    }
+    withOwnWrite(() => {
+      try {
+        ctx.theme.setTheme(hostPreference);
+      } catch {
+      }
+    });
   }
   function syncPalette() {
     if (prefs.palette === "auto" || activeId() === prefs.palette) return;
     rememberHostPreference();
-    ownWrite = true;
-    try {
-      ctx.theme.setTheme(prefs.palette);
-    } catch {
-    } finally {
-      ownWrite = false;
-    }
+    withOwnWrite(() => {
+      try {
+        ctx.theme.setTheme(prefs.palette);
+      } catch {
+      }
+    });
   }
   function clearLayer() {
+    clearGlassStyle();
     const dispose = layerDisposer;
     layerDisposer = null;
-    dispose?.();
+    if (dispose) withOwnWrite(dispose);
   }
   function syncLayer() {
+    if (disposed) return clearLayer();
     const id = activeId();
     const theme = THEMES.find((item) => item.id === id && item.id === prefs.palette);
+    syncGlassStyle(theme, prefs.glass);
     const tokens = {
       ...ACCENTS.find((item) => item.id === prefs.accent)?.tokens,
       ...RADII.find((item) => item.id === prefs.radius)?.tokens,
       ...theme && glassTokens(theme, prefs.glass)
     };
-    if (Object.keys(tokens).length === 0) return clearLayer();
-    const dispose = layerDisposer;
-    try {
-      layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens);
-    } catch {
+    if (Object.keys(tokens).length === 0) {
+      const dispose2 = layerDisposer;
       layerDisposer = null;
+      if (dispose2) withOwnWrite(dispose2);
+      return;
     }
-    dispose?.();
+    const dispose = layerDisposer;
+    withOwnWrite(() => {
+      try {
+        layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens);
+      } catch {
+        layerDisposer = null;
+      }
+      dispose?.();
+    });
   }
   function sync() {
     syncPalette();
@@ -521,12 +763,17 @@ function createController(ctx) {
     watchExternal = true;
   }, 400);
   function onThemeChange() {
-    if (ownWrite || prefs.palette === "auto") return;
+    if (ownWrites > 0 || prefs.palette === "auto") return;
     const id = activeId();
     if (id === prefs.palette || id === "") return;
-    queueMicrotask(() => {
-      if (!disposed && activeId() !== prefs.palette) syncLayer();
-    });
+    clearGlassStyle();
+    if (!pendingLayerSync) {
+      pendingLayerSync = true;
+      queueMicrotask(() => {
+        pendingLayerSync = false;
+        if (!disposed && activeId() !== prefs.palette) syncLayer();
+      });
+    }
     if (!watchExternal) return;
     prefs.palette = "auto";
     writePrefs(prefs);
