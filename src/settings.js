@@ -10,7 +10,7 @@ const LAYER_SOURCE = 'facet-theme/layers'
 export const COPY = {
   zh: {
     title: '皮肤',
-    desc: '选择配色后可调整强调色、圆角与光学磨砂。',
+    desc: '调整配色、强调色和圆角。光学磨砂适用于 Facet 配色。',
     palette: '配色',
     accent: '强调色',
     radius: '圆角',
@@ -44,10 +44,11 @@ export const COPY = {
     'vial.cacheHit': '缓存命中',
     'vial.total': '总用量',
     'effort.label': '推理',
+    'pet.label': '像素伙伴',
   },
   en: {
     title: 'Skin',
-    desc: 'Choose a palette to adjust its accent, corners, and optical glass.',
+    desc: 'Adjust the palette, accent, and corners. Optical glass is available with Facet palettes.',
     palette: 'Palette',
     accent: 'Accent',
     radius: 'Corners',
@@ -81,6 +82,7 @@ export const COPY = {
     'vial.cacheHit': 'Cache hit',
     'vial.total': 'Total',
     'effort.label': 'Effort',
+    'pet.label': 'Pixel companion',
   },
 }
 
@@ -89,7 +91,7 @@ const ROW_CSS = [
   '.facet-title{font-size:14px;font-weight:400;line-height:22px;color:var(--dsw-alias-label-primary)}',
   '.facet-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
   '.facet-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-  '.facet-key{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);min-width:48px}',
+  '.facet-key{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);min-width:76px}',
   '.facet-swatch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:66px;padding:10px 8px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-lg);background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}',
   '.facet-swatch:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
   '.facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary));background:var(--dsw-alias-bg-module-platform)}',
@@ -102,7 +104,8 @@ const ROW_CSS = [
   '.facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}',
   '.facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}',
   '.facet-seg button:hover:not(:disabled):not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
-  '.facet-dot:disabled,.facet-seg button:disabled{cursor:default;opacity:.5}',
+  '.facet-seg button:disabled{cursor:default;opacity:.5}',
+  '.facet-dock-switches{column-gap:20px}',
   '.facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}',
   '.facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}',
   '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
@@ -117,7 +120,7 @@ const ROW_CSS = [
  * @returns 偏好对象，读取失败时给默认值。
  */
 function readPrefs() {
-  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', glass: 'off', vialEnabled: true }
+  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', glass: 'off', vialEnabled: true, showPet: true }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
@@ -128,6 +131,7 @@ function readPrefs() {
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
+      showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
     }
   } catch {
     return fallback
@@ -180,6 +184,7 @@ export function createController(ctx) {
   let layerDisposer = null
   let ownWrite = false
   let watchExternal = false
+  let disposed = false
 
   /** 主题 id 是否本插件注册的。 */
   function isFacet(id) {
@@ -247,16 +252,14 @@ export function createController(ctx) {
     dispose?.()
   }
 
-  /** 仅在选定的 Facet 主题激活时安装覆盖层。 */
+  /** 强调色与圆角可叠加宿主主题。磨砂材质取值来自当前 Facet 配色。 */
   function syncLayer() {
     const id = activeId()
     const theme = THEMES.find(item => item.id === id && item.id === prefs.palette)
-    if (!theme) return clearLayer()
-
     const tokens = {
       ...ACCENTS.find(item => item.id === prefs.accent)?.tokens,
       ...RADII.find(item => item.id === prefs.radius)?.tokens,
-      ...glassTokens(theme, prefs.glass),
+      ...(theme && glassTokens(theme, prefs.glass)),
     }
     if (Object.keys(tokens).length === 0) return clearLayer()
 
@@ -275,10 +278,10 @@ export function createController(ctx) {
     syncLayer()
   }
 
-  /** 落盘 + 应用 + 通知行控件。 */
-  function commit() {
+  /** 落盘、应用主题偏好并通知控件。 */
+  function commit({ syncTheme = true } = {}) {
     writePrefs(prefs)
-    sync()
+    if (syncTheme) sync()
     listeners.forEach(listener => listener())
   }
 
@@ -295,7 +298,7 @@ export function createController(ctx) {
     if (id === prefs.palette || id === '') return
     // 等当前快照完成派发，避免主题 presenter 用旧快照盖回已移除的 token。
     queueMicrotask(() => {
-      if (activeId() !== prefs.palette) clearLayer()
+      if (!disposed && activeId() !== prefs.palette) syncLayer()
     })
     if (!watchExternal) return
     prefs.palette = 'auto'
@@ -334,11 +337,16 @@ export function createController(ctx) {
     setVialEnabled(enabled) {
       if (prefs.vialEnabled === enabled) return
       prefs.vialEnabled = enabled
-      writePrefs(prefs)
-      listeners.forEach(listener => listener())
+      commit({ syncTheme: false })
+    },
+    setPetVisible(visible) {
+      if (prefs.showPet === visible) return
+      prefs.showPet = visible
+      commit({ syncTheme: false })
     },
     sync,
     dispose() {
+      disposed = true
       window.clearTimeout(reassert)
       themeDisposer()
       listeners.clear()
@@ -374,6 +382,13 @@ export function createFacetRow(React) {
       { id: 'soft', title: t('soft') },
       RADII.find(item => item.id === 'round'),
     ].filter(Boolean).map(item => ({ id: item.id, title: item.title || t(item.id) }))
+
+    const dockSwitch = (label, checked, onClick) => React.createElement(
+      'button',
+      { type: 'button', className: 'facet-switch', role: 'switch', 'aria-checked': checked, onClick },
+      t(label),
+      React.createElement('span', { className: 'facet-switch-track', 'aria-hidden': true }),
+    )
 
     return React.createElement(
       React.Fragment,
@@ -425,7 +440,6 @@ export function createFacetRow(React) {
               key: item.id,
               type: 'button',
               className: 'facet-dot',
-              disabled: followsHost,
               'aria-pressed': prefs.accent === item.id,
               title: item.title,
               'aria-label': item.title,
@@ -449,7 +463,6 @@ export function createFacetRow(React) {
                 {
                   key: item.id,
                   type: 'button',
-                  disabled: followsHost,
                   'aria-pressed': prefs.radius === item.id,
                   onClick: () => controller.setRadius(item.id),
                 },
@@ -481,16 +494,10 @@ export function createFacetRow(React) {
           ),
         ),
         React.createElement(
-          'button',
-          {
-            type: 'button',
-            className: 'facet-switch',
-            role: 'switch',
-            'aria-checked': prefs.vialEnabled,
-            onClick: () => controller.setVialEnabled(!controller.get().vialEnabled),
-          },
-          t('vial.setting'),
-          React.createElement('span', { className: 'facet-switch-track', 'aria-hidden': true }),
+          'div',
+          { className: 'facet-row facet-dock-switches' },
+          dockSwitch('vial.setting', prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
+          dockSwitch('pet.label', prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
         ),
       ),
     )

@@ -16,6 +16,7 @@ var THEMES = [
       "--dsw-alias-bg-overlay": "#1A1A1F",
       "--dsw-specific-sidebar-fill": "#09090B",
       "--dsw-specific-sidebar-tint": "#0B0B0E",
+      "--dsw-specific-input-major": "#1B1B20",
       "--dsw-alias-border-l1": "#232329",
       "--dsw-alias-border-l2": "#2E2E36",
       "--dsw-alias-border-l3": "#3A3A44",
@@ -57,6 +58,7 @@ var THEMES = [
       "--dsw-alias-bg-overlay": "#1E1E1C",
       "--dsw-specific-sidebar-fill": "#10100F",
       "--dsw-specific-sidebar-tint": "#111110",
+      "--dsw-specific-input-major": "#20201D",
       "--dsw-alias-border-l1": "#2A2A26",
       "--dsw-alias-border-l2": "#35352F",
       "--dsw-alias-border-l3": "#43433B",
@@ -97,6 +99,7 @@ var THEMES = [
       "--dsw-alias-bg-overlay": "#FFFFFF",
       "--dsw-specific-sidebar-fill": "#E8EEF6",
       "--dsw-specific-sidebar-tint": "#EDF2F8",
+      "--dsw-specific-input-major": "#FFFFFF",
       "--dsw-alias-border-l1": "#DCE4EE",
       "--dsw-alias-border-l2": "#C9D4E2",
       "--dsw-alias-border-l3": "#B4C2D3",
@@ -136,6 +139,7 @@ var THEMES = [
       "--dsw-alias-bg-overlay": "#FFFEFA",
       "--dsw-specific-sidebar-fill": "#EBE6DC",
       "--dsw-specific-sidebar-tint": "#F0ECE3",
+      "--dsw-specific-input-major": "#FFFFFF",
       "--dsw-alias-border-l1": "#E0D9CC",
       "--dsw-alias-border-l2": "#CFC6B5",
       "--dsw-alias-border-l3": "#BBB09C",
@@ -224,16 +228,78 @@ var RADII = [
   }
 ];
 
+// src/glass.js
+var GLASS_LEVELS = ["off", "standard", "strong"];
+var MATERIALS = {
+  standard: {
+    menuOpacity: 93,
+    menuFilter: "blur(28px) saturate(125%)",
+    inputOpacity: 96,
+    tintOpacity: 78,
+    edge: 4,
+    highlight: 0.12,
+    glow: 4
+  },
+  strong: {
+    menuOpacity: 84,
+    menuFilter: "blur(44px) saturate(148%)",
+    inputOpacity: 90,
+    tintOpacity: 64,
+    edge: 8,
+    highlight: 0.22,
+    glow: 7
+  }
+};
+function mix(color, weight, withColor) {
+  return `color-mix(in srgb, ${color} ${weight}%, ${withColor})`;
+}
+function litSurface(fill, { highlight, glow }) {
+  const light = `rgb(255 255 255 / ${highlight})`;
+  const reflection = `linear-gradient(90deg, transparent, ${light} 36%, ${light} 64%, transparent)`;
+  const ambient = mix("var(--dsw-alias-brand-primary)", glow, "transparent");
+  return `${reflection} top / 100% 1px no-repeat, radial-gradient(ellipse at 50% 0%, ${ambient}, transparent 72%), ${fill}`;
+}
+function glassTokens(theme, level) {
+  if (level === "off") return {};
+  const material = MATERIALS[level];
+  const base = theme.tokens;
+  const menu = mix(base["--dsw-specific-menu"], material.menuOpacity, "transparent");
+  const input = mix(base["--dsw-specific-input-major"], material.inputOpacity, "transparent");
+  const edgeTint = theme.colorScheme === "dark" ? "#FFFFFF" : base["--dsw-alias-label-primary"];
+  const values = {
+    // The specific menu value also serves as a gradient stop, which requires a color.
+    "--dsw-specific-menu": menu,
+    "--dsw-menu-surface-fill": litSurface(menu, material),
+    "--dsw-menu-backdrop-filter": material.menuFilter,
+    // The composer consumes a background shorthand and retains its own elevation.
+    "--dsw-specific-input-major": litSurface(input, material),
+    // The host applies these tint and wash colors over native macOS sidebar vibrancy.
+    "--dsw-specific-sidebar-tint": mix(base["--dsw-specific-sidebar-tint"], material.tintOpacity, "transparent"),
+    "--dsw-specific-sidebar-wash-top": mix("var(--dsw-alias-brand-primary)", material.glow + 3, "transparent"),
+    "--dsw-specific-sidebar-wash-bottom": mix("var(--dsw-alias-brand-primary)", material.glow, "transparent"),
+    // Keep the colors usable in native borders as well as the host's per-element elevation.
+    "--dsw-alias-border-l1": mix(base["--dsw-alias-border-l1"], 100 - material.edge, edgeTint),
+    "--dsw-alias-border-l2": mix(base["--dsw-alias-border-l2"], 100 - material.edge, edgeTint),
+    "--dsw-alias-border-l3": mix(base["--dsw-alias-border-l3"], 100 - material.edge, edgeTint),
+    "--dsw-alias-border-l4": mix(base["--dsw-alias-border-l3"], 91 - material.edge, edgeTint)
+  };
+  return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { light: value, dark: value }]));
+}
+
 // src/settings.js
 var PREF_KEY = "facet-theme:prefs";
 var LAYER_SOURCE = "facet-theme/layers";
 var COPY = {
   zh: {
     title: "皮肤",
-    desc: "四套暗/明配色，强调色与圆角随点随生效。",
+    desc: "调整配色、强调色和圆角。光学磨砂适用于 Facet 配色。",
     palette: "配色",
     accent: "强调色",
     radius: "圆角",
+    glass: "光学磨砂",
+    "glass.off": "关闭",
+    "glass.standard": "标准",
+    "glass.strong": "强化",
     auto: "跟随宿主",
     cobalt: "钴蓝",
     iris: "鸢紫",
@@ -246,6 +312,7 @@ var COPY = {
     "facet-charcoal": "暖炭",
     "facet-crystal": "晶石",
     "facet-alabaster": "雪石",
+    "vial.setting": "上下文水波试管",
     "vial.label": "上下文已用",
     "vial.title": "上下文明细",
     "vial.used": "上下文已用",
@@ -258,14 +325,19 @@ var COPY = {
     "vial.output": "输出",
     "vial.cacheHit": "缓存命中",
     "vial.total": "总用量",
-    "effort.label": "推理"
+    "effort.label": "推理",
+    "pet.label": "像素伙伴"
   },
   en: {
     title: "Skin",
-    desc: "Four dark and light palettes; accent and corner radius apply instantly.",
+    desc: "Adjust the palette, accent, and corners. Optical glass is available with Facet palettes.",
     palette: "Palette",
     accent: "Accent",
     radius: "Corners",
+    glass: "Optical glass",
+    "glass.off": "Off",
+    "glass.standard": "Standard",
+    "glass.strong": "Enhanced",
     auto: "Host default",
     cobalt: "Cobalt",
     iris: "Iris",
@@ -278,6 +350,7 @@ var COPY = {
     "facet-charcoal": "Charcoal",
     "facet-crystal": "Crystal",
     "facet-alabaster": "Alabaster",
+    "vial.setting": "Context wave vial",
     "vial.label": "Context used",
     "vial.title": "Context details",
     "vial.used": "Context used",
@@ -290,7 +363,8 @@ var COPY = {
     "vial.output": "Output",
     "vial.cacheHit": "Cache hit",
     "vial.total": "Total",
-    "effort.label": "Effort"
+    "effort.label": "Effort",
+    "pet.label": "Pixel companion"
   }
 };
 var ROW_CSS = [
@@ -298,7 +372,7 @@ var ROW_CSS = [
   ".facet-title{font-size:14px;font-weight:400;line-height:22px;color:var(--dsw-alias-label-primary)}",
   ".facet-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
   ".facet-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-  ".facet-key{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);min-width:48px}",
+  ".facet-key{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);min-width:76px}",
   ".facet-swatch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:66px;padding:10px 8px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-lg);background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}",
   ".facet-swatch:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}",
   ".facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary));background:var(--dsw-alias-bg-module-platform)}",
@@ -310,18 +384,30 @@ var ROW_CSS = [
   ".facet-seg button{box-sizing:border-box;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}",
   ".facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}",
   ".facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}",
-  ".facet-seg button:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}"
+  ".facet-seg button:hover:not(:disabled):not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}",
+  ".facet-seg button:disabled{cursor:default;opacity:.5}",
+  ".facet-dock-switches{column-gap:20px}",
+  ".facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}",
+  ".facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}",
+  '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
+  ".facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}",
+  ".facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-on-color,#fff)}",
+  ".facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+  "@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before{transition:none}}"
 ].join("");
 function readPrefs() {
-  const fallback = { palette: "auto", accent: "auto", radius: "soft" };
+  const fallback = { palette: "auto", accent: "auto", radius: "soft", glass: "off", vialEnabled: true, showPet: true };
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     return {
-      palette: typeof parsed.palette === "string" ? parsed.palette : fallback.palette,
+      palette: THEMES.some((theme) => theme.id === parsed.palette) ? parsed.palette : fallback.palette,
       accent: typeof parsed.accent === "string" ? parsed.accent : fallback.accent,
-      radius: typeof parsed.radius === "string" ? parsed.radius : fallback.radius
+      radius: typeof parsed.radius === "string" ? parsed.radius : fallback.radius,
+      glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
+      vialEnabled: typeof parsed.vialEnabled === "boolean" ? parsed.vialEnabled : fallback.vialEnabled,
+      showPet: typeof parsed.showPet === "boolean" ? parsed.showPet : fallback.showPet
     };
   } catch {
     return fallback;
@@ -338,7 +424,7 @@ function translator(ctx) {
     let id = "en";
     try {
       const snapshot = ctx.locale.getLocale();
-      id = String(snapshot && (snapshot.id || snapshot.locale) || "en");
+      id = String(snapshot?.active || snapshot?.id || snapshot?.locale || "en");
     } catch {
     }
     return id.toLowerCase().startsWith("zh") ? COPY.zh : COPY.en;
@@ -354,6 +440,7 @@ function createController(ctx) {
   let layerDisposer = null;
   let ownWrite = false;
   let watchExternal = false;
+  let disposed = false;
   function isFacet(id) {
     return THEMES.some((theme) => theme.id === id);
   }
@@ -388,9 +475,7 @@ function createController(ctx) {
     }
   }
   function syncPalette() {
-    if (prefs.palette === "auto") return;
-    if (!isFacet(prefs.palette)) return;
-    if (activeId() === prefs.palette) return;
+    if (prefs.palette === "auto" || activeId() === prefs.palette) return;
     rememberHostPreference();
     ownWrite = true;
     try {
@@ -400,54 +485,66 @@ function createController(ctx) {
       ownWrite = false;
     }
   }
+  function clearLayer() {
+    const dispose = layerDisposer;
+    layerDisposer = null;
+    dispose?.();
+  }
   function syncLayer() {
-    const accent = ACCENTS.find((item) => item.id === prefs.accent);
-    const radius = RADII.find((item) => item.id === prefs.radius);
-    const tokens = Object.assign({}, accent ? accent.tokens : {}, radius ? radius.tokens : {});
-    const present = Object.keys(tokens).length > 0;
-    if (layerDisposer) {
-      layerDisposer();
-      layerDisposer = null;
-    }
-    if (!present) return;
+    const id = activeId();
+    const theme = THEMES.find((item) => item.id === id && item.id === prefs.palette);
+    const tokens = {
+      ...ACCENTS.find((item) => item.id === prefs.accent)?.tokens,
+      ...RADII.find((item) => item.id === prefs.radius)?.tokens,
+      ...theme && glassTokens(theme, prefs.glass)
+    };
+    if (Object.keys(tokens).length === 0) return clearLayer();
+    const dispose = layerDisposer;
     try {
       layerDisposer = ctx.theme.overrideTokens(LAYER_SOURCE, tokens);
     } catch {
       layerDisposer = null;
     }
+    dispose?.();
   }
   function sync() {
     syncPalette();
     syncLayer();
   }
-  function commit() {
+  function commit({ syncTheme = true } = {}) {
     writePrefs(prefs);
-    sync();
+    if (syncTheme) sync();
     listeners.forEach((listener) => listener());
   }
   const reassert = window.setTimeout(() => {
-    if (!ownWrite && prefs.palette !== "auto" && !isFacet(activeId())) syncPalette();
+    if (prefs.palette !== "auto" && activeId() !== prefs.palette) sync();
     watchExternal = true;
   }, 400);
   function onThemeChange() {
-    if (!watchExternal || ownWrite) return;
-    if (prefs.palette === "auto" || !isFacet(prefs.palette)) return;
+    if (ownWrite || prefs.palette === "auto") return;
     const id = activeId();
     if (id === prefs.palette || id === "") return;
+    queueMicrotask(() => {
+      if (!disposed && activeId() !== prefs.palette) syncLayer();
+    });
+    if (!watchExternal) return;
     prefs.palette = "auto";
     writePrefs(prefs);
     listeners.forEach((listener) => listener());
   }
   const themeDisposer = ctx.on("theme/change", onThemeChange);
   return {
-    get: () => ({ palette: prefs.palette, accent: prefs.accent, radius: prefs.radius }),
+    get: () => ({ ...prefs }),
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     setPalette(id) {
-      if (id === "auto") restoreHostPreference();
       prefs.palette = id;
+      if (id === "auto") {
+        clearLayer();
+        if (isFacet(activeId())) restoreHostPreference();
+      }
       commit();
     },
     setAccent(id) {
@@ -458,15 +555,28 @@ function createController(ctx) {
       prefs.radius = id;
       commit();
     },
+    setGlass(id) {
+      prefs.glass = id;
+      commit();
+    },
+    setVialEnabled(enabled) {
+      if (prefs.vialEnabled === enabled) return;
+      prefs.vialEnabled = enabled;
+      commit({ syncTheme: false });
+    },
+    setPetVisible(visible) {
+      if (prefs.showPet === visible) return;
+      prefs.showPet = visible;
+      commit({ syncTheme: false });
+    },
     sync,
     dispose() {
+      disposed = true;
       window.clearTimeout(reassert);
       themeDisposer();
       listeners.clear();
-      if (layerDisposer) {
-        layerDisposer();
-        layerDisposer = null;
-      }
+      clearLayer();
+      if (isFacet(activeId())) restoreHostPreference();
     }
   };
 }
@@ -474,6 +584,7 @@ function createFacetRow(React2) {
   return function FacetRow2({ controller, t }) {
     const [prefs, setPrefs] = React2.useState(controller.get());
     React2.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller]);
+    const followsHost = prefs.palette === "auto";
     const palette = [{ id: "auto", title: t("auto"), swatch: null }].concat(
       THEMES.map((theme) => ({
         id: theme.id,
@@ -489,6 +600,12 @@ function createFacetRow(React2) {
       { id: "soft", title: t("soft") },
       RADII.find((item) => item.id === "round")
     ].filter(Boolean).map((item) => ({ id: item.id, title: item.title || t(item.id) }));
+    const dockSwitch = (label, checked, onClick) => React2.createElement(
+      "button",
+      { type: "button", className: "facet-switch", role: "switch", "aria-checked": checked, onClick },
+      t(label),
+      React2.createElement("span", { className: "facet-switch-track", "aria-hidden": true })
+    );
     return React2.createElement(
       React2.Fragment,
       null,
@@ -553,7 +670,7 @@ function createFacetRow(React2) {
           React2.createElement("span", { className: "facet-key" }, t("radius")),
           React2.createElement(
             "div",
-            { className: "facet-seg" },
+            { className: "facet-seg", role: "group", "aria-label": t("radius") },
             radii.map(
               (item) => React2.createElement(
                 "button",
@@ -567,6 +684,34 @@ function createFacetRow(React2) {
               )
             )
           )
+        ),
+        React2.createElement(
+          "div",
+          { className: "facet-row" },
+          React2.createElement("span", { className: "facet-key" }, t("glass")),
+          React2.createElement(
+            "div",
+            { className: "facet-seg", role: "group", "aria-label": t("glass") },
+            GLASS_LEVELS.map(
+              (id) => React2.createElement(
+                "button",
+                {
+                  key: id,
+                  type: "button",
+                  disabled: followsHost,
+                  "aria-pressed": prefs.glass === id,
+                  onClick: () => controller.setGlass(id)
+                },
+                t(`glass.${id}`)
+              )
+            )
+          )
+        ),
+        React2.createElement(
+          "div",
+          { className: "facet-row facet-dock-switches" },
+          dockSwitch("vial.setting", prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
+          dockSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet))
         )
       )
     );
@@ -574,147 +719,305 @@ function createFacetRow(React2) {
 }
 
 // src/vial.js
-var VIAL_CSS = [
-  ".facet-vial{display:inline-flex;align-items:center;gap:5px;padding:2px 4px;border:0;border-radius:6px;background:transparent;font:inherit;color:var(--dsw-alias-label-tertiary);cursor:pointer}",
-  ".facet-vial:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}",
-  ".facet-vial-tube{position:relative;display:flex;flex-direction:column-reverse;width:9px;height:18px;border:.5px solid var(--dsw-alias-border-l3);border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2)}",
-  ".facet-vial-seg{display:block;width:100%;min-height:0}",
-  ".facet-vial-label{font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}",
-  ".facet-vial-fallback{display:inline-flex;align-items:center;gap:5px;padding:2px 4px;font-size:11px;line-height:18px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}",
-  ".facet-vial-panel{position:fixed;z-index:2147483000;width:248px;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.24);font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}",
-  ".facet-vial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}",
-  ".facet-vial-pct{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}",
-  ".facet-vial-fig{font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;margin-top:2px}",
-  ".facet-vial-rows{margin-top:8px}",
-  ".facet-vial-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}",
-  ".facet-vial-k{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary)}",
-  ".facet-vial-v{font-variant-numeric:tabular-nums}",
-  ".facet-vial-swatch{display:inline-block;width:8px;height:8px;border-radius:2px}",
-  ".facet-vial-rule{height:.5px;background:var(--dsw-alias-border-l2);margin:7px 0}"
-].join("");
+var VIAL_CSS = `
+.facet-vial{display:inline-flex;align-items:center;gap:5px;padding:1px 4px;border:0;border-radius:6px;background:transparent;font:inherit;color:var(--dsw-alias-label-tertiary);cursor:pointer}
+.facet-vial:hover,.facet-vial[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.facet-vial:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.facet-vial-tube{display:block;flex:none;width:18px;height:29px;--facet-vial-edge:color-mix(in oklab,var(--dsw-alias-label-secondary,#64748b) 65%,#87b2ca)}
+.facet-vial-level{transition:transform .38s cubic-bezier(.2,.75,.25,1),opacity .22s ease}
+.facet-vial-dye stop{transition:stop-color .38s ease}
+.facet-vial-front-wave{animation:facet-vial-current 3.4s linear infinite}
+.facet-vial-back-wave{transform:translateX(-7px);transition:fill .38s ease;animation:facet-vial-current 5.8s linear infinite reverse;animation-delay:-1.15s}
+@keyframes facet-vial-current{from{transform:translateX(0)}to{transform:translateX(-20px)}}
+.facet-vial-bubble{animation:facet-vial-rise 4.6s ease-in-out infinite}
+.facet-vial-bubble+ .facet-vial-bubble{animation-duration:5.7s;animation-delay:-2.6s}
+@keyframes facet-vial-rise{0%{transform:translateY(0);opacity:0}35%{opacity:.65}75%{opacity:.25}100%{transform:translateY(-6px);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .facet-vial-front-wave,.facet-vial-back-wave,.facet-vial-bubble{animation:none}
+  .facet-vial-level,.facet-vial-dye stop,.facet-vial-back-wave{transition:none}
+}
+.facet-vial-label,.facet-vial-fallback{font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
+.facet-vial-fallback{display:inline-flex;padding:2px 4px;color:var(--dsw-alias-label-tertiary)}
+.facet-vial-panel{position:fixed;z-index:2147483000;width:min(248px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay));backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent,0 10px 28px rgba(0,0,0,.24));font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+.facet-vial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.facet-vial-pct{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.facet-vial-fig{font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;margin-top:2px}
+.facet-vial-rows{margin-top:8px}
+.facet-vial-band{display:flex;overflow:hidden;height:3px;margin:7px 0 4px;border-radius:999px}
+.facet-vial-band span{flex-basis:0}
+.facet-vial-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+.facet-vial-k{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary)}
+.facet-vial-v{font-variant-numeric:tabular-nums}
+.facet-vial-swatch{display:inline-block;width:8px;height:8px;border-radius:2px}
+.facet-vial-rule{height:.5px;background:var(--dsw-alias-border-l2);margin:7px 0}
+`;
+var SHELL = "M7 1.5H15.5Q19.5 1.5 19.5 5.4V28.6C19.5 33.6 16.4 36.6 11.3 36.6S3 33.6 3 28.6V5.4Q3 1.5 7 1.5Z";
+var CHAMBER = "M7 3.4H15.5Q17.7 3.4 17.7 5.8V28.5C17.7 32.6 15.1 34.9 11.3 34.9S4.8 32.6 4.8 28.5V5.8Q4.8 3.4 7 3.4Z";
+var COOL = "color-mix(in oklab,#11bddd 70%,var(--dsw-alias-brand-primary,#3187e8))";
+var PRESSURE_COLORS = [
+  [0, COOL],
+  [0.5, "#8656e5"],
+  [0.74, "#e7a12d"],
+  [1, "#ef635f"]
+];
+function liquidColor(ratio) {
+  const upperIndex = PRESSURE_COLORS.findIndex(([level]) => ratio <= level);
+  if (upperIndex === 0) return COOL;
+  const [lowerLevel, lowerColor] = PRESSURE_COLORS[upperIndex - 1];
+  const [upperLevel, upperColor] = PRESSURE_COLORS[upperIndex];
+  const share = (100 * (ratio - lowerLevel) / (upperLevel - lowerLevel)).toFixed(2);
+  return `color-mix(in oklab,${upperColor} ${share}%,${lowerColor})`;
+}
+function waveCurve(amplitude) {
+  const tangent = (amplitude * Math.PI / 6).toFixed(2);
+  let curve = "M-20 0";
+  for (let x = -20; x < 40; x += 20) {
+    curve += `C${x + 5 / 3} -${tangent} ${x + 10 / 3} -${amplitude} ${x + 5} -${amplitude}`;
+    curve += `S${x + 25 / 3} -${tangent} ${x + 10} 0`;
+    curve += `S${x + 40 / 3} ${amplitude} ${x + 15} ${amplitude}`;
+    curve += `S${x + 55 / 3} ${tangent} ${x + 20} 0`;
+  }
+  return curve;
+}
+var FRONT_WAVE = waveCurve(1.35);
+var BACK_WAVE = waveCurve(2.05);
 function compactTokens(value) {
   if (value >= 1e6) return Math.round(value / 1e5) / 10 + "M";
   if (value >= 1e3) return Math.round(value / 100) / 10 + "K";
   return String(value);
 }
 function createVialCell(React2, createPortal2) {
-  return function VialCell2(props) {
-    const view = typeof props.useProjection === "function" ? props.useProjection : () => void 0;
-    const t = typeof props.t === "function" ? props.t : (key) => key;
-    const pressure = view("contextPressure");
-    const breakdown = view("contextBreakdown");
-    const usage = view("tokenUsage");
+  const h = React2.createElement;
+  function VialTube({ ratio }) {
+    const id = React2.useId();
+    const glass = id + "-glass";
+    const coating = id + "-coating";
+    const lens = id + "-lens";
+    const dye = id + "-dye";
+    const clip = id + "-chamber";
+    const url = (key) => `url("#${key}")`;
+    const stop = (offset, stopColor, stopOpacity) => h("stop", { offset, stopColor, stopOpacity });
+    const surface = 35 - ratio * 29.7;
+    return h(
+      "svg",
+      {
+        className: "facet-vial-tube",
+        viewBox: "0 0 23 38",
+        "aria-hidden": true,
+        style: { "--facet-vial-liquid": liquidColor(ratio) }
+      },
+      h(
+        "defs",
+        null,
+        h("clipPath", { id: clip }, h("path", { d: CHAMBER })),
+        h(
+          "linearGradient",
+          { id: glass },
+          stop(0, "#a3c0d4", 0.54),
+          stop(0.14, "#e6f8ff", 0.61),
+          stop(0.28, "#a7cfe3", 0.22),
+          stop(0.57, "#a6c5d7", 0.07),
+          stop(0.78, "#9ab7ca", 0.16),
+          stop(0.93, "#e0f5ff", 0.48),
+          stop(1, "var(--facet-vial-edge)", 0.45)
+        ),
+        h(
+          "linearGradient",
+          { id: coating },
+          stop(0, "var(--facet-vial-edge)", 0.53),
+          stop(0.18, "#27374e", 0.15),
+          stop(0.44, "#27374e", 0),
+          stop(0.74, "#27374e", 0.05),
+          stop(1, "var(--facet-vial-edge)", 0.44)
+        ),
+        h(
+          "linearGradient",
+          { id: lens, x2: "0%", y2: "100%" },
+          stop(0, "#fff", 0.95),
+          stop(0.34, "#e9faff", 0.7),
+          stop(0.75, "#c9e9ff", 0.22),
+          stop(1, "#eafaff", 0.54)
+        ),
+        h(
+          "linearGradient",
+          {
+            id: dye,
+            className: "facet-vial-dye",
+            gradientUnits: "userSpaceOnUse",
+            x1: 0,
+            x2: 0,
+            y1: -2,
+            y2: 31
+          },
+          stop(0, "color-mix(in oklab,var(--facet-vial-liquid),#fff 22%)"),
+          stop(0.19, "var(--facet-vial-liquid)"),
+          stop(1, "color-mix(in oklab,var(--facet-vial-liquid),#12233f 46%)")
+        )
+      ),
+      h("path", { d: SHELL, fill: url(glass), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.68, strokeWidth: 0.66 }),
+      h(
+        "g",
+        { clipPath: url(clip) },
+        h("path", { d: CHAMBER, fill: "var(--dsw-alias-bg-layer-2,#a8b6c8)", opacity: 0.52 }),
+        h(
+          "g",
+          {
+            className: "facet-vial-level",
+            style: { transform: `translateY(${surface}px)`, opacity: Math.min(1, ratio * 38) }
+          },
+          h("path", {
+            className: "facet-vial-back-wave",
+            d: BACK_WAVE + "V38H-20Z",
+            fill: "var(--facet-vial-liquid)",
+            opacity: 0.47
+          }),
+          h(
+            "g",
+            { className: "facet-vial-front-wave" },
+            h("path", { d: FRONT_WAVE + "V38H-20Z", fill: url(dye) }),
+            h("path", { d: FRONT_WAVE, fill: "none", stroke: "#f0fbff", strokeOpacity: 0.76, strokeWidth: 0.58 })
+          )
+        ),
+        ratio > 0.76 ? h(
+          "g",
+          {
+            opacity: Math.min(1, (ratio - 0.76) / 0.16) * 0.64,
+            fill: "none",
+            stroke: "#f3faff",
+            strokeWidth: 0.45
+          },
+          h("circle", { className: "facet-vial-bubble", cx: 9, cy: 29, r: 0.8, opacity: 0.42 }),
+          h("circle", { className: "facet-vial-bubble", cx: 13, cy: 23, r: 0.56, opacity: 0.32 })
+        ) : null,
+        h("path", { d: CHAMBER, fill: url(coating), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.48, strokeWidth: 0.64 })
+      ),
+      h("path", {
+        d: "M6.7 2.55C5.15 2.72 4.02 4.05 4.02 5.76V28.4Q4.02 32.4 6.75 34.35M18.52 6.2V28.8Q18.52 31.3 17.01 33.3",
+        fill: "none",
+        stroke: url(lens),
+        strokeWidth: 0.72,
+        strokeLinecap: "round"
+      }),
+      h("path", {
+        d: "M5.9 7.5V26.8M6.9 33.9Q11.25 36.7 15.6 33.9M8 2.48H14.6",
+        fill: "none",
+        stroke: url(lens),
+        strokeOpacity: 0.68,
+        strokeWidth: 0.57,
+        strokeLinecap: "round"
+      }),
+      h("path", {
+        d: "M14.05 8.9H16.9M15.35 14.4H16.9M14.05 19.9H16.9M15.35 25.4H16.9M14.05 29.8H16.55",
+        fill: "none",
+        stroke: "var(--facet-vial-edge)",
+        strokeOpacity: 0.86,
+        strokeWidth: 0.6,
+        strokeLinecap: "round"
+      })
+    );
+  }
+  function VialReading({ used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
+    const percent = Math.round(ratio * 100) + "%";
+    const panelId = React2.useId();
     const [open, setOpen] = React2.useState(false);
     const [anchorPos, setAnchorPos] = React2.useState(null);
     const rootRef = React2.useRef(null);
     const panelRef = React2.useRef(null);
-    const used = pressure === void 0 ? void 0 : pressure.projectedTokens !== void 0 ? pressure.projectedTokens : pressure.pressureTokens;
-    const capacity = pressure === void 0 ? void 0 : pressure.contextWindow;
-    const hasPressure = used !== void 0 && capacity !== void 0 && capacity > 0;
-    const percent = hasPressure ? Math.min(100, Math.round(used / capacity * 100)) : null;
-    const billed = usage === void 0 ? 0 : usage.uncachedInputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
-    const total = usage === void 0 ? 0 : billed + usage.outputTokens;
-    const cacheHit = usage !== void 0 && billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null;
     React2.useEffect(() => {
       if (!open) return void 0;
       const root = rootRef.current;
-      if (root === null) return void 0;
-      const rect = root.getBoundingClientRect();
-      const width = 248;
-      const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
-      setAnchorPos({ bottom: window.innerHeight - rect.top + 6, left });
+      const position = () => {
+        const rect = root.getBoundingClientRect();
+        const width = Math.min(248, window.innerWidth - 16);
+        const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + (rect.width - width) / 2));
+        setAnchorPos({ bottom: window.innerHeight - rect.top + 6, left });
+      };
       const onPointerDown = (event) => {
-        if (rootRef.current !== null && rootRef.current.contains(event.target)) return;
-        if (panelRef.current !== null && panelRef.current.contains(event.target)) return;
+        if (root.contains(event.target) || panelRef.current?.contains(event.target)) return;
         setOpen(false);
       };
       const onKeyDown = (event) => {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key !== "Escape") return;
+        setOpen(false);
+        root.focus();
       };
+      position();
       document.addEventListener("pointerdown", onPointerDown, true);
       document.addEventListener("keydown", onKeyDown);
+      window.addEventListener("resize", position);
       return () => {
         document.removeEventListener("pointerdown", onPointerDown, true);
         document.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("resize", position);
       };
     }, [open]);
-    if (!hasPressure) {
-      if (total === 0) return null;
-      const text = cacheHit === null ? compactTokens(total) : compactTokens(total) + " · " + t("vial.cacheHit") + " " + cacheHit + "%";
-      return React2.createElement("span", { className: "facet-vial-fallback" }, text);
-    }
-    const parts = [];
-    if (breakdown === void 0) {
-      parts.push({ key: "total", width: percent, color: "var(--dsw-alias-brand-primary)" });
-    } else {
-      const sum = breakdown.systemTokens + breakdown.toolsTokens + breakdown.messageTokens;
-      if (sum <= 0) {
-        parts.push({ key: "total", width: percent, color: "var(--dsw-alias-brand-primary)" });
-      } else {
-        parts.push({ key: "system", width: percent * breakdown.systemTokens / sum, color: "var(--dsw-alias-chart-system)" });
-        parts.push({ key: "tools", width: percent * breakdown.toolsTokens / sum, color: "var(--dsw-alias-chart-tools)" });
-        parts.push({ key: "messages", width: percent * breakdown.messageTokens / sum, color: "var(--dsw-alias-chart-messages)" });
-      }
-    }
-    const row = (label, color, value) => React2.createElement(
+    const parts = breakdown == null ? [] : [
+      { key: "system", value: breakdown.systemTokens, color: "var(--dsw-alias-chart-system)" },
+      { key: "tools", value: breakdown.toolsTokens, color: "var(--dsw-alias-chart-tools)" },
+      { key: "messages", value: breakdown.messageTokens, color: "var(--dsw-alias-chart-messages)" }
+    ];
+    const row = (label, color, value) => h(
       "div",
       { className: "facet-vial-row", key: label },
-      React2.createElement(
+      h(
         "span",
         { className: "facet-vial-k" },
-        color === null ? null : React2.createElement("span", { className: "facet-vial-swatch", style: { background: color } }),
+        color && h("span", { className: "facet-vial-swatch", style: { background: color } }),
         label
       ),
-      React2.createElement("span", { className: "facet-vial-v" }, value)
+      h("span", { className: "facet-vial-v" }, value)
     );
-    const panel = React2.createElement(
+    const panel = open && h(
       "div",
       {
+        id: panelId,
         ref: panelRef,
         className: "facet-vial-panel",
         role: "dialog",
         "aria-label": t("vial.title"),
-        style: anchorPos === null ? { visibility: "hidden" } : { bottom: anchorPos.bottom, left: anchorPos.left }
+        style: anchorPos ?? { visibility: "hidden" }
       },
-      React2.createElement(
+      h(
         "div",
         { className: "facet-vial-head" },
-        React2.createElement("span", null, t("vial.used")),
-        React2.createElement("span", { className: "facet-vial-pct" }, percent + "%")
+        h("span", null, t("vial.used")),
+        h("span", { className: "facet-vial-pct" }, percent)
       ),
-      React2.createElement(
+      h(
         "div",
         { className: "facet-vial-fig" },
         "~" + compactTokens(used) + " / " + compactTokens(capacity)
       ),
-      React2.createElement(
+      parts.length > 0 && h(
         "div",
         { className: "facet-vial-rows" },
-        breakdown === void 0 ? null : row(t("vial.system"), "var(--dsw-alias-chart-system)", "~" + compactTokens(breakdown.systemTokens)),
-        breakdown === void 0 ? null : row(t("vial.tools"), "var(--dsw-alias-chart-tools)", "~" + compactTokens(breakdown.toolsTokens)),
-        breakdown === void 0 ? null : row(t("vial.messages"), "var(--dsw-alias-chart-messages)", "~" + compactTokens(breakdown.messageTokens))
+        parts.some((part) => part.value > 0) && h(
+          "div",
+          { className: "facet-vial-band", "aria-hidden": true },
+          parts.map((part) => h("span", { key: part.key, style: { flexGrow: part.value, background: part.color } }))
+        ),
+        parts.map((part) => row(t("vial." + part.key), part.color, "~" + compactTokens(part.value)))
       ),
-      usage === void 0 ? null : React2.createElement(
+      usage == null ? null : h(
         "div",
         null,
-        React2.createElement("div", { className: "facet-vial-rule" }),
+        h("div", { className: "facet-vial-rule" }),
         row(t("vial.input"), null, compactTokens(usage.uncachedInputTokens)),
         usage.cacheReadTokens === 0 ? null : row(t("vial.cacheRead"), null, compactTokens(usage.cacheReadTokens)),
         usage.cacheWriteTokens === 0 ? null : row(t("vial.cacheWrite"), null, compactTokens(usage.cacheWriteTokens)),
-        row(t("vial.output"), null, compactTokens(usage.outputTokens))
-      ),
-      React2.createElement("div", { className: "facet-vial-rule" }),
-      React2.createElement(
-        "div",
-        { className: "facet-vial-fig" },
-        t("vial.total") + " " + compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
+        row(t("vial.output"), null, compactTokens(usage.outputTokens)),
+        h("div", { className: "facet-vial-rule" }),
+        h(
+          "div",
+          { className: "facet-vial-fig" },
+          t("vial.total") + " " + compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
+        )
       )
     );
-    return React2.createElement(
+    return h(
       React2.Fragment,
       null,
-      React2.createElement("style", null, VIAL_CSS),
-      React2.createElement(
+      h(
         "button",
         {
           ref: rootRef,
@@ -722,22 +1025,35 @@ function createVialCell(React2, createPortal2) {
           className: "facet-vial",
           "aria-haspopup": "dialog",
           "aria-expanded": open,
-          "aria-label": t("vial.label") + " " + percent + "%",
-          onClick: () => setOpen(!open)
+          "aria-controls": open ? panelId : void 0,
+          "aria-label": t("vial.label") + " " + percent,
+          onClick: () => setOpen((value) => !value)
         },
-        React2.createElement(
-          "span",
-          { className: "facet-vial-tube", "aria-hidden": true },
-          parts.map((part) => React2.createElement("span", {
-            key: part.key,
-            className: "facet-vial-seg",
-            style: { height: part.width + "%", background: part.color }
-          }))
-        ),
-        React2.createElement("span", { className: "facet-vial-label" }, percent + "%")
+        h(VialTube, { ratio }),
+        h("span", { className: "facet-vial-label" }, percent)
       ),
-      open ? createPortal2(panel, document.body) : null
+      panel ? createPortal2(panel, document.body) : null
     );
+  }
+  return function VialCell2(props) {
+    const view = typeof props.useProjection === "function" ? props.useProjection : () => void 0;
+    const t = typeof props.t === "function" ? props.t : (key) => key;
+    const pressure = view("contextPressure");
+    const breakdown = view("contextBreakdown");
+    const usage = view("tokenUsage");
+    const used = pressure?.projectedTokens ?? pressure?.pressureTokens;
+    const capacity = pressure?.contextWindow;
+    const hasPressure = Number.isFinite(used) && Number.isFinite(capacity) && capacity > 0;
+    const billed = usage == null ? 0 : usage.uncachedInputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
+    const total = billed + (usage?.outputTokens ?? 0);
+    const cacheHit = billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null;
+    if (!hasPressure && total === 0) return null;
+    const reading = hasPressure ? h(VialReading, { used, capacity, ratio: Math.min(1, Math.max(0, used / capacity)), breakdown, usage, total, cacheHit, t }) : h(
+      "span",
+      { className: "facet-vial-fallback" },
+      compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
+    );
+    return h(React2.Fragment, null, h("style", null, VIAL_CSS), reading);
   };
 }
 
@@ -828,28 +1144,326 @@ function createEffortSlider(React2) {
   };
 }
 
+// src/pet.js
+var CRYSTAL = [
+  ["edge", [
+    [11, 2, 2, 1],
+    [9, 3, 6, 1],
+    [7, 4, 10, 1],
+    [6, 5, 12, 1],
+    [5, 6, 14, 2],
+    [4, 8, 16, 3],
+    [3, 11, 18, 5],
+    [4, 16, 16, 2],
+    [6, 18, 12, 2],
+    [6, 20, 4, 2],
+    [14, 20, 4, 2]
+  ]],
+  ["shadow", [
+    [11, 3, 2, 1],
+    [9, 4, 6, 1],
+    [7, 5, 10, 1],
+    [6, 6, 12, 2],
+    [5, 8, 14, 3],
+    [4, 11, 16, 5],
+    [5, 16, 14, 2],
+    [7, 18, 10, 1]
+  ]],
+  ["face", [
+    [11, 3, 1, 1],
+    [9, 4, 4, 1],
+    [7, 5, 7, 1],
+    [6, 6, 9, 2],
+    [5, 8, 11, 3],
+    [4, 11, 13, 5],
+    [5, 16, 10, 1]
+  ]],
+  ["light", [
+    [11, 3, 1, 1],
+    [9, 4, 3, 1],
+    [8, 5, 4, 1],
+    [7, 6, 4, 1],
+    [6, 7, 4, 2],
+    [5, 9, 3, 2],
+    [4, 11, 2, 3]
+  ]],
+  ["rim", [
+    [10, 5, 2, 1],
+    [8, 6, 2, 1],
+    [7, 7, 1, 2],
+    [15, 6, 2, 1],
+    [16, 7, 2, 1],
+    [17, 8, 2, 2],
+    [18, 10, 1, 1],
+    [17, 15, 2, 1],
+    [15, 16, 3, 1],
+    [7, 20, 2, 1],
+    [15, 20, 2, 1]
+  ]],
+  ["blush", [[5, 15, 2, 1], [16, 15, 2, 1]]]
+];
+var OPEN_EYES = [[7, 11, 2, 3], [14, 11, 2, 3]];
+var CLOSED_EYES = [[7, 13, 2, 1], [14, 13, 2, 1]];
+var PET_CSS = `
+.facet-pet {
+  --facet-pet-accent: var(--dsw-alias-brand-primary, #5288dc);
+  --facet-pet-edge: color-mix(in srgb, var(--facet-pet-accent) 44%, var(--dsw-alias-label-primary, #242c3e));
+  --facet-pet-shadow: color-mix(in srgb, var(--facet-pet-accent) 69%, #182443);
+  --facet-pet-face: color-mix(in srgb, var(--facet-pet-accent) 60%, #eff8ff);
+  --facet-pet-light: color-mix(in srgb, var(--facet-pet-accent) 28%, #eff8ff);
+  --facet-pet-rim: color-mix(in srgb, var(--facet-pet-accent) 20%, #fff8e8);
+  --facet-pet-blush: color-mix(in srgb, var(--facet-pet-accent) 26%, #ffc4a5);
+  --facet-pet-ink: #16203a;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: transparent;
+  cursor: pointer;
+}
+.facet-pet:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.facet-pet:focus-visible { outline: 1px solid var(--facet-pet-accent); outline-offset: 1px; }
+.facet-pet > svg { display: block; overflow: visible; pointer-events: none; }
+.facet-pet-motion, .facet-pet-crystal { transform-origin: 50% 21px; }
+.facet-pet-worry, .facet-pet-bubble, .facet-pet-warning { opacity: 0; }
+.facet-pet:is([data-state="idle"], [data-state="waiting"]) .facet-pet-crystal {
+  animation: facet-pet-breathe 3.6s steps(1) infinite;
+}
+.facet-pet:is([data-state="idle"], [data-state="waiting"]) .facet-pet-eyes {
+  animation: facet-pet-blink 5.4s steps(1) infinite;
+}
+.facet-pet:is([data-state="thinking"], [data-state="tool"]) .facet-pet-glint {
+  animation: facet-pet-shimmer 1.8s ease-in-out infinite;
+}
+.facet-pet:is([data-state="thinking"], [data-state="tool"]) .facet-pet-bubble {
+  animation: facet-pet-bubbles 1.8s steps(1) infinite;
+}
+.facet-pet[data-state="streaming"] .facet-pet-crystal {
+  animation: facet-pet-hop 820ms steps(1) infinite;
+}
+.facet-pet[data-state="error"] :is(.facet-pet-eyes, .facet-pet-smile) { opacity: 0; }
+.facet-pet[data-state="error"] :is(.facet-pet-worry, .facet-pet-warning) { opacity: 1; }
+.facet-pet[data-petting] .facet-pet-crystal { animation: none; }
+.facet-pet[data-petting] .facet-pet-motion { animation: facet-pet-pat 480ms steps(1); }
+
+@keyframes facet-pet-breathe {
+  0%, 72%, 100% { transform: translateY(0); }
+  34% { transform: translateY(-1px); }
+}
+@keyframes facet-pet-blink {
+  0%, 45%, 53%, 100% { opacity: 1; }
+  48% { opacity: 0; }
+}
+@keyframes facet-pet-shimmer {
+  0%, 100% { opacity: .25; }
+  50% { opacity: 1; }
+}
+@keyframes facet-pet-bubbles {
+  0%, 90%, 100% { opacity: 0; transform: translate(0, 1px); }
+  22% { opacity: .65; transform: translate(0, 0); }
+  50% { opacity: 1; transform: translate(1px, -2px); }
+  75% { opacity: .45; transform: translate(1px, -3px); }
+}
+@keyframes facet-pet-hop {
+  0%, 56%, 100% { transform: translateY(0); }
+  15%, 41% { transform: translateY(-2px); }
+  24% { transform: translateY(-4px); }
+}
+@keyframes facet-pet-pat {
+  0%, 86%, 100% { transform: translateY(0); }
+  12%, 57% { transform: translateY(-2px); }
+  23%, 42% { transform: translateY(-5px); }
+  72% { transform: scaleY(.90); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .facet-pet .facet-pet-crystal,
+  .facet-pet .facet-pet-eyes,
+  .facet-pet .facet-pet-glint,
+  .facet-pet .facet-pet-bubble { animation: none !important; }
+  .facet-pet:is([data-state="thinking"], [data-state="tool"]) .facet-pet-bubble { opacity: 1; }
+  .facet-pet[data-petting] .facet-pet-motion { animation: facet-pet-shimmer 240ms ease-out reverse; }
+}
+`;
+function selectSessionState(session) {
+  if (session?.running === true) return "running";
+  if (session?.promptError != null || session?.lastAgentError != null) return "error";
+  return "idle";
+}
+function selectLiveState(chat) {
+  try {
+    const nodes = chat?.nodes?.values();
+    if (!Array.isArray(nodes)) return null;
+    const step = nodes.findLast((node) => node?.kind === "assistant-step" && node.data?.status === "running");
+    const blocks = step?.data?.blocks;
+    if (!Array.isArray(blocks)) return null;
+    if (blocks.some((block) => block?.kind === "text")) return "streaming";
+    if (blocks.some((block) => block?.kind === "tool-call")) return "tool";
+    if (blocks.some((block) => block?.kind === "reasoning")) return "thinking";
+  } catch {
+  }
+  return null;
+}
+var selectNoLiveState = () => null;
+function createPet(React2) {
+  const h = React2.createElement;
+  function pixels(color, runs) {
+    return runs.map(([x, y, width, height]) => h("rect", {
+      key: `${x},${y}`,
+      x,
+      y,
+      width,
+      height,
+      fill: `var(--facet-pet-${color})`
+    }));
+  }
+  function Sprite({ state, label }) {
+    const [pat, setPat] = React2.useState(0);
+    return h(
+      React2.Fragment,
+      null,
+      h("style", null, PET_CSS),
+      h(
+        "button",
+        {
+          className: "facet-pet",
+          type: "button",
+          title: label,
+          "aria-label": label,
+          "data-state": state,
+          "data-petting": pat ? "" : void 0,
+          onClick: () => setPat((count) => count + 1)
+        },
+        h(
+          "svg",
+          { width: 24, height: 24, viewBox: "0 0 24 24", shapeRendering: "crispEdges", "aria-hidden": true },
+          h(
+            "g",
+            {
+              key: pat,
+              className: "facet-pet-motion",
+              onAnimationEnd: (event) => {
+                if (event.target === event.currentTarget) setPat(0);
+              }
+            },
+            h(
+              "g",
+              { className: "facet-pet-crystal" },
+              CRYSTAL.map(([color, runs]) => h("g", { key: color }, pixels(color, runs))),
+              h("g", { className: "facet-pet-glint" }, pixels("rim", [[7, 7, 1, 2], [6, 8, 3, 1]])),
+              pixels("ink", CLOSED_EYES),
+              h("g", { className: "facet-pet-eyes" }, pixels("ink", OPEN_EYES), pixels("rim", [[7, 11, 1, 1], [14, 11, 1, 1]])),
+              h("g", { className: "facet-pet-smile" }, pixels("ink", [[10, 14, 1, 1], [11, 15, 2, 1], [13, 14, 1, 1]])),
+              h("g", { className: "facet-pet-worry" }, pixels("ink", [[11, 15, 2, 1]]))
+            )
+          ),
+          h(
+            "g",
+            { className: "facet-pet-bubble" },
+            pixels("accent", [[18, 3, 2, 2], [21, 1, 2, 2]]),
+            pixels("rim", [[21, 1, 1, 1]])
+          ),
+          h("rect", {
+            className: "facet-pet-warning",
+            x: 20,
+            y: 3,
+            width: 2,
+            height: 2,
+            fill: "var(--dsw-alias-state-error-primary, #df616b)"
+          })
+        )
+      )
+    );
+  }
+  class PetBoundary extends React2.Component {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+      return { failed: true };
+    }
+    render() {
+      return this.state.failed ? h(Sprite, { state: "idle", label: this.props.label }) : this.props.children;
+    }
+  }
+  function SessionPet({ useSession, useChat, label }) {
+    const sessionState = useSession(selectSessionState) ?? "idle";
+    const liveState = useChat(sessionState === "running" ? selectLiveState : selectNoLiveState);
+    const state = sessionState === "running" ? liveState ?? "waiting" : sessionState;
+    return h(Sprite, { state, label });
+  }
+  return function Pet2({ controller, sessionId, useSession, useChat, t }) {
+    const visible = React2.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
+    if (!visible) return null;
+    const label = t("pet.label");
+    if (typeof useSession !== "function") return h(Sprite, { state: "idle", label });
+    const hasChat = typeof useChat === "function";
+    return h(
+      PetBoundary,
+      { key: `${sessionId ?? ""}:${hasChat}`, label },
+      h(SessionPet, { useSession, useChat: hasChat ? useChat : selectNoLiveState, label })
+    );
+  };
+}
+
 // src/index.js
 var React = require("react");
 var { createPortal } = require("react-dom");
 var LOCALE_NS = "facet-theme";
+var DOCK_SLOT = "conversation.composer.dock";
 var FacetRow = createFacetRow(React);
 var VialCell = createVialCell(React, createPortal);
 var EffortSlider = createEffortSlider(React);
+var Pet = createPet(React);
 var plugin = {
   inject: ["theme", "slots", "locale"],
   apply(ctx) {
-    for (const theme of THEMES) {
-      ctx.effect(() => ctx.theme.register(theme));
-    }
-    const controller = createController(ctx);
-    const t = translator(ctx);
-    ctx.effect(() => () => controller.dispose());
+    let controller;
     ctx.effect(() => {
-      controller.sync();
+      const unregister = [];
+      const dispose = () => {
+        try {
+          controller?.dispose();
+        } finally {
+          unregister.reverse().forEach((remove) => remove());
+        }
+      };
+      try {
+        for (const theme of THEMES) unregister.push(ctx.theme.register(theme));
+        controller = createController(ctx);
+        controller.sync();
+        return dispose;
+      } catch (error) {
+        dispose();
+        throw error;
+      }
+    });
+    const t = translator(ctx);
+    ctx.effect(() => ctx.locale.register(LOCALE_NS, COPY));
+    ctx.slots.inject(DOCK_SLOT, () => {
+      let unregister;
+      const syncVial = () => {
+        if (controller.get().vialEnabled) {
+          unregister ??= ctx.slots.register({
+            name: DOCK_SLOT,
+            id: "usage",
+            order: 1,
+            priority: -1,
+            locale: LOCALE_NS
+          }, (props) => React.createElement(VialCell, { ...props, t: typeof props.t === "function" ? props.t : t }));
+        } else {
+          unregister?.();
+          unregister = void 0;
+        }
+      };
+      syncVial();
+      const unsubscribe = controller.subscribe(syncVial);
       return () => {
+        unsubscribe();
+        unregister?.();
       };
     });
-    ctx.effect(() => ctx.locale.register(LOCALE_NS, COPY));
     ctx.slots.inject("conversation.input.model.options", () => ctx.slots.register({
       name: "conversation.input.model.options",
       id: "facet-effort",
@@ -859,9 +1473,13 @@ var plugin = {
       ctx,
       t: typeof props.t === "function" ? props.t : t
     }))));
+    ctx.slots.inject(DOCK_SLOT, () => ctx.slots.register(
+      { name: DOCK_SLOT, id: "facet-pixel-pet", order: 2, locale: LOCALE_NS },
+      (props) => React.createElement(Pet, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
+    ));
     ctx.slots.inject("settings.general.item", () => ctx.slots.register(
-      { name: "settings.general.item", id: "facet-theme", order: 13 },
-      () => React.createElement(FacetRow, { controller, t })
+      { name: "settings.general.item", id: "facet-theme", order: 13, locale: LOCALE_NS },
+      (props) => React.createElement(FacetRow, { controller, t: typeof props.t === "function" ? props.t : t })
     ));
   }
 };
