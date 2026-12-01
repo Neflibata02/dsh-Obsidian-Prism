@@ -14,18 +14,28 @@ const EffortSlider = createEffortSlider(React)
 const plugin = {
   inject: ['theme', 'slots', 'locale'],
   apply(ctx) {
-    // 四个主题随插件装卸：ctx.effect 把 disposer 交给插件上下文。
-    for (const theme of THEMES) {
-      ctx.effect(() => ctx.theme.register(theme))
-    }
-
-    const controller = createController(ctx)
-    const t = translator(ctx)
-    ctx.effect(() => () => controller.dispose())
+    let controller
     ctx.effect(() => {
-      controller.sync()
-      return () => {}
+      const unregister = []
+      const dispose = () => {
+        // 先清覆盖层并还原宿主偏好，再移除主题注册。
+        try {
+          controller?.dispose()
+        } finally {
+          unregister.reverse().forEach(remove => remove())
+        }
+      }
+      try {
+        for (const theme of THEMES) unregister.push(ctx.theme.register(theme))
+        controller = createController(ctx)
+        controller.sync()
+        return dispose
+      } catch (error) {
+        dispose()
+        throw error
+      }
     })
+    const t = translator(ctx)
 
     // ---- 试管已按用户要求停用（2026-12-01 16:50）：恢复原生 usage 药丸。
     // 实现保留在 vial.js；要恢复接管，取消下面注释并保留 priority: -1。
@@ -48,8 +58,8 @@ const plugin = {
     }))))
 
     ctx.slots.inject('settings.general.item', () => ctx.slots.register(
-      { name: 'settings.general.item', id: 'facet-theme', order: 13 },
-      () => React.createElement(FacetRow, { controller, t }),
+      { name: 'settings.general.item', id: 'facet-theme', order: 13, locale: LOCALE_NS },
+      props => React.createElement(FacetRow, { controller, t: typeof props.t === 'function' ? props.t : t }),
     ))
   },
 }
