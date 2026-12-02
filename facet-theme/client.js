@@ -26,6 +26,11 @@ var THEMES = [
       "--dsw-alias-label-caption": "#8A8A95",
       "--dsw-alias-label-dimmed": "#5C5C66",
       "--dsw-alias-brand-primary": "#3186FF",
+      "--dsw-alias-label-primary-foreground": "#0F1115",
+      "--dsw-alias-button-primary-hover": "#4B96FF",
+      "--dsw-alias-button-info-fill": "#3186FF",
+      "--dsw-alias-button-info-hover": "#4B96FF",
+      "--dsw-alias-state-business-primary": "#3186FF",
       "--dsw-alias-state-error-primary": "#F0616A",
       "--dsw-alias-state-warn-primary": "#E3A63F",
       "--dsw-alias-state-success-primary": "#45B58A",
@@ -68,6 +73,11 @@ var THEMES = [
       "--dsw-alias-label-caption": "#8E887C",
       "--dsw-alias-label-dimmed": "#635E55",
       "--dsw-alias-brand-primary": "#D08A44",
+      "--dsw-alias-label-primary-foreground": "#0F1115",
+      "--dsw-alias-button-primary-hover": "#DC9A56",
+      "--dsw-alias-button-info-fill": "#B9722E",
+      "--dsw-alias-button-info-hover": "#CA823C",
+      "--dsw-alias-state-business-primary": "#D08A44",
       "--dsw-alias-state-error-primary": "#E4626B",
       "--dsw-alias-state-warn-primary": "#DFA340",
       "--dsw-alias-state-success-primary": "#4FB08C",
@@ -108,7 +118,12 @@ var THEMES = [
       "--dsw-alias-label-tertiary": "#6E7887",
       "--dsw-alias-label-caption": "#5C6673",
       "--dsw-alias-label-dimmed": "#94A0B0",
-      "--dsw-alias-brand-primary": "#2A72E8",
+      "--dsw-alias-brand-primary": "#256CE0",
+      "--dsw-alias-label-primary-foreground": "#FFFFFF",
+      "--dsw-alias-button-primary-hover": "#1D5BC4",
+      "--dsw-alias-button-info-fill": "#256CE0",
+      "--dsw-alias-button-info-hover": "#1D5BC4",
+      "--dsw-alias-state-business-primary": "#256CE0",
       "--dsw-alias-state-error-primary": "#D92D3A",
       "--dsw-alias-state-warn-primary": "#B7791F",
       "--dsw-alias-state-success-primary": "#1F8A5B",
@@ -116,13 +131,13 @@ var THEMES = [
       "--dsw-alias-interactive-bg-hover": "rgba(16, 24, 40, 0.05)",
       "--dsw-alias-interactive-bg-active": "rgba(16, 24, 40, 0.09)",
       "--dsw-alias-card-fill": "#FFFFFF",
-      "--dsw-alias-hovercard-bg": "#FFFFFF",
+      // 宿主浅色基座的 hovercard / tooltip 均为深色反色表面（承载白字），继承基座而非覆写为纯白。
       "--dsw-menu-surface-fill": "#FFFFFF",
       "--dsw-alias-markdown-code-block": "#F1F5FA",
       "--dsw-alias-markdown-inline-code": "#EDF2F8",
       "--dsw-alias-scrollbar-bg-l1": "rgba(16, 24, 40, 0.08)",
       "--dsw-alias-scrollbar-hover-l1": "rgba(16, 24, 40, 0.18)",
-      "--dsw-alias-chart-system": "#2A72E8",
+      "--dsw-alias-chart-system": "#256CE0",
       "--dsw-alias-chart-tools": "#7C4DFF",
       "--dsw-alias-chart-messages": "#1F8A5B",
       "--dsw-specific-menu": "rgba(255, 255, 255, 0.94)"
@@ -149,6 +164,11 @@ var THEMES = [
       "--dsw-alias-label-caption": "#6A6255",
       "--dsw-alias-label-dimmed": "#9A9081",
       "--dsw-alias-brand-primary": "#A9631F",
+      "--dsw-alias-label-primary-foreground": "#FFFFFF",
+      "--dsw-alias-button-primary-hover": "#8F5319",
+      "--dsw-alias-button-info-fill": "#A9631F",
+      "--dsw-alias-button-info-hover": "#8F5319",
+      "--dsw-alias-state-business-primary": "#A9631F",
       "--dsw-alias-state-error-primary": "#C0392B",
       "--dsw-alias-state-warn-primary": "#A87515",
       "--dsw-alias-state-success-primary": "#3F7D53",
@@ -156,7 +176,7 @@ var THEMES = [
       "--dsw-alias-interactive-bg-hover": "rgba(40, 33, 20, 0.05)",
       "--dsw-alias-interactive-bg-active": "rgba(40, 33, 20, 0.09)",
       "--dsw-alias-card-fill": "#FFFFFF",
-      "--dsw-alias-hovercard-bg": "#FFFFFF",
+      // 继承宿主浅色基座深色反色 hovercard / tooltip 表面，保持白字可读。
       "--dsw-menu-surface-fill": "#FFFFFF",
       "--dsw-alias-markdown-code-block": "#F2EFE7",
       "--dsw-alias-markdown-inline-code": "#EDE8DE",
@@ -260,32 +280,48 @@ var ACCENTS = [
     id: "cobalt",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#1F6FEB", dark: "#4C9BFF" },
-      "--dsw-alias-button-primary-hover": { light: "#1A5FD0", dark: "#6AACFF" }
+      "--dsw-alias-button-primary-hover": { light: "#1A5FD0", dark: "#6AACFF" },
+      "--dsw-alias-button-info-fill": { light: "#1F6FEB", dark: "#2E7CF6" },
+      "--dsw-alias-button-info-hover": { light: "#1A5FD0", dark: "#458CFF" },
+      "--dsw-alias-state-business-primary": { light: "#1F6FEB", dark: "#4C9BFF" }
     }
   },
   {
     id: "iris",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#7C4DFF", dark: "#A78BFA" },
-      "--dsw-alias-button-primary-hover": { light: "#6A3DE6", dark: "#BCA5FF" }
+      "--dsw-alias-button-primary-hover": { light: "#6A3DE6", dark: "#BCA5FF" },
+      "--dsw-alias-button-info-fill": { light: "#7C4DFF", dark: "#7C5CFF" },
+      "--dsw-alias-button-info-hover": { light: "#6A3DE6", dark: "#9074FF" },
+      "--dsw-alias-state-business-primary": { light: "#7C4DFF", dark: "#A78BFA" }
     }
   },
   {
     id: "amber",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#A9631F", dark: "#E3A63F" },
-      "--dsw-alias-button-primary-hover": { light: "#8F5319", dark: "#F0B955" }
+      "--dsw-alias-button-primary-hover": { light: "#8F5319", dark: "#F0B955" },
+      "--dsw-alias-button-info-fill": { light: "#A9631F", dark: "#B9722E" },
+      "--dsw-alias-button-info-hover": { light: "#8F5319", dark: "#CE853C" },
+      "--dsw-alias-state-business-primary": { light: "#A9631F", dark: "#E3A63F" }
     }
   },
   {
     id: "mono",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#4A5462", dark: "#C4C4CE" },
-      "--dsw-alias-button-primary-hover": { light: "#3B4450", dark: "#D6D6DE" }
+      "--dsw-alias-button-primary-hover": { light: "#3B4450", dark: "#D6D6DE" },
+      "--dsw-alias-button-info-fill": { light: "#4A5462", dark: "#5C5D6B" },
+      "--dsw-alias-button-info-hover": { light: "#3B4450", dark: "#6F7080" },
+      "--dsw-alias-state-business-primary": { light: "#4A5462", dark: "#C4C4CE" }
     }
   }
 ];
@@ -517,7 +553,7 @@ var LAYER_SOURCE = "facet-theme/layers";
 var COPY = {
   zh: {
     title: "皮肤",
-    desc: "调整配色、强调色和圆角。光学磨砂适用于 Facet 配色。",
+    desc: "调整配色、强调色和连续圆角的大小。光学磨砂适用于 Facet 配色。",
     palette: "配色",
     accent: "强调色",
     radius: "圆角",
@@ -551,11 +587,44 @@ var COPY = {
     "vial.cacheHit": "缓存命中",
     "vial.total": "总用量",
     "effort.label": "推理",
-    "pet.label": "像素伙伴"
+    "pet.label": "像素伙伴",
+    "heroSweep.label": "3D 扫光开场",
+    "heatmap.setting": "首页活跃热力图",
+    "heatmap.title": "活跃概览",
+    "heatmap.sessions": "次会话",
+    "heatmap.sessionOne": "次会话",
+    "heatmap.activeDays": "天活跃",
+    "heatmap.streak": "天连续",
+    "heatmap.window": "近 26 周",
+    "heatmap.scope": "每个主会话按最近更新日期计一次",
+    "heatmap.footnote": "每格 = 1 天活跃度 · 仅统计本地会话",
+    "heatmap.workspaceFilter": "按工作区筛选",
+    "heatmap.allWorkspaces": "全部工作区",
+    "heatmap.ungrouped": "未分组",
+    "heatmap.rangeFilter": "统计时间范围",
+    "heatmap.range.all": "全部",
+    "heatmap.range.30d": "30 天",
+    "heatmap.range.7d": "7 天",
+    "heatmap.kpi.sessions": "会话",
+    "heatmap.kpi.activeDays": "活跃天数",
+    "heatmap.kpi.tokens": "总用量",
+    "heatmap.kpi.cacheHit": "缓存命中",
+    "heatmap.active": "活跃",
+    "heatmap.archived": "归档",
+    "heatmap.localOnly": "仅本地会话",
+    "heatmap.inShort": "入",
+    "heatmap.outShort": "出",
+    "heatmap.cacheShort": "缓",
+    "heatmap.noUsage": "暂无 Token 记录",
+    "heatmap.less": "少",
+    "heatmap.more": "多",
+    "heatmap.none": "无会话",
+    "heatmap.collapse": "收起活跃概览",
+    "heatmap.expand": "展开活跃概览"
   },
   en: {
     title: "Skin",
-    desc: "Adjust the palette, accent, and corners. Optical glass is available with Facet palettes.",
+    desc: "Adjust the palette, accent, and squircle corner size. Optical glass is available with Facet palettes.",
     palette: "Palette",
     accent: "Accent",
     radius: "Corners",
@@ -589,7 +658,40 @@ var COPY = {
     "vial.cacheHit": "Cache hit",
     "vial.total": "Total",
     "effort.label": "Effort",
-    "pet.label": "Pixel companion"
+    "pet.label": "Pixel companion",
+    "heroSweep.label": "3D sweep intro",
+    "heatmap.setting": "Home activity heatmap",
+    "heatmap.title": "Overview",
+    "heatmap.sessions": "sessions",
+    "heatmap.sessionOne": "session",
+    "heatmap.activeDays": "active days",
+    "heatmap.streak": "d streak",
+    "heatmap.window": "Last 26w",
+    "heatmap.scope": "Each main session counts once, on its last updated date",
+    "heatmap.footnote": "1 cell = 1 day · Local sessions only",
+    "heatmap.workspaceFilter": "Filter by workspace",
+    "heatmap.allWorkspaces": "All Workspaces",
+    "heatmap.ungrouped": "Ungrouped",
+    "heatmap.rangeFilter": "Time range",
+    "heatmap.range.all": "All",
+    "heatmap.range.30d": "30d",
+    "heatmap.range.7d": "7d",
+    "heatmap.kpi.sessions": "Sessions",
+    "heatmap.kpi.activeDays": "Active days",
+    "heatmap.kpi.tokens": "Total tokens",
+    "heatmap.kpi.cacheHit": "Cache hit",
+    "heatmap.active": "Active",
+    "heatmap.archived": "Archived",
+    "heatmap.localOnly": "Local only",
+    "heatmap.inShort": "in",
+    "heatmap.outShort": "out",
+    "heatmap.cacheShort": "cache",
+    "heatmap.noUsage": "No token usage yet",
+    "heatmap.less": "Less",
+    "heatmap.more": "More",
+    "heatmap.none": "No sessions",
+    "heatmap.collapse": "Collapse overview",
+    "heatmap.expand": "Expand overview"
   }
 };
 var ROW_CSS = [
@@ -616,12 +718,22 @@ var ROW_CSS = [
   ".facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}",
   '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
   ".facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}",
-  ".facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-on-color,#fff)}",
+  ".facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-primary-foreground,#fff)}",
   ".facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
   "@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before{transition:none}}"
 ].join("");
 function readPrefs() {
-  const fallback = { palette: "auto", accent: "auto", radius: "soft", glass: "off", vialEnabled: true, showPet: true };
+  const fallback = {
+    palette: "auto",
+    accent: "auto",
+    radius: "soft",
+    glass: "off",
+    vialEnabled: true,
+    showPet: true,
+    heroSweep: true,
+    showHeatmap: true,
+    heatmapCollapsed: null
+  };
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
     if (!raw) return fallback;
@@ -632,7 +744,10 @@ function readPrefs() {
       radius: typeof parsed.radius === "string" ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       vialEnabled: typeof parsed.vialEnabled === "boolean" ? parsed.vialEnabled : fallback.vialEnabled,
-      showPet: typeof parsed.showPet === "boolean" ? parsed.showPet : fallback.showPet
+      showPet: typeof parsed.showPet === "boolean" ? parsed.showPet : fallback.showPet,
+      heroSweep: typeof parsed.heroSweep === "boolean" ? parsed.heroSweep : fallback.heroSweep,
+      showHeatmap: typeof parsed.showHeatmap === "boolean" ? parsed.showHeatmap : fallback.showHeatmap,
+      heatmapCollapsed: typeof parsed.heatmapCollapsed === "boolean" ? parsed.heatmapCollapsed : fallback.heatmapCollapsed
     };
   } catch {
     return fallback;
@@ -665,8 +780,17 @@ function createController(ctx) {
   let layerDisposer = null;
   let ownWrites = 0;
   let pendingLayerSync = false;
+  let pendingHostEcho = null;
+  let hostEchoTimer = null;
   let watchExternal = false;
   let disposed = false;
+  function clearHostEcho() {
+    pendingHostEcho = null;
+    if (hostEchoTimer !== null) {
+      window.clearTimeout(hostEchoTimer);
+      hostEchoTimer = null;
+    }
+  }
   function withOwnWrite(fn) {
     ownWrites += 1;
     try {
@@ -685,6 +809,14 @@ function createController(ctx) {
       return "";
     }
   }
+  function getColorScheme() {
+    try {
+      const scheme = ctx.theme.getTheme().active.colorScheme;
+      if (scheme === "dark" || scheme === "light") return scheme;
+    } catch {
+    }
+    return typeof document !== "undefined" && document.body?.hasAttribute("data-ds-dark-theme") ? "dark" : "light";
+  }
   let hostPreference = "system";
   function rememberHostPreference() {
     try {
@@ -700,10 +832,16 @@ function createController(ctx) {
       if (ctx.theme.getTheme().preference === hostPreference) return;
     } catch {
     }
+    clearHostEcho();
+    if (!disposed) {
+      pendingHostEcho = { preference: hostPreference, until: Date.now() + 800 };
+      hostEchoTimer = window.setTimeout(clearHostEcho, 800);
+    }
     withOwnWrite(() => {
       try {
         ctx.theme.setTheme(hostPreference);
       } catch {
+        clearHostEcho();
       }
     });
   }
@@ -763,9 +901,33 @@ function createController(ctx) {
     watchExternal = true;
   }, 400);
   function onThemeChange() {
-    if (ownWrites > 0 || prefs.palette === "auto") return;
-    const id = activeId();
+    if (ownWrites > 0) return;
+    let snapshot;
+    try {
+      snapshot = ctx.theme.getTheme();
+    } catch {
+      return;
+    }
+    const id = snapshot?.active?.id || "";
+    const preference = snapshot?.preference;
+    if (prefs.palette === "auto") {
+      if (pendingHostEcho && preference === pendingHostEcho.preference) clearHostEcho();
+      listeners.forEach((listener) => listener());
+      return;
+    }
     if (id === prefs.palette || id === "") return;
+    if (pendingHostEcho && preference === pendingHostEcho.preference && Date.now() <= pendingHostEcho.until) {
+      clearHostEcho();
+      if (!pendingLayerSync) {
+        pendingLayerSync = true;
+        queueMicrotask(() => {
+          pendingLayerSync = false;
+          if (!disposed && prefs.palette !== "auto" && activeId() !== prefs.palette) sync();
+        });
+      }
+      return;
+    }
+    clearHostEcho();
     clearGlassStyle();
     if (!pendingLayerSync) {
       pendingLayerSync = true;
@@ -782,6 +944,7 @@ function createController(ctx) {
   const themeDisposer = ctx.on("theme/change", onThemeChange);
   return {
     get: () => ({ ...prefs }),
+    getColorScheme,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -816,10 +979,26 @@ function createController(ctx) {
       prefs.showPet = visible;
       commit({ syncTheme: false });
     },
+    setHeroSweep(enabled) {
+      if (prefs.heroSweep === enabled) return;
+      prefs.heroSweep = enabled;
+      commit({ syncTheme: false });
+    },
+    setHeatmapVisible(visible) {
+      if (prefs.showHeatmap === visible) return;
+      prefs.showHeatmap = visible;
+      commit({ syncTheme: false });
+    },
+    setHeatmapCollapsed(collapsed) {
+      if (prefs.heatmapCollapsed === collapsed) return;
+      prefs.heatmapCollapsed = collapsed;
+      commit({ syncTheme: false });
+    },
     sync,
     dispose() {
       disposed = true;
       window.clearTimeout(reassert);
+      clearHostEcho();
       themeDisposer();
       listeners.clear();
       clearLayer();
@@ -832,6 +1011,7 @@ function createFacetRow(React2) {
     const [prefs, setPrefs] = React2.useState(controller.get());
     React2.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller]);
     const followsHost = prefs.palette === "auto";
+    const scheme = controller.getColorScheme();
     const palette = [{ id: "auto", title: t("auto"), swatch: null }].concat(
       THEMES.map((theme) => ({
         id: theme.id,
@@ -839,8 +1019,8 @@ function createFacetRow(React2) {
         swatch: [theme.tokens["--dsw-specific-sidebar-fill"], theme.tokens["--dsw-alias-bg-base"]]
       }))
     );
-    const accents = [{ id: "auto", title: t("auto"), dot: "transparent" }].concat(
-      ACCENTS.map((item) => ({ id: item.id, title: t(item.id), dot: item.tokens["--dsw-alias-brand-primary"].light }))
+    const accents = [{ id: "auto", title: t("auto"), dot: null }].concat(
+      ACCENTS.map((item) => ({ id: item.id, title: t(item.id), dot: item.tokens["--dsw-alias-brand-primary"][scheme] }))
     );
     const radii = [
       RADII.find((item) => item.id === "crisp"),
@@ -905,7 +1085,7 @@ function createFacetRow(React2) {
               title: item.title,
               "aria-label": item.title,
               style: {
-                background: item.dot === "transparent" ? "var(--dsw-alias-bg-layer-2)" : item.dot
+                background: item.dot === null ? "linear-gradient(135deg, var(--dsw-alias-bg-layer-2) 45%, var(--dsw-alias-label-tertiary) 45% 55%, var(--dsw-alias-bg-layer-2) 55%)" : item.dot
               },
               onClick: () => controller.setAccent(item.id)
             })
@@ -958,7 +1138,9 @@ function createFacetRow(React2) {
           "div",
           { className: "facet-row facet-dock-switches" },
           dockSwitch("vial.setting", prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
-          dockSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet))
+          dockSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
+          dockSwitch("heroSweep.label", prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
+          dockSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap))
         )
       )
     );
@@ -984,7 +1166,7 @@ var VIAL_CSS = `
   .facet-vial-level,.facet-vial-dye stop,.facet-vial-back-wave{transition:none}
 }
 .facet-vial-label,.facet-vial-fallback{font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
-.facet-vial-fallback{display:inline-flex;padding:2px 4px;color:var(--dsw-alias-label-tertiary)}
+.facet-vial-fallback{padding:2px 5px}
 .facet-vial-panel{position:fixed;z-index:2147483000;width:min(248px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay));backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent,0 10px 28px rgba(0,0,0,.24));font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
 .facet-vial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .facet-vial-pct{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -1163,8 +1345,9 @@ function createVialCell(React2, createPortal2) {
       })
     );
   }
-  function VialReading({ used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
-    const percent = Math.round(ratio * 100) + "%";
+  function VialReading({ hasPressure, used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
+    const percent = hasPressure ? Math.round(ratio * 100) + "%" : null;
+    const fallbackText = compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%");
     const panelId = React2.useId();
     const [open, setOpen] = React2.useState(false);
     const [anchorPos, setAnchorPos] = React2.useState(null);
@@ -1203,6 +1386,7 @@ function createVialCell(React2, createPortal2) {
       { key: "tools", value: breakdown.toolsTokens, color: "var(--dsw-alias-chart-tools)" },
       { key: "messages", value: breakdown.messageTokens, color: "var(--dsw-alias-chart-messages)" }
     ];
+    const showParts = parts.length > 0 && (hasPressure || parts.some((part) => part.value > 0));
     const row = (label, color, value) => h(
       "div",
       { className: "facet-vial-row", key: label },
@@ -1224,18 +1408,36 @@ function createVialCell(React2, createPortal2) {
         "aria-label": t("vial.title"),
         style: anchorPos ?? { visibility: "hidden" }
       },
-      h(
-        "div",
-        { className: "facet-vial-head" },
-        h("span", null, t("vial.used")),
-        h("span", { className: "facet-vial-pct" }, percent)
+      hasPressure ? h(
+        React2.Fragment,
+        null,
+        h(
+          "div",
+          { className: "facet-vial-head" },
+          h("span", null, t("vial.used")),
+          h("span", { className: "facet-vial-pct" }, percent)
+        ),
+        h(
+          "div",
+          { className: "facet-vial-fig" },
+          "~" + compactTokens(used) + " / " + compactTokens(capacity)
+        )
+      ) : h(
+        React2.Fragment,
+        null,
+        h(
+          "div",
+          { className: "facet-vial-head" },
+          h("span", null, t("vial.total")),
+          h("span", { className: "facet-vial-pct" }, compactTokens(total))
+        ),
+        cacheHit === null ? null : h(
+          "div",
+          { className: "facet-vial-fig" },
+          t("vial.cacheHit") + " " + cacheHit + "%"
+        )
       ),
-      h(
-        "div",
-        { className: "facet-vial-fig" },
-        "~" + compactTokens(used) + " / " + compactTokens(capacity)
-      ),
-      parts.length > 0 && h(
+      showParts && h(
         "div",
         { className: "facet-vial-rows" },
         parts.some((part) => part.value > 0) && h(
@@ -1269,15 +1471,19 @@ function createVialCell(React2, createPortal2) {
         {
           ref: rootRef,
           type: "button",
-          className: "facet-vial",
+          className: hasPressure ? "facet-vial" : "facet-vial facet-vial-fallback",
           "aria-haspopup": "dialog",
           "aria-expanded": open,
           "aria-controls": open ? panelId : void 0,
-          "aria-label": t("vial.label") + " " + percent,
+          "aria-label": hasPressure ? t("vial.label") + " " + percent : fallbackText,
           onClick: () => setOpen((value) => !value)
         },
-        h(VialTube, { ratio }),
-        h("span", { className: "facet-vial-label" }, percent)
+        hasPressure ? h(
+          React2.Fragment,
+          null,
+          h(VialTube, { ratio }),
+          h("span", { className: "facet-vial-label" }, percent)
+        ) : fallbackText
       ),
       panel ? createPortal2(panel, document.body) : null
     );
@@ -1295,11 +1501,17 @@ function createVialCell(React2, createPortal2) {
     const total = billed + (usage?.outputTokens ?? 0);
     const cacheHit = billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null;
     if (!hasPressure && total === 0) return null;
-    const reading = hasPressure ? h(VialReading, { used, capacity, ratio: Math.min(1, Math.max(0, used / capacity)), breakdown, usage, total, cacheHit, t }) : h(
-      "span",
-      { className: "facet-vial-fallback" },
-      compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
-    );
+    const reading = h(VialReading, {
+      hasPressure,
+      used,
+      capacity,
+      ratio: hasPressure ? Math.min(1, Math.max(0, used / capacity)) : 0,
+      breakdown,
+      usage,
+      total,
+      cacheHit,
+      t
+    });
     return h(React2.Fragment, null, h("style", null, VIAL_CSS), reading);
   };
 }
@@ -1311,7 +1523,7 @@ var EFFORT_CSS = [
   ".facet-effort-chips{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-end;gap:6px}",
   ".facet-effort-chip{box-sizing:border-box;padding:2px 10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:999px;background:transparent;font:inherit;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);cursor:pointer}",
   '.facet-effort-chip:hover:not([aria-pressed="true"]):not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
-  '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:#fff}',
+  '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,#fff)}',
   ".facet-effort-chip:disabled{opacity:.45;cursor:default}"
 ].join("");
 function createEffortSlider(React2) {
@@ -1342,6 +1554,12 @@ function createEffortSlider(React2) {
         if (typeof unsubscribe === "function") unsubscribe();
       };
     }, [ctx, sessionId]);
+    const currentProvider = state?.current?.provider;
+    const currentModel = state?.current?.model;
+    const currentEffort = state?.current?.reasoningEffort;
+    React2.useEffect(() => {
+      setDraft(null);
+    }, [sessionId, currentProvider, currentModel, currentEffort]);
     if (state === null || state.current === null) return null;
     const current = state.current;
     const group = state.groups.find((item) => item.id === current.provider);
@@ -1358,9 +1576,9 @@ function createEffortSlider(React2) {
       if (effort === void 0 || directory === null) return;
       setDraft(effort.id);
       directory.select({ provider: current.provider, model: current.model, reasoningEffort: effort.id }).then((result) => {
-        if (!result.ok) {
-          setDraft(null);
-          if (typeof props.reportFailure === "function") props.reportFailure(result.error.message);
+        setDraft(null);
+        if (!result?.ok && typeof props.reportFailure === "function") {
+          props.reportFailure(result?.error?.message || String(result?.error || "Failed to update reasoning effort"));
         }
       }).catch(() => {
         setDraft(null);
@@ -1654,15 +1872,2150 @@ function createPet(React2) {
   };
 }
 
+// src/hero-gl.js
+var INTRO_DURATION = 2.1;
+var RIPPLE_LIFETIME = 1.75;
+var MAX_RIPPLES = 3;
+var AMBIENT_FRAME_MS = 42;
+var WAVE_COLS = 140;
+var WAVE_ROWS = 44;
+var ATLAS_COLS = 8;
+var ATLAS_ROWS = 8;
+var MAX_FRAME_PIXELS = 4e6;
+var MAX_FRAME_EDGE = 4096;
+var GLYPH_SET = "0123456789ABCDEFabcdef<>/{}[]()+-*=:;.#~^|_?@%&$!~0123456789xyzw";
+var STAGE_CSS = [
+  ".facet-hero-canvas{",
+  "position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none;",
+  "}",
+  "@media (prefers-reduced-transparency:reduce){.facet-hero-canvas{opacity:.65}}"
+].join("");
+function parseRgb(color, fallback) {
+  if (typeof color !== "string") return fallback;
+  const trimmed = color.trim();
+  if (trimmed.startsWith("#")) {
+    const hex = trimmed.slice(1);
+    if (hex.length === 3) {
+      return [
+        parseInt(hex[0] + hex[0], 16) / 255,
+        parseInt(hex[1] + hex[1], 16) / 255,
+        parseInt(hex[2] + hex[2], 16) / 255
+      ];
+    }
+    if (hex.length >= 6) {
+      return [
+        parseInt(hex.slice(0, 2), 16) / 255,
+        parseInt(hex.slice(2, 4), 16) / 255,
+        parseInt(hex.slice(4, 6), 16) / 255
+      ];
+    }
+  }
+  const match = trimmed.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  if (match) {
+    return [
+      Math.min(1, Math.max(0, Number(match[1]) / 255)),
+      Math.min(1, Math.max(0, Number(match[2]) / 255)),
+      Math.min(1, Math.max(0, Number(match[3]) / 255))
+    ];
+  }
+  return fallback;
+}
+function mixRgb(a, b, t) {
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t
+  ];
+}
+function rgbSaturation(rgb) {
+  const max = Math.max(rgb[0], rgb[1], rgb[2]);
+  const min = Math.min(rgb[0], rgb[1], rgb[2]);
+  return max > 1e-3 ? (max - min) / max : 0;
+}
+function resolveStagePalette(paletteId, scheme, canvas) {
+  const isLight = scheme === "light";
+  const optics = THEME_OPTICS[paletteId];
+  const style = canvas ? window.getComputedStyle(canvas) : null;
+  const brandRaw = style?.getPropertyValue("--dsw-alias-brand-primary") || "";
+  const inkRaw = style?.getPropertyValue("--dsw-alias-label-secondary") || "";
+  const defaultCore = isLight ? [0.24, 0.54, 0.94] : [0.14, 0.48, 0.96];
+  const defaultAccent = isLight ? [0.46, 0.44, 0.95] : [0.1, 0.78, 0.86];
+  const defaultSecondary = isLight ? [0.24, 0.74, 0.9] : [0.4, 0.36, 0.94];
+  const defaultCaustic = isLight ? [0.3, 0.78, 0.94] : [0.14, 0.86, 0.76];
+  const defaultGlyph = isLight ? [0.3, 0.38, 0.52] : [0.6, 0.74, 0.96];
+  const brand = parseRgb(brandRaw, defaultCore);
+  const brandSat = rgbSaturation(brand);
+  const useBrand = brandRaw.trim() && brandSat > 0.14;
+  let core = optics ? parseRgb(optics.ambientCore, defaultCore) : useBrand ? brand : defaultCore;
+  let accent = optics ? parseRgb(optics.ambientAccent, defaultAccent) : mixRgb(core, defaultAccent, 0.58);
+  let secondary = optics ? parseRgb(optics.ambientSecondary, defaultSecondary) : mixRgb(core, defaultSecondary, 0.65);
+  let caustic = optics ? parseRgb(optics.flowSecondary || optics.ambientAccent, defaultCaustic) : defaultCaustic;
+  let glyph = optics ? parseRgb(optics.dotTint, defaultGlyph) : parseRgb(inkRaw, defaultGlyph);
+  if (!isLight && (paletteId === "facet-obsidian" || paletteId === "auto")) {
+    caustic = mixRgb(caustic, [0.14, 0.88, 0.78], 0.42);
+  }
+  if (useBrand) {
+    core = mixRgb(core, brand, 0.42);
+    accent = mixRgb(accent, brand, 0.22);
+  }
+  const glassActive = typeof document !== "undefined" && Boolean(document.head?.querySelector("style[data-facet-glass]"));
+  return {
+    isLight,
+    core,
+    accent,
+    secondary,
+    caustic,
+    glyph,
+    horizonScale: glassActive ? 0.86 : 1
+  };
+}
+function createGlyphAtlasCanvas() {
+  const size = 512;
+  const cell = size / ATLAS_COLS;
+  const atlas = document.createElement("canvas");
+  atlas.width = size;
+  atlas.height = size;
+  const ctx = atlas.getContext("2d");
+  if (!ctx) return null;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "500 36px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+  for (let i = 0; i < ATLAS_COLS * ATLAS_ROWS; i++) {
+    const ch = GLYPH_SET[i % GLYPH_SET.length];
+    const col = i % ATLAS_COLS;
+    const row = Math.floor(i / ATLAS_COLS);
+    ctx.fillText(ch, (col + 0.5) * cell, (row + 0.54) * cell);
+  }
+  return atlas;
+}
+var QUAD_VERT = `#version 300 es
+precision highp float;
+const vec2 POS[3] = vec2[3](
+  vec2(-1.0, -1.0),
+  vec2( 3.0, -1.0),
+  vec2(-1.0,  3.0)
+);
+out vec2 vUv;
+void main() {
+  vec2 p = POS[gl_VertexID];
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+var QUAD_FRAG = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 outColor;
+
+uniform sampler2D uAtlas;
+uniform vec2 uResolution;
+uniform float uDpr;
+uniform float uTime;
+uniform float uIntro;
+uniform float uLight;
+uniform float uHorizonScale;
+uniform vec2 uPointer;
+uniform float uPointerEnergy;
+uniform vec4 uRipples[3];
+uniform vec3 uCore;
+uniform vec3 uAccent;
+uniform vec3 uSecondary;
+uniform vec3 uCaustic;
+uniform vec3 uGlyphColor;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float gaussian(float x) {
+  return exp(-x * x);
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec2 px = uv * uResolution;
+  float aspect = uResolution.x / max(uResolution.y, 1.0);
+  float isLight = step(0.5, uLight);
+
+  // 1. 底部流动多频极光弥散光带（四团互质频相缓慢横移涌动 + 起伏焦散光脊）
+  float introFade = smoothstep(0.0, 0.52, uIntro);
+  float sweepEnvelope = sin(clamp(uIntro, 0.0, 1.0) * 3.14159265);
+
+  float driftA = 0.50 + 0.16 * sin(uTime * 0.23);
+  float driftB = 0.78 + 0.14 * cos(uTime * 0.18 + 0.9);
+  float driftC = 0.22 + 0.14 * sin(uTime * 0.16 + 2.4);
+  float driftD = 0.56 + 0.26 * sin(uTime * 0.27 - 1.1);
+
+  float swellA = 0.88 + 0.16 * sin(uTime * 0.31 + 0.4);
+  float swellB = 0.82 + 0.22 * cos(uTime * 0.25 + 1.8);
+  float swellC = 0.84 + 0.20 * sin(uTime * 0.21 + 3.1);
+  float swellD = 0.65 + 0.35 * (0.5 + 0.5 * sin(uTime * 0.36 - 0.8));
+
+  float crestY = 0.018 + 0.022 * sin(uv.x * 4.2 + uTime * 0.42) + 0.012 * cos(uv.x * 7.6 - uTime * 0.31);
+
+  vec2 dCore = vec2((uv.x - driftA) * 1.08, (uv.y + 0.05) * 2.15);
+  float glowCore = exp(-dot(dCore, dCore) * 3.0) * swellA;
+
+  vec2 dAccent = vec2((uv.x - driftB) * 1.42, (uv.y + 0.03) * 2.55);
+  float glowAccent = exp(-dot(dAccent, dAccent) * 3.4) * swellB;
+
+  vec2 dSec = vec2((uv.x - driftC) * 1.38, (uv.y + 0.04) * 2.60);
+  float glowSec = exp(-dot(dSec, dSec) * 3.4) * swellC;
+
+  vec2 dCaustic = vec2((uv.x - driftD) * 1.55, (uv.y - crestY) * 3.15);
+  float glowCaustic = exp(-dot(dCaustic, dCaustic) * 3.8) * swellD;
+
+  // 底部柔亮光学焦散弧线
+  float horizonLine = gaussian((uv.y - crestY) * 20.0) * (0.42 + 0.58 * gaussian((uv.x - driftD) * 2.1));
+
+  vec3 horizonRgb =
+    uCore * glowCore * mix(0.46, 0.34, isLight) +
+    uAccent * glowAccent * mix(0.40, 0.26, isLight) +
+    uSecondary * glowSec * mix(0.32, 0.22, isLight) +
+    uCaustic * glowCaustic * mix(0.38, 0.22, isLight) +
+    mix(uCaustic, vec3(1.0), 0.36) * horizonLine * mix(0.32, 0.14, isLight);
+
+  float horizonAlpha = clamp(
+    (glowCore * 0.27 + glowAccent * 0.22 + glowSec * 0.17 + glowCaustic * 0.20 + horizonLine * 0.18) *
+    mix(1.04, 0.78, isLight) * uHorizonScale * introFade,
+    0.0,
+    mix(0.68, 0.48, isLight)
+  );
+
+  // 2. 3D 弧面棱镜扫光开场波（自左下弧形扫掠至右上并向地平线收束）
+  float sweepProgress = uIntro * 1.65 - 0.25;
+  float arcCoord = uv.x * 0.72 + uv.y * 0.58 - 0.14 * sin(uv.x * 3.14159);
+  float distSweep = arcCoord - sweepProgress;
+  float sweepBand = exp(-distSweep * distSweep * 38.0) * sweepEnvelope;
+  float sweepLead = gaussian((distSweep - 0.038) * 20.0) * sweepEnvelope;
+  float sweepTrail = gaussian((distSweep + 0.058) * 13.0) * sweepEnvelope * 0.65;
+
+  vec3 sweepColor = uCore * sweepBand + uCaustic * sweepLead * 0.90 + uSecondary * sweepTrail * 0.85;
+  float sweepEnergy = (sweepBand + sweepLead * 0.58 + sweepTrail * 0.42) * (1.0 - smoothstep(0.92, 1.0, uIntro));
+
+  // 3. 大半径柔光光标光晕与点击环形涟漪
+  vec2 ptrDelta = (uv - uPointer) * vec2(aspect, 1.0);
+  float ptrDist = length(ptrDelta);
+  float ptrWide = exp(-ptrDist * ptrDist * 6.8) * uPointerEnergy;
+  float ptrCore = exp(-ptrDist * ptrDist * 22.0) * uPointerEnergy;
+
+  float rippleRing = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec4 r = uRipples[i];
+    if (r.w > 0.001) {
+      float dist = length((uv - r.xy) * vec2(aspect, 1.0));
+      float radius = r.z * 0.68;
+      float ring = gaussian((dist - radius) * 22.0);
+      float fade = (1.0 - smoothstep(0.0, 1.0, r.z)) * r.w;
+      rippleRing += ring * fade;
+    }
+  }
+
+  // 4. 全屏超细等宽字符矩阵（中央避让标题/卡片，顶部平滑淡出消除接缝，边缘与底部呼应极光）
+  vec2 cellSize = vec2(10.0, 14.0) * uDpr;
+  vec2 cellId = floor(px / cellSize);
+  vec2 cellLocal = fract(px / cellSize);
+
+  float cellSeed = hash21(cellId);
+  float excitation = clamp(sweepEnergy * 1.15 + ptrWide * 1.05 + ptrCore * 0.55 + rippleRing * 1.30, 0.0, 1.45);
+  float scrambleStep = floor(uTime * 9.0 * step(0.20, excitation) + cellSeed * 64.0);
+  float glyphIdx = mod(floor(cellSeed * 64.0 + scrambleStep * step(0.24, excitation)), 64.0);
+
+  vec2 atlasCell = vec2(mod(glyphIdx, 8.0), floor(glyphIdx / 8.0));
+  vec2 padded = clamp((cellLocal - 0.11) / 0.78, 0.0, 1.0);
+  float inCell = step(0.11, cellLocal.x) * step(cellLocal.x, 0.89) * step(0.11, cellLocal.y) * step(cellLocal.y, 0.89);
+  vec2 atlasUv = (atlasCell + vec2(padded.x, 1.0 - padded.y)) / 8.0;
+  float glyphMask = texture(uAtlas, atlasUv).a * inCell;
+
+  // 顶部淡出（消除 chat 区域与 40px 空白顶栏接缝）+ 中上部卡片避让 + 柔和空间密度呼吸
+  float topEdgeFade = smoothstep(1.0, 0.86, uv.y);
+  vec2 centerDelta = vec2((uv.x - 0.5) * 1.06, (uv.y - 0.56) * 1.36);
+  float centerClear = smoothstep(0.18, 0.56, length(centerDelta));
+  float bottomBoost = (1.0 - smoothstep(0.02, 0.58, uv.y)) * 0.65;
+  float spatialBreath = 0.64 + 0.36 * sin(uv.x * 5.2 + uv.y * 3.4 - uTime * 0.35 + cellSeed * 6.2831);
+  float horizonLift = clamp(glowCore * 0.7 + glowAccent * 0.6 + glowCaustic * 0.7, 0.0, 1.0);
+
+  float restGlyphAlpha = mix(0.095, 0.054, isLight) * (0.24 + 0.76 * centerClear + bottomBoost + horizonLift * 0.42) * spatialBreath * topEdgeFade * introFade;
+  float activeGlyphAlpha = mix(0.38, 0.22, isLight) * excitation * (0.58 + 0.42 * centerClear) * topEdgeFade;
+  float glyphAlpha = glyphMask * clamp(restGlyphAlpha + activeGlyphAlpha, 0.0, mix(0.46, 0.26, isLight));
+
+  vec3 localAuroraTint = mix(
+    mix(uSecondary, uCore, smoothstep(0.15, 0.58, uv.x)),
+    mix(uAccent, uCaustic, smoothstep(0.35, 0.85, uv.x + 0.15 * sin(uTime * 0.25))),
+    smoothstep(0.42, 0.92, uv.x)
+  );
+  vec3 litGlyphRgb = mix(
+    uGlyphColor,
+    localAuroraTint,
+    clamp(excitation * 0.88 + bottomBoost * 0.55 + horizonLift * 0.52, 0.0, 1.0)
+  );
+
+  // 5. 合成扫光与宽幅指针柔光薄膜（输出预乘 alpha）
+  float veilAlpha = clamp(
+    sweepEnergy * mix(0.22, 0.14, isLight) +
+    ptrWide * mix(0.14, 0.075, isLight) +
+    ptrCore * mix(0.09, 0.045, isLight) +
+    rippleRing * mix(0.16, 0.10, isLight),
+    0.0,
+    0.40
+  );
+  vec3 ptrTint = mix(uCore, uCaustic, 0.35 + 0.35 * sin(uTime * 0.4 + uPointer.x * 3.14));
+  vec3 veilRgb =
+    sweepColor +
+    ptrTint * (ptrWide * 0.68 + ptrCore * 0.52) +
+    mix(uAccent, uCaustic, 0.5) * rippleRing * 0.75;
+
+  vec3 premul = horizonRgb * horizonAlpha + veilRgb * veilAlpha + litGlyphRgb * glyphAlpha;
+  float totalAlpha = clamp(horizonAlpha + veilAlpha * 0.78 + glyphAlpha, 0.0, 0.88);
+  outColor = vec4(premul, totalAlpha);
+}
+`;
+var WAVE_VERT = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 aGrid; // x in [-1, 1], y in [0, 1] (近 -> 远)
+
+uniform vec2 uResolution;
+uniform float uDpr;
+uniform float uTime;
+uniform float uIntro;
+uniform float uLight;
+uniform vec2 uPointer;
+uniform float uPointerEnergy;
+uniform vec4 uRipples[3];
+
+out float vHeight;
+out float vDepth;
+out float vSpark;
+out float vSpan;
+
+float gaussian(float x) {
+  return exp(-x * x);
+}
+
+void main() {
+  float rise = smoothstep(0.05, 0.82, uIntro);
+  float introWavePos = uIntro * 2.8 - 1.3;
+  float introCrest = gaussian((aGrid.x - introWavePos) * 2.1) * sin(clamp(uIntro, 0.0, 1.0) * 3.14159265);
+
+  // 3D 世界坐标：近景铺满底部、远景平滑收敛至地平线，形成绸缎般起伏的微点波面。
+  float depthPow = pow(aGrid.y, 1.28);
+  float wx = aGrid.x * 4.65;
+  float rz = mix(1.55, 6.20, depthPow);
+
+  float w1 = sin(wx * 1.45 + uTime * 0.48 + aGrid.y * 3.8) * 0.125;
+  float w2 = cos(wx * 2.35 - uTime * 0.34 - aGrid.y * 5.2) * 0.072;
+  float w3 = sin((wx * 0.80 - rz * 0.90) * 1.35 + uTime * 0.28) * 0.058;
+  float ridge = introCrest * 0.26 * (1.0 - aGrid.y * 0.42);
+
+  float aspect = uResolution.x / max(uResolution.y, 1.0);
+  float approxNdcX = (wx * 1.62) / max(rz * aspect, 0.25);
+  vec2 approxUv = vec2(approxNdcX * 0.5 + 0.5, mix(0.02, 0.32, aGrid.y));
+  float pDist = length((approxUv - uPointer) * vec2(aspect, 1.0));
+  float ptrLift = exp(-pDist * pDist * 9.0) * uPointerEnergy * 0.22;
+
+  float ripLift = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec4 r = uRipples[i];
+    if (r.w > 0.001) {
+      float d = length((approxUv - r.xy) * vec2(aspect, 1.0));
+      float rad = r.z * 0.68;
+      float ring = gaussian((d - rad) * 18.0);
+      ripLift += ring * (1.0 - smoothstep(0.0, 1.0, r.z)) * r.w * 0.26;
+    }
+  }
+
+  float camY = 0.92;
+  float wy = (w1 + w2 + w3 + ridge + ptrLift + ripLift) * rise;
+  float ry = wy - camY;
+
+  float fov = 1.62;
+  float ndcX = (wx * fov) / max(rz * aspect, 0.25);
+  float ndcY = (ry * fov) / max(rz, 0.25) - 0.12;
+
+  gl_Position = vec4(ndcX, ndcY, 0.0, 1.0);
+
+  float depthFade = 1.0 - smoothstep(0.0, 1.0, aGrid.y);
+  float basePt = mix(1.10, 2.35, depthFade) * uDpr;
+  gl_PointSize = basePt * (1.0 + introCrest * 0.55 + ripLift * 1.6 + ptrLift * 1.15);
+
+  vHeight = clamp((w1 + w2 + w3 + 0.26) / 0.52 + ridge * 1.6, 0.0, 1.3);
+  vDepth = depthFade;
+  vSpark = clamp(introCrest * 1.05 + ripLift * 3.0 + ptrLift * 2.0, 0.0, 1.0);
+  vSpan = clamp(ndcX * 0.5 + 0.5, 0.0, 1.0);
+}
+`;
+var WAVE_FRAG = `#version 300 es
+precision highp float;
+
+in float vHeight;
+in float vDepth;
+in float vSpark;
+in float vSpan;
+
+uniform float uIntro;
+uniform float uLight;
+uniform vec3 uCore;
+uniform vec3 uAccent;
+uniform vec3 uSecondary;
+uniform vec3 uCaustic;
+
+out vec4 outColor;
+
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c);
+  if (r > 0.5) discard;
+
+  float disc = 1.0 - smoothstep(0.08, 0.5, r);
+  float coreDot = 1.0 - smoothstep(0.0, 0.26, r);
+  float isLight = step(0.5, uLight);
+
+  vec3 grad = mix(uSecondary, uCore, smoothstep(0.08, 0.48, vSpan));
+  grad = mix(grad, mix(uAccent, uCaustic, 0.45), smoothstep(0.46, 0.92, vSpan));
+  vec3 tint = mix(grad, vec3(1.0), mix(0.38, 0.12, isLight) * clamp(vHeight * 0.55 + vSpark * 0.65, 0.0, 1.0));
+
+  float edgeFade = smoothstep(0.0, 0.10, vSpan) * (1.0 - smoothstep(0.90, 1.0, vSpan));
+  float introAlpha = smoothstep(0.08, 0.72, uIntro);
+  float crestFocus = 0.32 + 0.68 * smoothstep(0.25, 0.95, vHeight);
+  float baseAlpha = mix(0.32, 0.22, isLight) * (0.28 + 0.72 * vDepth) * crestFocus;
+  float alpha = disc * (baseAlpha + coreDot * vSpark * mix(0.42, 0.22, isLight)) * edgeFade * introAlpha;
+
+  outColor = vec4(tint * alpha, alpha);
+}
+`;
+function compileShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+function createProgram(gl, vertSrc, fragSrc) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vertSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fragSrc);
+  if (!vs || !fs) {
+    if (vs) gl.deleteShader(vs);
+    if (fs) gl.deleteShader(fs);
+    return null;
+  }
+  const prog = gl.createProgram();
+  if (!prog) {
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return null;
+  }
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog);
+    return null;
+  }
+  return prog;
+}
+function buildWaveGridData() {
+  const data = new Float32Array(WAVE_COLS * WAVE_ROWS * 2);
+  let ptr = 0;
+  for (let row = 0; row < WAVE_ROWS; row++) {
+    const v = row / Math.max(1, WAVE_ROWS - 1);
+    for (let col = 0; col < WAVE_COLS; col++) {
+      const u = col / Math.max(1, WAVE_COLS - 1) * 2 - 1;
+      data[ptr++] = u;
+      data[ptr++] = v;
+    }
+  }
+  return data;
+}
+function createCanvas2dRenderer(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  return {
+    mode: "2d-fallback",
+    render(state, pal) {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w <= 0 || h <= 0) return;
+      ctx.clearRect(0, 0, w, h);
+      const intro = Math.min(1, Math.max(0, state.intro));
+      const toCss = (rgb, a) => `rgba(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)},${a.toFixed(3)})`;
+      const grad = ctx.createRadialGradient(w * 0.5, h * 1.04, 0, w * 0.5, h * 1.04, Math.max(w * 0.62, h * 0.48));
+      const baseAlpha = (pal.isLight ? 0.24 : 0.34) * pal.horizonScale * Math.min(1, intro * 1.8);
+      grad.addColorStop(0, toCss(pal.core, baseAlpha));
+      grad.addColorStop(0.48, toCss(pal.caustic, baseAlpha * 0.58));
+      grad.addColorStop(1, toCss(pal.secondary, 0));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      const cols = 64;
+      const rows = 18;
+      ctx.fillStyle = toCss(pal.core, (pal.isLight ? 0.2 : 0.3) * intro);
+      ctx.beginPath();
+      for (let r = 0; r < rows; r++) {
+        const depth = r / (rows - 1);
+        const yBase = h * (0.97 - depth * 0.26);
+        const spread = 1 - depth * 0.22;
+        const radius = (1.8 - depth * 0.9) * state.dpr;
+        for (let c = 0; c < cols; c++) {
+          const u = c / (cols - 1);
+          const x = w * (0.5 + (u - 0.5) * spread * 1.06);
+          const wave = Math.sin(u * 9 + state.time * 0.5 + depth * 3.5) * 9 * (1 - depth * 0.5) * state.dpr * intro;
+          ctx.moveTo(x + Math.max(0.6, radius), yBase + wave);
+          ctx.arc(x, yBase + wave, Math.max(0.6, radius), 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
+    },
+    dispose() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+}
+function createWebGL2Renderer(canvas) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: false,
+    powerPreference: "low-power"
+  });
+  if (!gl) return null;
+  const quadProg = createProgram(gl, QUAD_VERT, QUAD_FRAG);
+  const waveProg = createProgram(gl, WAVE_VERT, WAVE_FRAG);
+  const atlasCanvas = createGlyphAtlasCanvas();
+  const quadVao = gl.createVertexArray();
+  const waveVao = gl.createVertexArray();
+  const waveVbo = gl.createBuffer();
+  const atlasTex = gl.createTexture();
+  if (!quadProg || !waveProg || !atlasCanvas || !quadVao || !waveVao || !waveVbo || !atlasTex) {
+    gl.deleteProgram(quadProg);
+    gl.deleteProgram(waveProg);
+    gl.deleteVertexArray(quadVao);
+    gl.deleteVertexArray(waveVao);
+    gl.deleteBuffer(waveVbo);
+    gl.deleteTexture(atlasTex);
+    if (atlasCanvas) atlasCanvas.width = atlasCanvas.height = 0;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return null;
+  }
+  const gridData = buildWaveGridData();
+  gl.bindVertexArray(waveVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, waveVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, gridData, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  atlasCanvas.width = atlasCanvas.height = 0;
+  const qLoc = {
+    atlas: gl.getUniformLocation(quadProg, "uAtlas"),
+    resolution: gl.getUniformLocation(quadProg, "uResolution"),
+    dpr: gl.getUniformLocation(quadProg, "uDpr"),
+    time: gl.getUniformLocation(quadProg, "uTime"),
+    intro: gl.getUniformLocation(quadProg, "uIntro"),
+    light: gl.getUniformLocation(quadProg, "uLight"),
+    horizonScale: gl.getUniformLocation(quadProg, "uHorizonScale"),
+    pointer: gl.getUniformLocation(quadProg, "uPointer"),
+    pointerEnergy: gl.getUniformLocation(quadProg, "uPointerEnergy"),
+    ripples: gl.getUniformLocation(quadProg, "uRipples[0]"),
+    core: gl.getUniformLocation(quadProg, "uCore"),
+    accent: gl.getUniformLocation(quadProg, "uAccent"),
+    secondary: gl.getUniformLocation(quadProg, "uSecondary"),
+    caustic: gl.getUniformLocation(quadProg, "uCaustic"),
+    glyphColor: gl.getUniformLocation(quadProg, "uGlyphColor")
+  };
+  const wLoc = {
+    resolution: gl.getUniformLocation(waveProg, "uResolution"),
+    dpr: gl.getUniformLocation(waveProg, "uDpr"),
+    time: gl.getUniformLocation(waveProg, "uTime"),
+    intro: gl.getUniformLocation(waveProg, "uIntro"),
+    light: gl.getUniformLocation(waveProg, "uLight"),
+    pointer: gl.getUniformLocation(waveProg, "uPointer"),
+    pointerEnergy: gl.getUniformLocation(waveProg, "uPointerEnergy"),
+    ripples: gl.getUniformLocation(waveProg, "uRipples[0]"),
+    core: gl.getUniformLocation(waveProg, "uCore"),
+    accent: gl.getUniformLocation(waveProg, "uAccent"),
+    secondary: gl.getUniformLocation(waveProg, "uSecondary"),
+    caustic: gl.getUniformLocation(waveProg, "uCaustic")
+  };
+  const rippleBuf = new Float32Array(MAX_RIPPLES * 4);
+  return {
+    mode: "webgl2",
+    render(state, pal) {
+      if (gl.isContextLost()) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w <= 0 || h <= 0) return;
+      for (let i = 0; i < MAX_RIPPLES; i++) {
+        const r = state.ripples[i];
+        const base = i * 4;
+        if (r) {
+          rippleBuf[base] = r.x;
+          rippleBuf[base + 1] = r.y;
+          rippleBuf[base + 2] = r.age;
+          rippleBuf[base + 3] = r.strength;
+        } else {
+          rippleBuf[base] = 0;
+          rippleBuf[base + 1] = 0;
+          rippleBuf[base + 2] = 0;
+          rippleBuf[base + 3] = 0;
+        }
+      }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(quadProg);
+      gl.bindVertexArray(quadVao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+      gl.uniform1i(qLoc.atlas, 0);
+      gl.uniform2f(qLoc.resolution, w, h);
+      gl.uniform1f(qLoc.dpr, state.dpr);
+      gl.uniform1f(qLoc.time, state.time);
+      gl.uniform1f(qLoc.intro, state.intro);
+      gl.uniform1f(qLoc.light, pal.isLight ? 1 : 0);
+      gl.uniform1f(qLoc.horizonScale, pal.horizonScale);
+      gl.uniform2f(qLoc.pointer, state.pointerX, state.pointerY);
+      gl.uniform1f(qLoc.pointerEnergy, state.pointerEnergy);
+      gl.uniform4fv(qLoc.ripples, rippleBuf);
+      gl.uniform3fv(qLoc.core, pal.core);
+      gl.uniform3fv(qLoc.accent, pal.accent);
+      gl.uniform3fv(qLoc.secondary, pal.secondary);
+      gl.uniform3fv(qLoc.caustic, pal.caustic);
+      gl.uniform3fv(qLoc.glyphColor, pal.glyph);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.useProgram(waveProg);
+      gl.bindVertexArray(waveVao);
+      gl.uniform2f(wLoc.resolution, w, h);
+      gl.uniform1f(wLoc.dpr, state.dpr);
+      gl.uniform1f(wLoc.time, state.time);
+      gl.uniform1f(wLoc.intro, state.intro);
+      gl.uniform1f(wLoc.light, pal.isLight ? 1 : 0);
+      gl.uniform2f(wLoc.pointer, state.pointerX, state.pointerY);
+      gl.uniform1f(wLoc.pointerEnergy, state.pointerEnergy);
+      gl.uniform4fv(wLoc.ripples, rippleBuf);
+      gl.uniform3fv(wLoc.core, pal.core);
+      gl.uniform3fv(wLoc.accent, pal.accent);
+      gl.uniform3fv(wLoc.secondary, pal.secondary);
+      gl.uniform3fv(wLoc.caustic, pal.caustic);
+      gl.drawArrays(gl.POINTS, 0, WAVE_COLS * WAVE_ROWS);
+      gl.bindVertexArray(null);
+    },
+    dispose(loseContext = true) {
+      try {
+        if (!gl.isContextLost()) {
+          gl.deleteTexture(atlasTex);
+          gl.deleteBuffer(waveVbo);
+          gl.deleteVertexArray(waveVao);
+          gl.deleteVertexArray(quadVao);
+          gl.deleteProgram(waveProg);
+          gl.deleteProgram(quadProg);
+          if (loseContext) gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      } catch {
+      }
+    }
+  };
+}
+function attachHeroSweep(stage, initialOptions) {
+  function makeCanvas() {
+    const next = document.createElement("canvas");
+    next.className = "facet-hero-canvas";
+    return next;
+  }
+  const webglCanvas = makeCanvas();
+  let canvas = webglCanvas;
+  let disposed = false;
+  let renderer = null;
+  let rafId = 0;
+  let lastNow = 0;
+  let lastAmbientDraw = 0;
+  let visible = true;
+  let paletteId = initialOptions.palette;
+  let scheme = initialOptions.scheme;
+  let cachedPalette = null;
+  let contextLost = false;
+  const reducedMotionQuery = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const isReducedMotion = () => Boolean(reducedMotionQuery?.matches);
+  const state = {
+    dpr: 1,
+    time: 0,
+    intro: isReducedMotion() ? 1 : 0,
+    pointerX: 0.5,
+    pointerY: 0.35,
+    targetPointerX: 0.5,
+    targetPointerY: 0.35,
+    pointerEnergy: 0,
+    ripples: []
+  };
+  function isInteractive() {
+    return state.intro < 1 || state.pointerEnergy > 5e-3 || state.ripples.length > 0;
+  }
+  function canAnimate() {
+    return !disposed && !contextLost && !document.hidden && visible && !isReducedMotion() && renderer?.mode === "webgl2";
+  }
+  function setStatusAttrs(running, mode) {
+    canvas.setAttribute("data-running", running ? "true" : "false");
+    canvas.setAttribute("data-phase", mode);
+  }
+  function initRenderer() {
+    renderer?.dispose(false);
+    renderer = createWebGL2Renderer(webglCanvas);
+    if (!renderer) {
+      resizeObserver.unobserve(webglCanvas);
+      visibilityObserver.unobserve(webglCanvas);
+      const fallback = makeCanvas();
+      canvas.replaceWith(fallback);
+      canvas = fallback;
+      renderer = createCanvas2dRenderer(canvas);
+      state.intro = 1;
+      state.pointerEnergy = 0;
+      state.ripples.length = 0;
+      setStatusAttrs(false, "static");
+      resizeObserver.observe(canvas);
+      visibilityObserver.observe(canvas);
+    }
+    canvas.setAttribute("data-facet-hero-gl", renderer ? renderer.mode : "none");
+  }
+  function refreshPalette() {
+    cachedPalette = resolveStagePalette(paletteId, scheme, canvas);
+  }
+  function resize() {
+    if (disposed) return;
+    const width = Math.max(1, Math.round(canvas.clientWidth));
+    const height = Math.max(1, Math.round(canvas.clientHeight));
+    const dpr = Math.min(
+      window.devicePixelRatio || 1,
+      2,
+      Math.sqrt(MAX_FRAME_PIXELS / (width * height)),
+      MAX_FRAME_EDGE / Math.max(width, height)
+    );
+    state.dpr = dpr;
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    refreshPalette();
+    paintOnce();
+  }
+  function paintOnce() {
+    if (disposed || contextLost || !renderer || document.hidden) return;
+    if (!cachedPalette) refreshPalette();
+    renderer.render(state, cachedPalette);
+  }
+  function stopLoop() {
+    if (rafId !== 0) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastNow = 0;
+    setStatusAttrs(false, "idle");
+  }
+  function tick(now) {
+    rafId = 0;
+    if (!canAnimate()) {
+      stopLoop();
+      if (isReducedMotion() && !document.hidden && visible) {
+        state.intro = 1;
+        state.pointerEnergy = 0;
+        state.ripples.length = 0;
+        paintOnce();
+      }
+      return;
+    }
+    const interactive = isInteractive();
+    if (!interactive && lastAmbientDraw > 0 && now - lastAmbientDraw < AMBIENT_FRAME_MS) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = lastNow > 0 ? Math.min(0.06, Math.max(1e-3, (now - lastNow) / 1e3)) : 0.016;
+    lastNow = now;
+    state.time += dt;
+    if (state.intro < 1) {
+      state.intro = Math.min(1, state.intro + dt / INTRO_DURATION);
+    }
+    const follow = 1 - Math.exp(-dt * 9);
+    state.pointerX += (state.targetPointerX - state.pointerX) * follow;
+    state.pointerY += (state.targetPointerY - state.pointerY) * follow;
+    state.pointerEnergy *= Math.exp(-dt * 1.15);
+    if (state.pointerEnergy < 5e-3) state.pointerEnergy = 0;
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      state.ripples[i].age += dt / RIPPLE_LIFETIME;
+      if (state.ripples[i].age >= 1) state.ripples.splice(i, 1);
+    }
+    paintOnce();
+    if (!interactive) lastAmbientDraw = now;
+    setStatusAttrs(true, isInteractive() ? "active" : "ambient");
+    rafId = requestAnimationFrame(tick);
+  }
+  function wake() {
+    if (!canAnimate()) return;
+    if (rafId === 0) {
+      lastNow = performance.now();
+      lastAmbientDraw = 0;
+      setStatusAttrs(true, isInteractive() ? "active" : "ambient");
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+  function toUv(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const nx = (clientX - rect.left) / rect.width;
+    const ny = 1 - (clientY - rect.top) / rect.height;
+    return [Math.min(1, Math.max(0, nx)), Math.min(1, Math.max(0, ny))];
+  }
+  function onPointerMove(clientX, clientY) {
+    if (disposed || contextLost || isReducedMotion() || renderer?.mode !== "webgl2") return;
+    const uv = toUv(clientX, clientY);
+    if (!uv) return;
+    state.targetPointerX = uv[0];
+    state.targetPointerY = uv[1];
+    state.pointerEnergy = Math.min(1, state.pointerEnergy + 0.3);
+    lastAmbientDraw = 0;
+    if (canAnimate()) setStatusAttrs(true, "active");
+    wake();
+  }
+  function onPointerDown(clientX, clientY) {
+    if (disposed || contextLost || isReducedMotion() || renderer?.mode !== "webgl2") return;
+    const uv = toUv(clientX, clientY);
+    if (!uv) return;
+    state.targetPointerX = uv[0];
+    state.targetPointerY = uv[1];
+    state.pointerEnergy = Math.min(1, state.pointerEnergy + 0.5);
+    if (state.ripples.length >= MAX_RIPPLES) state.ripples.shift();
+    state.ripples.push({ x: uv[0], y: uv[1], age: 0, strength: 0.98 });
+    lastAmbientDraw = 0;
+    if (canAnimate()) setStatusAttrs(true, "active");
+    wake();
+  }
+  function onContextLost(event) {
+    if (canvas !== webglCanvas) return;
+    event.preventDefault();
+    contextLost = true;
+    stopLoop();
+  }
+  function onContextRestored() {
+    if (canvas !== webglCanvas) return;
+    contextLost = false;
+    initRenderer();
+    resize();
+    wake();
+  }
+  function onVisibilityChange() {
+    if (document.hidden || !visible) {
+      stopLoop();
+    } else if (canAnimate()) {
+      wake();
+    } else {
+      paintOnce();
+    }
+  }
+  function onMotionChange() {
+    if (isReducedMotion()) {
+      stopLoop();
+      state.intro = 1;
+      state.pointerEnergy = 0;
+      state.ripples.length = 0;
+      paintOnce();
+    } else {
+      wake();
+    }
+  }
+  function onThemeMutation() {
+    if (disposed) return;
+    refreshPalette();
+    if (rafId === 0) paintOnce();
+  }
+  const resizeObserver = new ResizeObserver(resize);
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? true;
+    onVisibilityChange();
+  });
+  stage.appendChild(canvas);
+  resizeObserver.observe(canvas);
+  visibilityObserver.observe(canvas);
+  initRenderer();
+  webglCanvas.addEventListener("webglcontextlost", onContextLost);
+  webglCanvas.addEventListener("webglcontextrestored", onContextRestored);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  reducedMotionQuery?.addEventListener?.("change", onMotionChange);
+  const themeObserver = new MutationObserver(onThemeMutation);
+  if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ["data-ds-dark-theme", "style"] });
+  if (document.documentElement) themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-ds-theme-source"] });
+  resize();
+  if (canAnimate()) {
+    wake();
+  } else {
+    setStatusAttrs(false, "idle");
+  }
+  return {
+    onPointerMove,
+    onPointerDown,
+    updateTheme(nextPalette, nextScheme, replay) {
+      paletteId = nextPalette;
+      scheme = nextScheme;
+      refreshPalette();
+      if (replay && canAnimate()) {
+        state.intro = 0;
+        lastAmbientDraw = 0;
+        wake();
+      } else if (rafId === 0) {
+        paintOnce();
+      }
+    },
+    dispose() {
+      disposed = true;
+      stopLoop();
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      themeObserver.disconnect();
+      webglCanvas.removeEventListener("webglcontextlost", onContextLost);
+      webglCanvas.removeEventListener("webglcontextrestored", onContextRestored);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotionQuery?.removeEventListener?.("change", onMotionChange);
+      renderer?.dispose(true);
+      renderer = null;
+      canvas.remove();
+    }
+  };
+}
+function createHeroSweep(React2) {
+  const h = React2.createElement;
+  return function HeroSweepCanvas({ palette, accent, scheme, glass, handleRef }) {
+    const stageRef = React2.useRef(null);
+    const engineRef = React2.useRef(null);
+    const prevKeyRef = React2.useRef(`${palette}:${accent}:${scheme}`);
+    React2.useEffect(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const engine = attachHeroSweep(stage, { palette, scheme });
+      engineRef.current = engine;
+      if (handleRef) handleRef.current = engine;
+      return () => {
+        if (handleRef && handleRef.current === engine) handleRef.current = null;
+        engineRef.current = null;
+        engine.dispose();
+      };
+    }, []);
+    React2.useEffect(() => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      const nextKey = `${palette}:${accent}:${scheme}`;
+      const themeSwitched = prevKeyRef.current !== nextKey;
+      prevKeyRef.current = nextKey;
+      const frame = requestAnimationFrame(() => {
+        engine.updateTheme(palette, scheme, themeSwitched);
+      });
+      return () => cancelAnimationFrame(frame);
+    }, [palette, accent, scheme, glass]);
+    return h(
+      React2.Fragment,
+      null,
+      h("style", null, STAGE_CSS),
+      h("div", {
+        ref: stageRef,
+        style: { display: "contents" },
+        "aria-hidden": true
+      })
+    );
+  };
+}
+
+// src/heatmap.js
+var WEEKS = 26;
+var DAYS_PER_WEEK = 7;
+var COMPACT_HEIGHT = "(max-height: 660px)";
+var RANGES = ["all", "30d", "7d"];
+var UNGROUPED_ID = "__ungrouped__";
+var HEATMAP_CSS = `
+.facet-hero-stage {
+  --facet-hero-display: contents;
+}
+
+.facet-hero-stage:has(> .facet-heatmap-dock) {
+  --facet-hero-display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-y: auto;
+  padding-block: 14px;
+}
+
+/* 让宿主标题与输入栏紧随概览卡片组成居中纵向布局。 */
+.facet-hero-stage:has(> .facet-heatmap-dock) [data-conversation-scroll] {
+  flex: none;
+}
+
+.facet-heatmap-dock {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  margin-block-end: 18px;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+.facet-heatmap-card {
+  position: relative;
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(560px, 100%);
+  padding: 12px 14px 10px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 86%, transparent);
+  border-radius: var(--dsw-radius-lg, 14px);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 76%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(132%);
+  backdrop-filter: blur(22px) saturate(132%);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in srgb, #fff 13%, transparent),
+    var(--dsw-elevation-soft, 0 10px 28px -12px rgb(0 0 0 / 0.28));
+  color: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.facet-heatmap-card[data-collapsed="true"] {
+  width: fit-content;
+  max-width: min(560px, 100%);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.facet-heatmap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.facet-heatmap-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+}
+
+.facet-heatmap-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-brand-primary);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, transparent);
+  flex: none;
+}
+
+.facet-heatmap-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.facet-heatmap-select {
+  box-sizing: border-box;
+  max-width: 146px;
+  height: 22px;
+  padding: 0 20px 0 8px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 86%, transparent);
+  border-radius: var(--dsw-radius-xs, 6px);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 78%, transparent);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 20px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 10px) 9px, calc(100% - 6.5px) 9px;
+  background-size: 3.5px 3.5px, 3.5px 3.5px;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facet-heatmap-select:hover {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-border-l3);
+}
+
+.facet-heatmap-select:focus-visible {
+  outline: 1.5px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.facet-heatmap-ranges {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 80%, transparent);
+  border-radius: var(--dsw-radius-xs, 6px);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 66%, transparent);
+}
+
+.facet-heatmap-range {
+  box-sizing: border-box;
+  height: 19px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: calc(var(--dsw-radius-xs, 6px) - 1px);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 19px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.facet-heatmap-range:hover:not([aria-pressed="true"]) {
+  color: var(--dsw-alias-label-primary);
+}
+
+.facet-heatmap-range[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, var(--dsw-alias-bg-layer-1));
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.facet-heatmap-range:focus-visible {
+  outline: 1.5px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.facet-heatmap-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.facet-heatmap-stats strong {
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.facet-heatmap-sep {
+  color: var(--dsw-alias-label-dimmed, var(--dsw-alias-label-tertiary));
+}
+
+.facet-heatmap-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.facet-heatmap-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+  flex: none;
+}
+
+.facet-heatmap-card[data-collapsed="true"] .facet-heatmap-toggle {
+  margin-left: auto;
+}
+
+.facet-heatmap-toggle:hover {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.facet-heatmap-toggle:focus-visible {
+  outline: 1.5px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.facet-heatmap-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 0.86fr) minmax(0, 1.38fr) minmax(0, 0.9fr);
+  gap: 7px;
+}
+
+.facet-heatmap-kpi {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 9px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l1) 88%, transparent);
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 64%, transparent);
+  min-width: 0;
+}
+
+.facet-heatmap-kpi-label {
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facet-heatmap-kpi-val {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facet-heatmap-kpi-sub {
+  font-size: 9.5px;
+  line-height: 13px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facet-heatmap-well {
+  box-sizing: border-box;
+  padding: 8px 10px 7px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l1) 88%, transparent);
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 38%, transparent);
+}
+
+.facet-heatmap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.facet-heatmap-body::-webkit-scrollbar {
+  display: none;
+}
+
+.facet-heatmap-matrix-wrap {
+  display: grid;
+  grid-template-columns: 16px max-content;
+  column-gap: 6px;
+  row-gap: 4px;
+  align-items: start;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.facet-heatmap-months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(26, 12px);
+  column-gap: 3px;
+  padding-inline-end: 10px;
+  height: 12px;
+  font-size: 9.5px;
+  line-height: 12px;
+  color: var(--dsw-alias-label-tertiary);
+  user-select: none;
+}
+
+.facet-heatmap-month {
+  grid-row: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.facet-heatmap-month[data-edge="end"] {
+  justify-self: end;
+}
+
+.facet-heatmap-weekdays {
+  grid-column: 1;
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  row-gap: 3px;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--dsw-alias-label-tertiary);
+  text-align: right;
+  user-select: none;
+}
+
+.facet-heatmap-grid {
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 3px;
+  padding: 1px;
+}
+
+.facet-heatmap-cell {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-border-l2) 50%, transparent);
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.facet-heatmap-cell[data-out-of-range="true"] {
+  opacity: 0.28;
+}
+
+.facet-heatmap-cell[data-level="1"] {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, var(--dsw-alias-bg-layer-2));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent);
+}
+
+.facet-heatmap-cell[data-level="2"] {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-bg-layer-2));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, transparent);
+}
+
+.facet-heatmap-cell[data-level="3"] {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 78%, var(--dsw-alias-bg-layer-2));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 66%, transparent);
+}
+
+.facet-heatmap-cell[data-level="4"] {
+  background: var(--dsw-alias-brand-primary);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--dsw-alias-brand-primary) 52%, transparent);
+}
+
+.facet-heatmap-cell[data-today="true"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 66%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent);
+}
+
+.facet-heatmap-cell:hover,
+.facet-heatmap-cell:focus-visible {
+  opacity: 1;
+  transform: scale(1.22);
+  outline: 1.5px solid var(--dsw-alias-label-primary);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.facet-heatmap-spacer {
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.facet-heatmap-mini-cell {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
+}
+
+.facet-heatmap-mini-cell[data-level="1"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, var(--dsw-alias-bg-layer-2)); }
+.facet-heatmap-mini-cell[data-level="2"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, var(--dsw-alias-bg-layer-2)); }
+.facet-heatmap-mini-cell[data-level="3"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 80%, var(--dsw-alias-bg-layer-2)); }
+.facet-heatmap-mini-cell[data-level="4"] { background: var(--dsw-alias-brand-primary); }
+
+.facet-heatmap-tooltip {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 5px 9px;
+  border-radius: var(--dsw-radius-xs, 6px);
+  background: var(--dsw-alias-tooltip-bg, #23232A);
+  border: 0.5px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.42);
+  color: var(--dsw-alias-hovercard-label-primary, #FFFFFF);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.facet-heatmap-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--dsw-alias-tooltip-bg, #23232A);
+}
+
+.facet-heatmap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 15px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.facet-heatmap-readout {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facet-heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.facet-heatmap-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-border-l2) 52%, transparent);
+}
+
+.facet-heatmap-swatch[data-level="1"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, var(--dsw-alias-bg-layer-2)); box-shadow: none; }
+.facet-heatmap-swatch[data-level="2"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-bg-layer-2)); box-shadow: none; }
+.facet-heatmap-swatch[data-level="3"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 78%, var(--dsw-alias-bg-layer-2)); box-shadow: none; }
+.facet-heatmap-swatch[data-level="4"] { background: var(--dsw-alias-brand-primary); box-shadow: none; }
+
+@media (max-width: 560px) {
+  .facet-heatmap-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 660px) {
+  .facet-heatmap-dock {
+    margin-block-end: 12px;
+  }
+  .facet-heatmap-card[data-collapsed="false"] {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .facet-heatmap-kpi {
+    padding: 4px 7px;
+  }
+  .facet-heatmap-kpi-val {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .facet-heatmap-months {
+    grid-template-columns: repeat(26, 9px);
+    column-gap: 2px;
+  }
+  .facet-heatmap-weekdays {
+    grid-template-rows: repeat(7, 9px);
+    row-gap: 2px;
+  }
+  .facet-heatmap-grid {
+    grid-template-rows: repeat(7, 9px);
+    grid-auto-columns: 9px;
+    gap: 2px;
+  }
+  .facet-heatmap-cell,
+  .facet-heatmap-spacer {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facet-heatmap-cell {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .facet-heatmap-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--dsw-alias-bg-layer-1);
+  }
+}
+`;
+function pad2(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+function dateKeyOf(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+function localDay(date, offset = 0) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+}
+function intensityLevel(count, maxCount) {
+  if (count <= 0) return 0;
+  if (maxCount <= 1) return 3;
+  return Math.min(4, Math.max(1, Math.ceil(count / maxCount * 4)));
+}
+function formatCompactTokens(n) {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+  if (n >= 1e4) return `${Math.round(n / 1e3)}K`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(Math.round(n));
+}
+function formatShortDate(key, isZh) {
+  const parts = key.split("-");
+  if (parts.length !== 3) return key;
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  if (isZh) return `${month}月${day}日`;
+  const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${EN_MONTHS[month - 1] || parts[1]} ${day}`;
+}
+function formatMonthLabel(monthIndex, isZh) {
+  if (isZh) return `${monthIndex + 1}月`;
+  const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return EN_MONTHS[monthIndex] || "";
+}
+function readSessionTokenUsage(sessionState, id, row) {
+  const usage = sessionState?.projectionsBySession?.[id]?.values?.tokenUsage ?? row?.projectionValues?.tokenUsage;
+  if (!usage || typeof usage !== "object") return null;
+  const uncachedInput = Math.max(0, Number(usage.uncachedInputTokens) || 0);
+  const output = Math.max(0, Number(usage.outputTokens) || 0);
+  const cacheRead = Math.max(0, Number(usage.cacheReadTokens) || 0);
+  const cacheWrite = Math.max(0, Number(usage.cacheWriteTokens) || 0);
+  const total = uncachedInput + output + cacheRead + cacheWrite;
+  if (total <= 0) return null;
+  return { uncachedInput, output, cacheRead, cacheWrite, total };
+}
+function buildHeatmapModel(sessionState, workspaceState = null, options = {}) {
+  const now = options.now instanceof Date ? options.now : /* @__PURE__ */ new Date();
+  const workspaceFilter = typeof options.workspaceFilter === "string" ? options.workspaceFilter : "all";
+  const range = RANGES.includes(options.range) ? options.range : "all";
+  const today = localDay(now);
+  const todayKey = dateKeyOf(today);
+  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : null;
+  const rangeStartMs = rangeDays !== null ? localDay(today, -(rangeDays - 1)).getTime() : -Infinity;
+  const wsItems = Array.isArray(workspaceState?.items) ? workspaceState.items : [];
+  const archivedSet = new Set(Array.isArray(workspaceState?.archivedSessionIds) ? workspaceState.archivedSessionIds : []);
+  const sessionToWorkspace = /* @__PURE__ */ new Map();
+  const pathToWorkspace = /* @__PURE__ */ new Map();
+  for (const ws of wsItems) {
+    if (!ws || typeof ws.workspaceId !== "string") continue;
+    if (typeof ws.path === "string" && ws.path) pathToWorkspace.set(ws.path, ws.workspaceId);
+    if (Array.isArray(ws.sessionIds)) {
+      for (const sid of ws.sessionIds) sessionToWorkspace.set(sid, ws.workspaceId);
+    }
+  }
+  const byId = sessionState?.byId && typeof sessionState.byId === "object" ? sessionState.byId : null;
+  const ids = Array.isArray(sessionState?.ids) ? sessionState.ids : byId ? Object.keys(byId) : [];
+  const counts = /* @__PURE__ */ new Map();
+  const dayTokens = /* @__PURE__ */ new Map();
+  const wsSessionCounts = /* @__PURE__ */ new Map();
+  let hasUngrouped = false;
+  let scopedSessions = 0;
+  let scopedArchived = 0;
+  const scopedDaySet = /* @__PURE__ */ new Set();
+  let uncachedInputSum = 0;
+  let outputSum = 0;
+  let cacheReadSum = 0;
+  let cacheWriteSum = 0;
+  let totalTokens = 0;
+  let tokenSessions = 0;
+  if (byId) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const row = byId[id];
+      if (!row || row.blank === true || row.origin === "subagent") continue;
+      const updated = new Date(row.updatedAt);
+      if (!Number.isFinite(updated.getTime()) || updated.getTime() <= 0) continue;
+      const ownerWs = sessionToWorkspace.get(id) ?? (row.cwd ? pathToWorkspace.get(row.cwd) : void 0) ?? UNGROUPED_ID;
+      if (ownerWs === UNGROUPED_ID) hasUngrouped = true;
+      wsSessionCounts.set(ownerWs, (wsSessionCounts.get(ownerWs) || 0) + 1);
+      if (workspaceFilter !== "all" && ownerWs !== workspaceFilter) continue;
+      const key = dateKeyOf(updated);
+      counts.set(key, (counts.get(key) || 0) + 1);
+      const usage = readSessionTokenUsage(sessionState, id, row);
+      if (usage) {
+        dayTokens.set(key, (dayTokens.get(key) || 0) + usage.total);
+      }
+      const dayStartMs = localDay(updated).getTime();
+      if (dayStartMs >= rangeStartMs) {
+        scopedSessions += 1;
+        if (archivedSet.has(id)) scopedArchived += 1;
+        scopedDaySet.add(key);
+        if (usage) {
+          tokenSessions += 1;
+          uncachedInputSum += usage.uncachedInput;
+          outputSum += usage.output;
+          cacheReadSum += usage.cacheRead;
+          cacheWriteSum += usage.cacheWrite;
+          totalTokens += usage.total;
+        }
+      }
+    }
+  }
+  const todayDow = (today.getDay() + 6) % 7;
+  const firstDayOffset = todayDow + (WEEKS - 1) * DAYS_PER_WEEK;
+  const cells = [];
+  const monthMarkers = [];
+  let prevMonth = -1;
+  let maxCount = 0;
+  let windowSessions = 0;
+  let activeDays = 0;
+  for (let i = 0; i < WEEKS * DAYS_PER_WEEK; i++) {
+    const dayDate = localDay(today, i - firstDayOffset);
+    const key = dateKeyOf(dayDate);
+    const future = i > firstDayOffset;
+    const count = future ? 0 : counts.get(key) || 0;
+    const tokens = future ? 0 : dayTokens.get(key) || 0;
+    const inRange = !future && dayDate.getTime() >= rangeStartMs;
+    if (!future) {
+      const col = Math.floor(i / DAYS_PER_WEEK);
+      const month = dayDate.getMonth();
+      if (col === 0 && i === 0) {
+        monthMarkers.push({ col: 0, month });
+        prevMonth = month;
+      } else if (month !== prevMonth) {
+        if (monthMarkers.length === 0 || col - monthMarkers[monthMarkers.length - 1].col >= 3) {
+          monthMarkers.push({ col, month });
+        }
+        prevMonth = month;
+      }
+      windowSessions += count;
+      if (count > 0) activeDays += 1;
+      if (count > maxCount) maxCount = count;
+    }
+    cells.push({
+      key,
+      count,
+      tokens,
+      future,
+      inRange,
+      isToday: key === todayKey,
+      level: 0
+    });
+  }
+  for (const cell of cells) {
+    if (!cell.future) cell.level = intensityLevel(cell.count, maxCount);
+  }
+  let streak = 0;
+  const startOffset = (counts.get(todayKey) || 0) > 0 ? 0 : 1;
+  for (let offset = startOffset; counts.has(dateKeyOf(localDay(today, -offset))); offset++) streak += 1;
+  const recent7 = [];
+  for (let offset = 6; offset >= 0; offset--) {
+    const dayDate = localDay(today, -offset);
+    const key = dateKeyOf(dayDate);
+    const count = counts.get(key) || 0;
+    recent7.push({ key, count, level: intensityLevel(count, maxCount) });
+  }
+  const workspaces = wsItems.filter((ws) => ws && typeof ws.workspaceId === "string").map((ws) => ({
+    id: ws.workspaceId,
+    title: ws.title || (typeof ws.path === "string" ? ws.path.split("/").filter(Boolean).pop() : ws.workspaceId),
+    count: wsSessionCounts.get(ws.workspaceId) || 0
+  }));
+  const promptDenom = uncachedInputSum + cacheReadSum + cacheWriteSum;
+  const cacheHitPct = promptDenom > 0 ? cacheReadSum / promptDenom * 100 : null;
+  return {
+    cells,
+    monthMarkers,
+    recent7,
+    workspaces,
+    hasUngrouped,
+    windowSessions,
+    activeDays,
+    scopedSessions,
+    scopedActive: Math.max(0, scopedSessions - scopedArchived),
+    scopedArchived,
+    scopedActiveDays: scopedDaySet.size,
+    streak,
+    tokenSessions,
+    totalTokens,
+    uncachedInputSum,
+    outputSum,
+    cacheSum: cacheReadSum + cacheWriteSum,
+    cacheHitPct
+  };
+}
+var selectIdentity = (snapshot) => snapshot;
+var useEmptyWorkspaces = () => null;
+function createHeroHeatmap(React2) {
+  const h = React2.createElement;
+  class HeatmapBoundary extends React2.Component {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+      return { failed: true };
+    }
+    render() {
+      return this.state.failed ? null : this.props.children;
+    }
+  }
+  function ChevronIcon({ collapsed }) {
+    return h(
+      "svg",
+      {
+        width: 12,
+        height: 12,
+        viewBox: "0 0 12 12",
+        fill: "none",
+        "aria-hidden": true
+      },
+      h("path", {
+        d: collapsed ? "M3 7.5L6 4.5L9 7.5" : "M3 4.5L6 7.5L9 4.5",
+        stroke: "currentColor",
+        strokeWidth: 1.35,
+        strokeLinecap: "round",
+        strokeLinejoin: "round"
+      })
+    );
+  }
+  function HeatmapInner({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t }) {
+    const readWorkspaces = typeof useWorkspaces === "function" ? useWorkspaces : useEmptyWorkspaces;
+    const sessionState = useSessions(selectIdentity);
+    const workspaceState = readWorkspaces(selectIdentity);
+    const [day, setDay] = React2.useState(() => localDay(/* @__PURE__ */ new Date()));
+    const [compact, setCompact] = React2.useState(() => window.matchMedia(COMPACT_HEIGHT).matches);
+    const [workspaceFilter, setWorkspaceFilter] = React2.useState("all");
+    const [range, setRange] = React2.useState("all");
+    const [tooltip, setTooltip] = React2.useState(null);
+    const [focusKey, setFocusKey] = React2.useState(null);
+    const cardRef = React2.useRef(null);
+    const collapsed = collapsePreference ?? compact;
+    const isZh = /[\u4e00-\u9fff]/.test(t("heatmap.title"));
+    React2.useEffect(() => {
+      let timeout;
+      const updateDay = () => {
+        window.clearTimeout(timeout);
+        const now = /* @__PURE__ */ new Date();
+        const nextDay = localDay(now);
+        setDay((previous) => previous.getTime() === nextDay.getTime() ? previous : nextDay);
+        timeout = window.setTimeout(updateDay, localDay(now, 1).getTime() - now.getTime() + 50);
+      };
+      updateDay();
+      document.addEventListener("visibilitychange", updateDay);
+      return () => {
+        window.clearTimeout(timeout);
+        document.removeEventListener("visibilitychange", updateDay);
+      };
+    }, []);
+    React2.useEffect(() => {
+      if (collapsePreference !== null) return;
+      const media = window.matchMedia(COMPACT_HEIGHT);
+      const updateCompact = () => setCompact(media.matches);
+      updateCompact();
+      media.addEventListener("change", updateCompact);
+      return () => media.removeEventListener("change", updateCompact);
+    }, [collapsePreference]);
+    const model = React2.useMemo(
+      () => buildHeatmapModel(sessionState, workspaceState, { now: day, workspaceFilter, range }),
+      [sessionState?.ids, sessionState?.byId, sessionState?.projectionsBySession, workspaceState?.items, workspaceState?.archivedSessionIds, day, workspaceFilter, range]
+    );
+    React2.useEffect(() => {
+      if (workspaceFilter === "all" || workspaceFilter === UNGROUPED_ID) return;
+      if (!model.workspaces.some((ws) => ws.id === workspaceFilter)) {
+        setWorkspaceFilter("all");
+      }
+    }, [workspaceFilter, model.workspaces]);
+    if (sessionState?.phase === "pending") return null;
+    const todayKey = dateKeyOf(day);
+    const focused = model.cells.find((cell) => !cell.future && cell.key === focusKey);
+    const activeCell = tooltip ? model.cells.find((cell) => !cell.future && cell.key === tooltip.key) : null;
+    const formatCount = (count) => {
+      if (count <= 0) return t("heatmap.none");
+      return `${count} ${count === 1 ? t("heatmap.sessionOne") : t("heatmap.sessions")}`;
+    };
+    const showTooltipFor = (cellKey, el) => {
+      const card = cardRef.current;
+      if (!card || !el) return;
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = el.getBoundingClientRect();
+      const rawLeft = btnRect.left - cardRect.left + btnRect.width / 2;
+      const clampedLeft = Math.min(Math.max(rawLeft, 76), Math.max(76, cardRect.width - 76));
+      const top = btnRect.top - cardRect.top - 7;
+      setTooltip({ key: cellKey, left: clampedLeft, top });
+    };
+    function onGridKeyDown(event) {
+      if (event.key === "Escape") {
+        setTooltip(null);
+        return;
+      }
+      const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+      const index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -DAYS_PER_WEEK, ArrowRight: DAYS_PER_WEEK }[event.key];
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : index + step;
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      buttons[Math.max(0, Math.min(buttons.length - 1, next))]?.focus();
+    }
+    const showWorkspaceSelect = model.workspaces.length > 0 || model.hasUngrouped;
+    const sessionSub = model.scopedArchived > 0 ? `${t("heatmap.active")} ${model.scopedActive} · ${t("heatmap.archived")} ${model.scopedArchived}` : t("heatmap.localOnly");
+    const tokenVal = model.tokenSessions > 0 ? formatCompactTokens(model.totalTokens) : "—";
+    const tokenSub = model.tokenSessions > 0 ? `${t("heatmap.inShort")}${formatCompactTokens(model.uncachedInputSum)} · ${t("heatmap.outShort")}${formatCompactTokens(model.outputSum)} · ${t("heatmap.cacheShort")}${formatCompactTokens(model.cacheSum)}` : t("heatmap.noUsage");
+    const cacheVal = model.cacheHitPct !== null ? `${model.cacheHitPct.toFixed(1)}%` : "—";
+    const weekdayLabels = isZh ? ["一", "", "三", "", "五", "", ""] : ["M", "", "W", "", "F", "", ""];
+    return h(
+      React2.Fragment,
+      null,
+      h("style", null, HEATMAP_CSS),
+      h(
+        "div",
+        { className: "facet-heatmap-dock" },
+        h(
+          "section",
+          {
+            ref: cardRef,
+            className: "facet-heatmap-card",
+            "data-facet-heatmap": "",
+            "data-collapsed": collapsed ? "true" : "false",
+            "aria-label": t("heatmap.title"),
+            onPointerDown: (event) => event.stopPropagation(),
+            onClick: (event) => event.stopPropagation()
+          },
+          h(
+            "div",
+            { className: "facet-heatmap-head" },
+            h(
+              "span",
+              { className: "facet-heatmap-title" },
+              h("span", { className: "facet-heatmap-dot", "aria-hidden": true }),
+              t("heatmap.title")
+            ),
+            collapsed && h(
+              "span",
+              { className: "facet-heatmap-stats", title: t("heatmap.scope") },
+              h("span", null, h("strong", null, String(model.scopedSessions)), " ", model.scopedSessions === 1 ? t("heatmap.sessionOne") : t("heatmap.sessions")),
+              h("span", { className: "facet-heatmap-sep", "aria-hidden": true }, "·"),
+              h("span", null, h("strong", null, String(model.streak)), " ", t("heatmap.streak"))
+            ),
+            collapsed && h(
+              "span",
+              { className: "facet-heatmap-mini", "aria-hidden": true },
+              model.recent7.map((item) => h("span", {
+                key: item.key,
+                className: "facet-heatmap-mini-cell",
+                "data-level": String(item.level)
+              }))
+            ),
+            !collapsed && h(
+              "div",
+              { className: "facet-heatmap-controls" },
+              showWorkspaceSelect && h(
+                "select",
+                {
+                  className: "facet-heatmap-select",
+                  "aria-label": t("heatmap.workspaceFilter"),
+                  value: workspaceFilter,
+                  onChange: (event) => {
+                    setTooltip(null);
+                    setWorkspaceFilter(event.target.value);
+                  }
+                },
+                h("option", { value: "all" }, t("heatmap.allWorkspaces")),
+                model.workspaces.map((ws) => h("option", { key: ws.id, value: ws.id }, ws.title)),
+                model.hasUngrouped && h("option", { value: UNGROUPED_ID }, t("heatmap.ungrouped"))
+              ),
+              h(
+                "div",
+                { className: "facet-heatmap-ranges", role: "group", "aria-label": t("heatmap.rangeFilter") },
+                RANGES.map((id) => h(
+                  "button",
+                  {
+                    key: id,
+                    type: "button",
+                    className: "facet-heatmap-range",
+                    "aria-pressed": range === id,
+                    onClick: () => {
+                      setTooltip(null);
+                      setRange(id);
+                    }
+                  },
+                  t(`heatmap.range.${id}`)
+                ))
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "facet-heatmap-toggle",
+                  "aria-expanded": true,
+                  "aria-label": t("heatmap.collapse"),
+                  title: t("heatmap.collapse"),
+                  onClick: () => {
+                    setTooltip(null);
+                    onToggleCollapse(true);
+                  }
+                },
+                h(ChevronIcon, { collapsed: false })
+              )
+            ),
+            collapsed && h(
+              "button",
+              {
+                type: "button",
+                className: "facet-heatmap-toggle",
+                "aria-expanded": false,
+                "aria-label": t("heatmap.expand"),
+                title: t("heatmap.expand"),
+                onClick: () => {
+                  setTooltip(null);
+                  onToggleCollapse(false);
+                }
+              },
+              h(ChevronIcon, { collapsed: true })
+            )
+          ),
+          !collapsed && h(
+            "div",
+            { className: "facet-heatmap-kpis" },
+            h(
+              "div",
+              { className: "facet-heatmap-kpi" },
+              h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.sessions")),
+              h("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedSessions)),
+              h("span", { className: "facet-heatmap-kpi-sub", title: sessionSub }, sessionSub)
+            ),
+            h(
+              "div",
+              { className: "facet-heatmap-kpi" },
+              h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.activeDays")),
+              h("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedActiveDays)),
+              h("span", { className: "facet-heatmap-kpi-sub" }, `${model.streak} ${t("heatmap.streak")}`)
+            ),
+            h(
+              "div",
+              { className: "facet-heatmap-kpi" },
+              h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.tokens")),
+              h("span", { className: "facet-heatmap-kpi-val" }, tokenVal),
+              h("span", { className: "facet-heatmap-kpi-sub", title: tokenSub }, tokenSub)
+            ),
+            h(
+              "div",
+              { className: "facet-heatmap-kpi" },
+              h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.cacheHit")),
+              h("span", { className: "facet-heatmap-kpi-val" }, cacheVal),
+              h("span", { className: "facet-heatmap-kpi-sub" }, t("heatmap.localOnly"))
+            )
+          ),
+          !collapsed && h(
+            "div",
+            { className: "facet-heatmap-well" },
+            h(
+              "div",
+              {
+                className: "facet-heatmap-body",
+                onScroll: () => setTooltip(null)
+              },
+              h(
+                "div",
+                { className: "facet-heatmap-matrix-wrap" },
+                h(
+                  "div",
+                  { className: "facet-heatmap-months", "aria-hidden": true },
+                  model.monthMarkers.map((m) => h(
+                    "span",
+                    {
+                      key: `${m.col}:${m.month}`,
+                      className: "facet-heatmap-month",
+                      "data-edge": m.col >= WEEKS - 2 ? "end" : void 0,
+                      style: { gridColumnStart: m.col + 1 }
+                    },
+                    formatMonthLabel(m.month, isZh)
+                  ))
+                ),
+                h(
+                  "div",
+                  { className: "facet-heatmap-weekdays", "aria-hidden": true },
+                  weekdayLabels.map((lbl, idx) => h("span", { key: idx }, lbl))
+                ),
+                h(
+                  "div",
+                  {
+                    className: "facet-heatmap-grid",
+                    role: "group",
+                    "aria-label": t("heatmap.title"),
+                    onMouseLeave: () => {
+                      const activeEl = document.activeElement;
+                      if (activeEl instanceof HTMLElement && activeEl.classList.contains("facet-heatmap-cell")) {
+                        const dateAttr = activeEl.getAttribute("data-date");
+                        if (dateAttr) showTooltipFor(dateAttr, activeEl);
+                        else setTooltip(null);
+                      } else {
+                        setTooltip(null);
+                      }
+                    },
+                    onKeyDown: onGridKeyDown
+                  },
+                  model.cells.map((cell) => cell.future ? h("span", { key: cell.key, className: "facet-heatmap-spacer", "aria-hidden": true }) : h("button", {
+                    key: cell.key,
+                    type: "button",
+                    className: "facet-heatmap-cell",
+                    "data-level": String(cell.level),
+                    "data-date": cell.key,
+                    "data-count": String(cell.count),
+                    "data-today": cell.isToday ? "true" : void 0,
+                    "data-out-of-range": !cell.inRange ? "true" : void 0,
+                    tabIndex: cell.key === (focused?.key ?? todayKey) ? 0 : -1,
+                    "aria-label": `${cell.key} · ${formatCount(cell.count)}${cell.tokens > 0 ? ` · ${formatCompactTokens(cell.tokens)}` : ""}`,
+                    onMouseEnter: (event) => showTooltipFor(cell.key, event.currentTarget),
+                    onFocus: (event) => {
+                      setFocusKey(cell.key);
+                      showTooltipFor(cell.key, event.currentTarget);
+                    },
+                    onBlur: () => setTooltip((prev) => prev?.key === cell.key ? null : prev)
+                  }))
+                )
+              )
+            )
+          ),
+          !collapsed && activeCell && h(
+            "div",
+            {
+              className: "facet-heatmap-tooltip",
+              role: "tooltip",
+              style: { left: `${tooltip.left}px`, top: `${tooltip.top}px` }
+            },
+            `${formatShortDate(activeCell.key, isZh)} · ${formatCount(activeCell.count)}${activeCell.tokens > 0 ? ` · ${formatCompactTokens(activeCell.tokens)}` : ""}`
+          ),
+          !collapsed && h(
+            "div",
+            { className: "facet-heatmap-foot" },
+            h("span", { className: "facet-heatmap-readout", title: t("heatmap.scope") }, t("heatmap.footnote")),
+            h(
+              "span",
+              { className: "facet-heatmap-legend", "aria-hidden": true },
+              h("span", null, t("heatmap.less")),
+              [0, 1, 2, 3, 4].map((lvl) => h("span", {
+                key: lvl,
+                className: "facet-heatmap-swatch",
+                "data-level": String(lvl)
+              })),
+              h("span", null, t("heatmap.more"))
+            )
+          )
+        )
+      )
+    );
+  }
+  return function HeroHeatmap2({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t }) {
+    if (typeof useSessions !== "function") return null;
+    return h(
+      HeatmapBoundary,
+      null,
+      h(HeatmapInner, { useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t })
+    );
+  };
+}
+
 // src/index.js
 var React = require("react");
 var { createPortal } = require("react-dom");
 var LOCALE_NS = "facet-theme";
 var DOCK_SLOT = "conversation.composer.dock";
+var HERO_FRAME_SLOT = "conversation.hero.frame";
+var SHELL_OVERLAY_SLOT = "shell.overlay";
+var INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap]';
+var SQUIRCLE_CSS = `
+@supports (corner-shape: squircle) {
+  /* Enforce one shape even on controls that opt out of the host's default curve. */
+  *, *::before, *::after, ::backdrop, ::file-selector-button {
+    corner-shape: squircle !important;
+  }
+  ::-webkit-scrollbar-thumb {
+    corner-shape: squircle !important;
+  }
+}
+`;
 var FacetRow = createFacetRow(React);
 var VialCell = createVialCell(React, createPortal);
 var EffortSlider = createEffortSlider(React);
 var Pet = createPet(React);
+var HeroSweep = createHeroSweep(React);
+var HeroHeatmap = createHeroHeatmap(React);
+function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }) {
+  const heroSweep = React.useSyncExternalStore(controller.subscribe, () => controller.get().heroSweep);
+  const showHeatmap = React.useSyncExternalStore(controller.subscribe, () => controller.get().showHeatmap);
+  const heatmapCollapsed = React.useSyncExternalStore(controller.subscribe, () => controller.get().heatmapCollapsed);
+  const palette = React.useSyncExternalStore(controller.subscribe, () => controller.get().palette);
+  const accent = React.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
+  const glass = React.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
+  const scheme = React.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
+  const stageHandleRef = React.useRef(null);
+  const onPointerMove = React.useCallback((event) => {
+    if (!hero || !heroSweep) return;
+    stageHandleRef.current?.onPointerMove(event.clientX, event.clientY);
+  }, [hero, heroSweep]);
+  const onPointerDown = React.useCallback((event) => {
+    if (!hero || !heroSweep || event.button !== 0) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) return;
+    stageHandleRef.current?.onPointerDown(event.clientX, event.clientY);
+  }, [hero, heroSweep]);
+  return React.createElement(
+    "div",
+    {
+      className: "facet-hero-stage",
+      style: { display: "var(--facet-hero-display, contents)" },
+      onPointerMove,
+      onPointerDown
+    },
+    hero && heroSweep ? React.createElement(HeroSweep, { palette, accent, scheme, glass, handleRef: stageHandleRef }) : null,
+    hero && showHeatmap ? React.createElement(HeroHeatmap, {
+      useSessions,
+      useWorkspaces,
+      collapsePreference: heatmapCollapsed,
+      onToggleCollapse: controller.setHeatmapCollapsed,
+      t
+    }) : null,
+    children
+  );
+}
 var plugin = {
   inject: ["theme", "slots", "locale"],
   apply(ctx) {
@@ -1688,6 +4041,10 @@ var plugin = {
     });
     const t = translator(ctx);
     ctx.effect(() => ctx.locale.register(LOCALE_NS, COPY));
+    ctx.slots.inject(SHELL_OVERLAY_SLOT, () => ctx.slots.register(
+      { name: SHELL_OVERLAY_SLOT, id: "facet-squircle" },
+      () => React.createElement("style", { "data-facet-squircle": "" }, SQUIRCLE_CSS)
+    ));
     ctx.slots.inject(DOCK_SLOT, () => {
       let unregister;
       const syncVial = () => {
@@ -1723,6 +4080,11 @@ var plugin = {
     ctx.slots.inject(DOCK_SLOT, () => ctx.slots.register(
       { name: DOCK_SLOT, id: "facet-pixel-pet", order: 2, locale: LOCALE_NS },
       (props) => React.createElement(Pet, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
+    ));
+    ctx.slots.inject(HERO_FRAME_SLOT, () => ctx.slots.register(
+      // Keep the official whale's blank-click handler around the whole home stack.
+      { name: HERO_FRAME_SLOT, id: "facet-hero-stage", locale: LOCALE_NS, order: 10 },
+      (props) => React.createElement(HeroStage, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
     ));
     ctx.slots.inject("settings.general.item", () => ctx.slots.register(
       { name: "settings.general.item", id: "facet-theme", order: 13, locale: LOCALE_NS },

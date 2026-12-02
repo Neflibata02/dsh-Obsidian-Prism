@@ -10,7 +10,7 @@ const LAYER_SOURCE = 'facet-theme/layers'
 export const COPY = {
   zh: {
     title: '皮肤',
-    desc: '调整配色、强调色和圆角。光学磨砂适用于 Facet 配色。',
+    desc: '调整配色、强调色和连续圆角的大小。光学磨砂适用于 Facet 配色。',
     palette: '配色',
     accent: '强调色',
     radius: '圆角',
@@ -45,10 +45,43 @@ export const COPY = {
     'vial.total': '总用量',
     'effort.label': '推理',
     'pet.label': '像素伙伴',
+    'heroSweep.label': '3D 扫光开场',
+    'heatmap.setting': '首页活跃热力图',
+    'heatmap.title': '活跃概览',
+    'heatmap.sessions': '次会话',
+    'heatmap.sessionOne': '次会话',
+    'heatmap.activeDays': '天活跃',
+    'heatmap.streak': '天连续',
+    'heatmap.window': '近 26 周',
+    'heatmap.scope': '每个主会话按最近更新日期计一次',
+    'heatmap.footnote': '每格 = 1 天活跃度 · 仅统计本地会话',
+    'heatmap.workspaceFilter': '按工作区筛选',
+    'heatmap.allWorkspaces': '全部工作区',
+    'heatmap.ungrouped': '未分组',
+    'heatmap.rangeFilter': '统计时间范围',
+    'heatmap.range.all': '全部',
+    'heatmap.range.30d': '30 天',
+    'heatmap.range.7d': '7 天',
+    'heatmap.kpi.sessions': '会话',
+    'heatmap.kpi.activeDays': '活跃天数',
+    'heatmap.kpi.tokens': '总用量',
+    'heatmap.kpi.cacheHit': '缓存命中',
+    'heatmap.active': '活跃',
+    'heatmap.archived': '归档',
+    'heatmap.localOnly': '仅本地会话',
+    'heatmap.inShort': '入',
+    'heatmap.outShort': '出',
+    'heatmap.cacheShort': '缓',
+    'heatmap.noUsage': '暂无 Token 记录',
+    'heatmap.less': '少',
+    'heatmap.more': '多',
+    'heatmap.none': '无会话',
+    'heatmap.collapse': '收起活跃概览',
+    'heatmap.expand': '展开活跃概览',
   },
   en: {
     title: 'Skin',
-    desc: 'Adjust the palette, accent, and corners. Optical glass is available with Facet palettes.',
+    desc: 'Adjust the palette, accent, and squircle corner size. Optical glass is available with Facet palettes.',
     palette: 'Palette',
     accent: 'Accent',
     radius: 'Corners',
@@ -83,6 +116,39 @@ export const COPY = {
     'vial.total': 'Total',
     'effort.label': 'Effort',
     'pet.label': 'Pixel companion',
+    'heroSweep.label': '3D sweep intro',
+    'heatmap.setting': 'Home activity heatmap',
+    'heatmap.title': 'Overview',
+    'heatmap.sessions': 'sessions',
+    'heatmap.sessionOne': 'session',
+    'heatmap.activeDays': 'active days',
+    'heatmap.streak': 'd streak',
+    'heatmap.window': 'Last 26w',
+    'heatmap.scope': 'Each main session counts once, on its last updated date',
+    'heatmap.footnote': '1 cell = 1 day · Local sessions only',
+    'heatmap.workspaceFilter': 'Filter by workspace',
+    'heatmap.allWorkspaces': 'All Workspaces',
+    'heatmap.ungrouped': 'Ungrouped',
+    'heatmap.rangeFilter': 'Time range',
+    'heatmap.range.all': 'All',
+    'heatmap.range.30d': '30d',
+    'heatmap.range.7d': '7d',
+    'heatmap.kpi.sessions': 'Sessions',
+    'heatmap.kpi.activeDays': 'Active days',
+    'heatmap.kpi.tokens': 'Total tokens',
+    'heatmap.kpi.cacheHit': 'Cache hit',
+    'heatmap.active': 'Active',
+    'heatmap.archived': 'Archived',
+    'heatmap.localOnly': 'Local only',
+    'heatmap.inShort': 'in',
+    'heatmap.outShort': 'out',
+    'heatmap.cacheShort': 'cache',
+    'heatmap.noUsage': 'No token usage yet',
+    'heatmap.less': 'Less',
+    'heatmap.more': 'More',
+    'heatmap.none': 'No sessions',
+    'heatmap.collapse': 'Collapse overview',
+    'heatmap.expand': 'Expand overview',
   },
 }
 
@@ -110,7 +176,7 @@ const ROW_CSS = [
   '.facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}',
   '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
   '.facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}',
-  '.facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-on-color,#fff)}',
+  '.facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-primary-foreground,#fff)}',
   '.facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
   '@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before{transition:none}}',
 ].join('')
@@ -120,7 +186,17 @@ const ROW_CSS = [
  * @returns 偏好对象，读取失败时给默认值。
  */
 function readPrefs() {
-  const fallback = { palette: 'auto', accent: 'auto', radius: 'soft', glass: 'off', vialEnabled: true, showPet: true }
+  const fallback = {
+    palette: 'auto',
+    accent: 'auto',
+    radius: 'soft',
+    glass: 'off',
+    vialEnabled: true,
+    showPet: true,
+    heroSweep: true,
+    showHeatmap: true,
+    heatmapCollapsed: null,
+  }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
@@ -132,6 +208,9 @@ function readPrefs() {
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
       showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
+      heroSweep: typeof parsed.heroSweep === 'boolean' ? parsed.heroSweep : fallback.heroSweep,
+      showHeatmap: typeof parsed.showHeatmap === 'boolean' ? parsed.showHeatmap : fallback.showHeatmap,
+      heatmapCollapsed: typeof parsed.heatmapCollapsed === 'boolean' ? parsed.heatmapCollapsed : fallback.heatmapCollapsed,
     }
   } catch {
     return fallback
@@ -184,8 +263,18 @@ export function createController(ctx) {
   let layerDisposer = null
   let ownWrites = 0
   let pendingLayerSync = false
+  let pendingHostEcho = null
+  let hostEchoTimer = null
   let watchExternal = false
   let disposed = false
+
+  function clearHostEcho() {
+    pendingHostEcho = null
+    if (hostEchoTimer !== null) {
+      window.clearTimeout(hostEchoTimer)
+      hostEchoTimer = null
+    }
+  }
 
   /** 标记本插件发起的 theme 写操作（setTheme / overrideTokens / disposer），避免触发 onThemeChange 重入循环。 */
   function withOwnWrite(fn) {
@@ -211,6 +300,17 @@ export function createController(ctx) {
     }
   }
 
+  /** 当前生效明暗模式，用于设置行强调色圆点预览与明暗同步。 */
+  function getColorScheme() {
+    try {
+      const scheme = ctx.theme.getTheme().active.colorScheme
+      if (scheme === 'dark' || scheme === 'light') return scheme
+    } catch {
+      /* 读不到时退回 DOM 属性检测 */
+    }
+    return typeof document !== 'undefined' && document.body?.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light'
+  }
+
   /** 宿主自己持久化的偏好（light / dark / system），与本插件主题无关。 */
   let hostPreference = 'system'
 
@@ -233,11 +333,17 @@ export function createController(ctx) {
     } catch {
       /* 下面照样尝试写回 */
     }
+    // 宿主对内置 preference 会异步落盘并回声一次 theme/change，记录短窗口供快速切回 Facet 时识别并忽略。
+    clearHostEcho()
+    if (!disposed) {
+      pendingHostEcho = { preference: hostPreference, until: Date.now() + 800 }
+      hostEchoTimer = window.setTimeout(clearHostEcho, 800)
+    }
     withOwnWrite(() => {
       try {
         ctx.theme.setTheme(hostPreference)
       } catch {
-        /* 宿主服务不可用时忽略 */
+        clearHostEcho()
       }
     })
   }
@@ -312,9 +418,35 @@ export function createController(ctx) {
 
   /** 用户在宿主 Appearance 行改用内置明暗时，把本插件退回「跟随宿主」。 */
   function onThemeChange() {
-    if (ownWrites > 0 || prefs.palette === 'auto') return
-    const id = activeId()
+    if (ownWrites > 0) return
+    let snapshot
+    try {
+      snapshot = ctx.theme.getTheme()
+    } catch {
+      return
+    }
+    const id = snapshot?.active?.id || ''
+    const preference = snapshot?.preference
+    if (prefs.palette === 'auto') {
+      if (pendingHostEcho && preference === pendingHostEcho.preference) clearHostEcho()
+      // 宿主在「跟随宿主」下切换明暗时刷新设置行强调色预览圆点。
+      listeners.forEach(listener => listener())
+      return
+    }
     if (id === prefs.palette || id === '') return
+    // 刚从「跟随宿主」快速切回 Facet 配色时，忽略本次 restoreHostPreference 产生的异步回声并补回 Facet 配色。
+    if (pendingHostEcho && preference === pendingHostEcho.preference && Date.now() <= pendingHostEcho.until) {
+      clearHostEcho()
+      if (!pendingLayerSync) {
+        pendingLayerSync = true
+        queueMicrotask(() => {
+          pendingLayerSync = false
+          if (!disposed && prefs.palette !== 'auto' && activeId() !== prefs.palette) sync()
+        })
+      }
+      return
+    }
+    clearHostEcho()
     clearGlassStyle()
     // 等当前快照完成派发，避免主题 presenter 用旧快照盖回已移除的 token。
     if (!pendingLayerSync) {
@@ -334,6 +466,7 @@ export function createController(ctx) {
 
   return {
     get: () => ({ ...prefs }),
+    getColorScheme,
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -368,10 +501,26 @@ export function createController(ctx) {
       prefs.showPet = visible
       commit({ syncTheme: false })
     },
+    setHeroSweep(enabled) {
+      if (prefs.heroSweep === enabled) return
+      prefs.heroSweep = enabled
+      commit({ syncTheme: false })
+    },
+    setHeatmapVisible(visible) {
+      if (prefs.showHeatmap === visible) return
+      prefs.showHeatmap = visible
+      commit({ syncTheme: false })
+    },
+    setHeatmapCollapsed(collapsed) {
+      if (prefs.heatmapCollapsed === collapsed) return
+      prefs.heatmapCollapsed = collapsed
+      commit({ syncTheme: false })
+    },
     sync,
     dispose() {
       disposed = true
       window.clearTimeout(reassert)
+      clearHostEcho()
       themeDisposer()
       listeners.clear()
       clearLayer()
@@ -390,6 +539,7 @@ export function createFacetRow(React) {
     const [prefs, setPrefs] = React.useState(controller.get())
     React.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller])
     const followsHost = prefs.palette === 'auto'
+    const scheme = controller.getColorScheme()
 
     const palette = [{ id: 'auto', title: t('auto'), swatch: null }].concat(
       THEMES.map(theme => ({
@@ -398,8 +548,8 @@ export function createFacetRow(React) {
         swatch: [theme.tokens['--dsw-specific-sidebar-fill'], theme.tokens['--dsw-alias-bg-base']],
       })),
     )
-    const accents = [{ id: 'auto', title: t('auto'), dot: 'transparent' }].concat(
-      ACCENTS.map(item => ({ id: item.id, title: t(item.id), dot: item.tokens['--dsw-alias-brand-primary'].light })),
+    const accents = [{ id: 'auto', title: t('auto'), dot: null }].concat(
+      ACCENTS.map(item => ({ id: item.id, title: t(item.id), dot: item.tokens['--dsw-alias-brand-primary'][scheme] })),
     )
     const radii = [
       RADII.find(item => item.id === 'crisp'),
@@ -468,7 +618,9 @@ export function createFacetRow(React) {
               title: item.title,
               'aria-label': item.title,
               style: {
-                background: item.dot === 'transparent' ? 'var(--dsw-alias-bg-layer-2)' : item.dot,
+                background: item.dot === null
+                  ? 'linear-gradient(135deg, var(--dsw-alias-bg-layer-2) 45%, var(--dsw-alias-label-tertiary) 45% 55%, var(--dsw-alias-bg-layer-2) 55%)'
+                  : item.dot,
               },
               onClick: () => controller.setAccent(item.id),
             }),
@@ -522,6 +674,8 @@ export function createFacetRow(React) {
           { className: 'facet-row facet-dock-switches' },
           dockSwitch('vial.setting', prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
           dockSwitch('pet.label', prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
+          dockSwitch('heroSweep.label', prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
+          dockSwitch('heatmap.setting', prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
         ),
       ),
     )

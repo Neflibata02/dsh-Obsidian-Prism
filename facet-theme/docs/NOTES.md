@@ -2,17 +2,21 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-01
+最后更新：2026-12-02
 
 ## 一、交付物
 
-`/Users/fu/Project/ObsidianPrismDSH/facet-theme`，包名 `@local/facet-theme`，版本 **0.2.0**（2026-12-01 16:4x，加上下文试管），已安装进 `desktop` profile。
+`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 半为空（`index.js` 只有空 `apply`），全部逻辑在客户端。
 
-- 纯前端、无构建步骤，Host 半为空（`index.js` 只有空 `apply`），全部逻辑在 `client.js`。
-- 只叠 `--dsw-*` token，不碰任何宿主 DOM。
-- v0.1 内容：4 套配色（`ctx.theme.register`）+ 强调色层 + 圆角层 + 设置 → 通用里一行"皮肤"。
-- v0.2 内容（暂只第一件）：**上下文试管**——接管 dock 的 shipped `usage` 药丸格位（同 id + `priority: -1` 遮蔽），水位 = `contextPressure` 占比，管内分片 = `contextBreakdown` 三段，点开 portal 弹层显示 token 四项与缓存命中；无 pressure 时降级为原生式「总量 · 缓存命中」药丸。
-- 偏好存 `localStorage['facet-theme:prefs']`，启动时重放。
+- v0.1 内容：4 套明暗配色（`ctx.theme.register`）+ 4 套强调色层 + 3 档圆角层 + 设置 → 通用里一行「皮肤」。
+- v0.2 现行内容（2026-12-02 审计并修复 B 类缺陷后）：
+  - **三档光学磨砂（关闭 / 标准 / 强化）**（`src/glass.js`）：仅对 Facet 配色生效；通过 token 通道与可逆 `<style data-facet-glass="1">` 提供弹出菜单毛玻璃高光、底部环境弥散光（强化档叠加底部 56% 淡出静态微点阵）、输入框常态 1px 镜面边与聚焦/忙碌棱镜流光循环，支持 `prefers-reduced-motion` / `prefers-reduced-transparency`。
+  - **上下文水波试管（可一键开关）**（`src/vial.js`）：接管 dock 的 shipped `usage` 药丸（同 id + `priority: -1`），带双层正弦液波、四段 `oklab` 压力色、高压（`>76%`）上升气泡与中文 Portal 弹层；无 `contextWindow` 时降级为可点击「总量 · 缓存命中」药丸按钮并保留 Portal 明细查看；关闭开关可即时恢复原生 `usage` 药丸。
+  - **像素伙伴（可一键开关）**（`src/pet.js`）：`conversation.composer.dock` 独立条目（`id: 'facet-pixel-pet'`），原创 24×24 `crispEdges` 水晶像素精灵，跟随品牌色与 `idle`/`waiting`/`thinking`/`tool`/`streaming`/`error` 状态机，支持点击弹跳与 ErrorBoundary 兜底。
+  - **推理档位分段按钮**（`src/reasoning.js`）：挂在 `conversation.input.model.options`，模型具备 `>=2` 个 `reasoning.efforts` 时渲染一键切档分段胶囊。
+  - **首页 WebGL2 3D 扫光与流动极光（可一键开关）**（`src/hero-gl.js`）：通过官方 `conversation.hero.frame` 根级 HOC（`id: 'facet-hero-stage'`）仅在空白主页挂载；单画布双 Pass GLSL ES 3.00（细密等宽字符矩阵 + 顶部淡出无缝衔接 + 多频流动地平线极光/焦散光带 + 2.1s 对角棱镜扫光 + 宽幅光标柔光晕 + 140×44 透视 3D 点阵波面），交互期满帧、平息后降频至 ~24fps 轻量极光呼吸，页面不可见/`prefers-reduced-motion` 自动 0fps 停帧，离开主页或关闭开关即时释放 GL 上下文（`WEBGL_lose_context`），WebGL2 不可用时静态 Canvas 2D 无报错降级。
+  - **首页轻量 Studio 活跃概览与热力图（可一键开关与折叠）**（`src/heatmap.js`）：同挂于 `conversation.hero.frame`，直接消费官方根级标准属性 `useSessions` 与 `useWorkspaces`，支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI 汇总（会话活跃/归档数、活跃与连续天数、总 Token 用量明细、缓存命中率）及近 26 周热力图（带月/周坐标、格子上方暗色悬浮气泡、方向键导航与矮窗自动折叠）。
+- 偏好存 `localStorage['facet-theme:prefs']`，启动时重放，切回「跟随宿主」与卸载均无残留。
 
 安装链核验（2026-12-01 13:04–13:05）：
 
@@ -64,13 +68,13 @@
 ## 六、待办
 
 1. ~~v0.1.1 修"跟随宿主"不还原~~ —— 已完成（见第四节）。
-2. ~~v0.2 上下文试管~~ —— **已实现并验收（16:44），但 16:50 按用户要求停用**：用户要"把 token 明细合并进原生上下文环"，而环是 InputBar 硬编码、面板无插槽，做不到；于是撤掉试管、恢复原生 usage 药丸。VialCell / VIAL_CSS 代码保留在 client.js 里（注册块已注释），要恢复只需取消注释并保留 `priority: -1`。**若要严格合并，唯一路径是遮蔽 `conversation.composer.bar` 重画输入区，风险高，待用户决定。**
+2. ~~v0.2 上下文试管~~ —— **已重新启用并升级为水波试管 + 设置页一键开关**（`src/vial.js` / `src/index.js`）：关闭开关即移除 `priority: -1` 遮蔽条目，无缝恢复原生 `usage` 药丸；无 `contextWindow` 降级分支现已改为可点击按钮并复用 Portal 明细弹层。原生硬编码 `ContextMeter` 环仍保留在输入栏（不遮蔽 `conversation.composer.bar`）。
    数据源：`useProjection('contextPressure')` / `useProjection('contextBreakdown')` / `useProjection('tokenUsage')`。
    **t 文案（2026-12-01 15:2x 已核实，原判断有误）**：dock 的标准 props 不带 `t`，但**注册时传 `locale: '<ns>'` 就会注入 `t`**——shipped 的 `client-ui-chat` 注册 activity/usage 药丸正是 `locale: NS`（`dsh-client-ui-chat/src/client/apply.ts:341-350`），`agent-team` 的 TeamModeToggle 同样用 `PropsLocale`。插件先 `ctx.locale.register('<ns>', { zh, en })` 再注册即可；`inject:` 选项也可同时用。
    **portal（2026-12-01 15:2x 已核实）**：`react-dom` / `react-dom/client` 是平台 seed 词，插件工厂里 `require('react-dom').createPortal` 直接可用，**不需要**写进 `dsh.client.external`。依据：shell bundle `dsh-web-frontend/dist/assets/index-*.js` 的 `staticModules` 表 = react / react/jsx-runtime / react-dom / react-dom/client / @deepseek-ai/cordis / zod / @tanstack/react-virtual / dsh-client-store / ui-slots / ui-primitives / ui-dockkit。`external` 只用于声明"依赖别的插件包的行"，seed 词不走它。
-3. **v0.2 推理档位**：**已上线**（2026-12-01 17:0x，按用户要求从滑轨改成 GPT 风格分段按钮）——座位 `conversation.input.model.options`（模型点击栏里，原生「模型 / 推理等级」两行之后），数据走 `ctx.get('modelDirectories')` → `directoryFor(sessionId)` 的 store；档位来自 `model.reasoning.efforts`（实测 `DeepSeek-V4.1-Flash` = off/low/high/max，`deepseek-v4.1-flash-1017` 无档位）。点一个 chip 即 `directory.select({ reasoningEffort })`，失败走 `reportFailure` 吐 toast；选中项用 brand 填充。原生「推理等级」二级页删不掉，保留并存。
-4. **v0.2 其余两件**：切工水晶（`conversation.input.model.label` trigger）、像素伙伴（`conversation.composer.dock` 新增 id）。
-4. **仍需人工验收**：强调色层、圆角层是否真的生效（配色已确认）。GUI 首页需认证（`curl` 返回 401），Agent 侧无法自查。
+3. **v0.2 推理档位**：**已上线并修复状态滞留与对比度**（`src/reasoning.js`）——座位 `conversation.input.model.options`，数据走 `ctx.get('modelDirectories')` → `directoryFor(sessionId)` 的 store；档位来自 `model.reasoning.efforts`。选中项前景改用 `--dsw-alias-label-primary-foreground`，提交成功及外部切档/切会话后清空 `draft` 乐观态。
+4. **v0.2 像素伙伴 & 三档光学磨砂**：**已上线**（`src/pet.js`、`src/glass.js`）。其余待规划的 C 类特性（切工水晶模型胶囊 `conversation.input.model.label`、像素宠迁往 `conversation.input.dock` 右上角栖息、侧栏选中亮条等）详见 `facet-theme/docs/EFFECT_AUDIT.md`。
+5. **待实机补充验证**：macOS Electron 桌面端原生侧栏 vibrancy 叠层、带真实模型凭据时的推理档位点击切换与在线 SSE 流式状态流转。首页功能的 Web 热卸载验证见第十二节。
 
 ## 七、备注
 
@@ -228,3 +232,42 @@ tool      = running && live !== null && live.hasRunningTool
 - `[data-menu-material]` 只在主题 CSS 里被消费（`gradient-shadow-text.css:23`），本次解包范围内没找到设置方（应在 `ui-primitives` / `ui-context-menu`），要用它得再解包确认。
 - 上述 `data-*` 属性都是宿主内部实现，**不是契约**；升级可能改名。真正的契约只有 `exportInspectTokens()` 能列出的 token 名。
 - 本轮未改动 `client.js`；只读解包目录 `/tmp/probe` 可随时删除。
+
+---
+## 十一、2026-12-02 审计修复、新确认宿主 Token 契约与 `withOwnWrite` 教训
+
+完整审计项与实机核验记录见同目录 `EFFECT_AUDIT.md`。本轮围绕 B 类缺陷集中修复，并沉淀以下宿主契约与事件流教训：
+
+### 11.1 `withOwnWrite` 防启动微任务死循环与异步回声竞态
+
+1. **为什么必须用 `withOwnWrite` 包裹全部主题写操作**：`ctx.theme.setTheme()`、`ctx.theme.overrideTokens()` 及旧覆盖层的 `layerDisposer()` 都会**同步**派发 `theme/change` 事件。若不以重入计数器 `ownWrites` 屏蔽本插件自身写入，启动重放或切换覆盖层时 `onThemeChange()` 会把自身写入误判为外部切换，排入 `queueMicrotask(() => syncLayer())`；微任务里再次调用 `overrideTokens()` / `dispose()` 又会同步触发 `theme/change`，直接形成**启动期微任务死循环**或无限覆盖抖动。所有写主题通道（`setTheme`、`overrideTokens`、`layerDisposer`）必须严格包裹在 `withOwnWrite` 中。
+2. **`restoreHostPreference()` 的异步回声竞态**：切回「跟随宿主」时 `ctx.theme.setTheme(hostPreference)` 对内置偏好（`light`/`dark`/`system`）会发起 `/api/settings/mutate` 异步落盘，数十毫秒后后端同步再异步回声一次 `theme/change`。若用户在回声抵达前快速切回 Facet 配色，此时 `ownWrites === 0` 且 `watchExternal === true`，`onThemeChange()` 会误将其当成外部在原生「外观」行切主题，静默把 `prefs.palette` 打回 `'auto'` 并销毁 `style[data-facet-glass]`。
+   - **解法**：`restoreHostPreference()` 实际发起写回时记录短窗口消费式标记 `pendingHostEcho`（800ms 自动过期、`dispose()` 立即清理）；若窗口内收到同 `preference` 回声且当前已切回 Facet 配色，消费标记一次并在单次微任务中 `sync()` 补回 Facet 配色；若用户在原生外观行选择了不同的内置明暗则正常退回 `'auto'`。
+
+### 11.2 新核实的宿主 Token 契约（依据 `dsh-client-ui-theme/src/styles/design-platform.css`）
+
+| Token | 宿主浅色基座 | 宿主深色基座 | 结论与约束 |
+| --- | --- | --- | --- |
+| `--dsw-alias-hovercard-bg` / `--dsw-alias-tooltip-bg` | `--dsw-static-neutral-bluish-850`（深灰反色） | `850` / `750`（深灰） | **两套浅色主题（晶石/雪石）严禁覆写为 `#FFFFFF`**，因为 Hovercard / Tooltip 内部标题固定为白字（`--dsw-alias-hovercard-label-primary: #fff`）；已移除浅色覆写，改为继承宿主反色底。 |
+| `--dsw-alias-label-primary-foreground` | `#FFFFFF` | `rgb(15, 17, 21)` (`#0F1115`) | `--dsw-alias-brand-primary` 上的官方反色前景色。开关滑块（`.facet-switch-track::before`）与推理选中胶囊（`.facet-effort-chip[aria-pressed="true"]`）必须消费此 token 而非硬编码 `#fff`；四套配色与四套强调色亦显式提供匹配明暗的 `#FFFFFF` / `#0F1115`，保证全组合对比度 `>= 4.5:1`（宿主深色 `18.08:1`，石墨暗色 `10.92:1`）。 |
+| `--dsw-alias-button-primary-hover` | `neutral-bluish-750` (`#43454a`) | `neutral-bluish-100` (`#ebeef2`) | **不自动继承** `--dsw-alias-brand-primary`，四套配色必须各自显式声明，否则强调色为「跟随宿主」时悬停主按钮会闪白或闪深灰。 |
+| `--dsw-alias-button-info-fill` / `-hover` | `deepseek-500` / `400` | `deepseek-400` / `500` | 输入框发送按钮 `↑`（`.JZLxKW_primary`）消费此组 token，内部图标固定用白色 `--dsw-alias-label-on-color`，因此暗色强调色应给饱和中深底色（确保白图标 `> 3.5:1`）。 |
+| `--dsw-alias-state-business-primary` | `deepseek-500` | `deepseek-400` | 活跃会话标签页（「对话」文字与下划线）及默认焦点环消费此 token，须随主题与强调色同步覆盖以消除暖色/单色主题下的宿主蓝残留。 |
+
+### 11.3 其余 B 类修复摘要
+- 设置页强调色圆点改为随 `controller.getColorScheme()` 动态取 `.light` / `.dark` 色值，并在宿主明暗切换时实时刷新；「跟随宿主」圆点增加斜线区分。
+- `src/reasoning.js`：提交成功（`result.ok`）及 `sessionId`/模型/档位外部变更时同步 `setDraft(null)`，并给 `result?.error?.message` 加空保护。
+- `src/vial.js`：无 `contextWindow` 降级分支由静态 `<span>` 改为可点击 `<button class="facet-vial facet-vial-fallback">`，保留 Portal 查看 Token 四项明细与缓存命中率的能力。
+
+---
+## 十二、2026-12-02 首页 `conversation.hero.frame` 扩展契约与实现（WebGL2 3D 扫光 + 轻量活跃热力图）
+
+- **官方插槽与布局中立契约**：`conversation.hero.frame`（`dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx`、`ConversationRoot.module.css`）为 `kind: 'hoc'`、`scope: 'root'`，在所有阶段包裹 `.scrollBody`，并传 `owner.hero: boolean` 及根级 `useSessions`。宿主官方 `PixelWhale` 采用外层 `display: contents` + `z-index: -1` 透明画布（配合 `.root[data-phase='hero'] { isolation: isolate }`）叠加于根底色之上、正文与输入栏之下。
+- **首页布局**：`HeroStage` 固定子元素顺序 `[HeroSweep | null, HeroHeatmap | null, children]`，切换功能时保留宿主子树。热力图出现时与宿主标题、输入框组成居中的纵向布局，矮窗口可滚动。没有热力图时，框架恢复 `display: contents`。该层在官方 `PixelWhale` 层内，保留宿主的首页空白点击范围。
+- **数据与渲染**：每个非空白、非子代理会话按 `updatedAt` 对应的本地自然日计一次，并通过官方 `useSessions`（含 `tokenUsage` 摘要投影）与 `useWorkspaces`（工作区归属与归档集合）在客户端本地聚合会话数、活跃/连续天数、Token 总量及缓存命中率；支持工作区筛选与 `全部 / 30 天 / 7 天` 窗口切换、近 26 周热力图格子上方暗色悬浮气泡。日期按本地日历递增，首页跨午夜自动更新；矮窗口默认折叠，可主动展开。扫光使用独立实现的 GLSL ES 3.00 和程序化字符图集，提供多频低速流动地平线极光、宽幅光标柔光晕与 140×44 透视点阵波面，静息期降频至 ~24fps 轻呼吸并在窗口隐藏/不可见/减少动态效果时停帧至 0fps；WebGL2 初始化失败时改用独立画布绘制静态 Canvas 2D 背景。
+- **Web 验证**：DSH `0.2.2-rc.5` 的独立 Web 配置中，实测三条样本会话、140 个日期位置、方向键导航和 600 像素高窗口展开，覆盖 WebGL2 双道绘制、点击唤醒、停帧、减少动态效果和着色器编译失败后的 2D 回退。同一首页验证停用、重新启用与卸载，宿主配色恢复、旧 WebGL 上下文释放、主题界面与样式清理。日期聚合通过纽约时区春秋两次夏令时边界检查。
+
+## 十三、全局连续圆角
+
+- Facet 通过官方 `shell.overlay` 列表插槽保留一份全局样式。支持 `corner-shape` 的浏览器将 CSS 圆角统一绘制为 `squircle`（`superellipse(2)`），包括宿主显式指定圆弧的控件、弹层、伪元素和自绘滚动条滑块。圆角档位仍写入宿主半径 token。
+- 独立 DSH Web 配置验证了首页、会话、设置、菜单和磨砂描边的计算样式。插件停用或卸载后，已打开的页面移除样式并恢复宿主曲线。旧浏览器通过 `@supports` 沿用原有圆角。
