@@ -17,7 +17,7 @@ const VIAL_CSS = `
   .facet-vial-level,.facet-vial-dye stop,.facet-vial-back-wave{transition:none}
 }
 .facet-vial-label,.facet-vial-fallback{font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
-.facet-vial-fallback{display:inline-flex;padding:2px 4px;color:var(--dsw-alias-label-tertiary)}
+.facet-vial-fallback{padding:2px 5px}
 .facet-vial-panel{position:fixed;z-index:2147483000;width:min(248px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay));backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent,0 10px 28px rgba(0,0,0,.24));font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
 .facet-vial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .facet-vial-pct{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -161,8 +161,9 @@ export function createVialCell(React, createPortal) {
       }))
   }
 
-  function VialReading({ used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
-    const percent = Math.round(ratio * 100) + '%'
+  function VialReading({ hasPressure, used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
+    const percent = hasPressure ? Math.round(ratio * 100) + '%' : null
+    const fallbackText = compactTokens(total) + (cacheHit === null ? '' : ' · ' + t('vial.cacheHit') + ' ' + cacheHit + '%')
     const panelId = React.useId()
     const [open, setOpen] = React.useState(false)
     const [anchorPos, setAnchorPos] = React.useState(null)
@@ -203,6 +204,7 @@ export function createVialCell(React, createPortal) {
       { key: 'tools', value: breakdown.toolsTokens, color: 'var(--dsw-alias-chart-tools)' },
       { key: 'messages', value: breakdown.messageTokens, color: 'var(--dsw-alias-chart-messages)' },
     ]
+    const showParts = parts.length > 0 && (hasPressure || parts.some(part => part.value > 0))
 
     const row = (label, color, value) => h('div', { className: 'facet-vial-row', key: label },
       h('span', { className: 'facet-vial-k' },
@@ -218,12 +220,20 @@ export function createVialCell(React, createPortal) {
       'aria-label': t('vial.title'),
       style: anchorPos ?? { visibility: 'hidden' },
     },
-      h('div', { className: 'facet-vial-head' },
-        h('span', null, t('vial.used')),
-        h('span', { className: 'facet-vial-pct' }, percent)),
-      h('div', { className: 'facet-vial-fig' },
-        '~' + compactTokens(used) + ' / ' + compactTokens(capacity)),
-      parts.length > 0 && h('div', { className: 'facet-vial-rows' },
+      hasPressure
+        ? h(React.Fragment, null,
+            h('div', { className: 'facet-vial-head' },
+              h('span', null, t('vial.used')),
+              h('span', { className: 'facet-vial-pct' }, percent)),
+            h('div', { className: 'facet-vial-fig' },
+              '~' + compactTokens(used) + ' / ' + compactTokens(capacity)))
+        : h(React.Fragment, null,
+            h('div', { className: 'facet-vial-head' },
+              h('span', null, t('vial.total')),
+              h('span', { className: 'facet-vial-pct' }, compactTokens(total))),
+            cacheHit === null ? null : h('div', { className: 'facet-vial-fig' },
+              t('vial.cacheHit') + ' ' + cacheHit + '%')),
+      showParts && h('div', { className: 'facet-vial-rows' },
         parts.some(part => part.value > 0) && h('div', { className: 'facet-vial-band', 'aria-hidden': true },
           parts.map(part => h('span', { key: part.key, style: { flexGrow: part.value, background: part.color } }))),
         parts.map(part => row(t('vial.' + part.key), part.color, '~' + compactTokens(part.value)))),
@@ -241,15 +251,18 @@ export function createVialCell(React, createPortal) {
       h('button', {
         ref: rootRef,
         type: 'button',
-        className: 'facet-vial',
+        className: hasPressure ? 'facet-vial' : 'facet-vial facet-vial-fallback',
         'aria-haspopup': 'dialog',
         'aria-expanded': open,
         'aria-controls': open ? panelId : undefined,
-        'aria-label': t('vial.label') + ' ' + percent,
+        'aria-label': hasPressure ? t('vial.label') + ' ' + percent : fallbackText,
         onClick: () => setOpen(value => !value),
       },
-        h(VialTube, { ratio }),
-        h('span', { className: 'facet-vial-label' }, percent)),
+        hasPressure
+          ? h(React.Fragment, null,
+              h(VialTube, { ratio }),
+              h('span', { className: 'facet-vial-label' }, percent))
+          : fallbackText),
       panel ? createPortal(panel, document.body) : null)
   }
 
@@ -266,12 +279,19 @@ export function createVialCell(React, createPortal) {
     const total = billed + (usage?.outputTokens ?? 0)
     const cacheHit = billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null
 
-    // 无上下文容量时仍显示已有 token 用量，全无数据时让出空间。
+    // 无上下文容量时仍保留可点击用量药丸与明细弹层，全无数据时让出空间。
     if (!hasPressure && total === 0) return null
-    const reading = hasPressure
-      ? h(VialReading, { used, capacity, ratio: Math.min(1, Math.max(0, used / capacity)), breakdown, usage, total, cacheHit, t })
-      : h('span', { className: 'facet-vial-fallback' },
-          compactTokens(total) + (cacheHit === null ? '' : ' · ' + t('vial.cacheHit') + ' ' + cacheHit + '%'))
+    const reading = h(VialReading, {
+      hasPressure,
+      used,
+      capacity,
+      ratio: hasPressure ? Math.min(1, Math.max(0, used / capacity)) : 0,
+      breakdown,
+      usage,
+      total,
+      cacheHit,
+      t,
+    })
 
     return h(React.Fragment, null, h('style', null, VIAL_CSS), reading)
   }

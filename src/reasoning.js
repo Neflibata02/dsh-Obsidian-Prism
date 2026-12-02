@@ -5,7 +5,7 @@ const EFFORT_CSS = [
   '.facet-effort-chips{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-end;gap:6px}',
   '.facet-effort-chip{box-sizing:border-box;padding:2px 10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:999px;background:transparent;font:inherit;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);cursor:pointer}',
   '.facet-effort-chip:hover:not([aria-pressed="true"]):not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
-  '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:#fff}',
+  '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,#fff)}',
   '.facet-effort-chip:disabled{opacity:.45;cursor:default}',
 ].join('')
 
@@ -44,6 +44,15 @@ export function createEffortSlider(React) {
       }
     }, [ctx, sessionId])
 
+    const currentProvider = state?.current?.provider
+    const currentModel = state?.current?.model
+    const currentEffort = state?.current?.reasoningEffort
+
+    // 外部通过 /model、原生二级页或切换会话更新档位后，同步清空乐观草稿态。
+    React.useEffect(() => {
+      setDraft(null)
+    }, [sessionId, currentProvider, currentModel, currentEffort])
+
     if (state === null || state.current === null) return null
     const current = state.current
     const group = state.groups.find(item => item.id === current.provider)
@@ -64,9 +73,9 @@ export function createEffortSlider(React) {
       setDraft(effort.id)
       directory.select({ provider: current.provider, model: current.model, reasoningEffort: effort.id })
         .then(result => {
-          if (!result.ok) {
-            setDraft(null)
-            if (typeof props.reportFailure === 'function') props.reportFailure(result.error.message)
+          setDraft(null)
+          if (!result?.ok && typeof props.reportFailure === 'function') {
+            props.reportFailure(result?.error?.message || String(result?.error || 'Failed to update reasoning effort'))
           }
         })
         .catch(() => { setDraft(null) })
