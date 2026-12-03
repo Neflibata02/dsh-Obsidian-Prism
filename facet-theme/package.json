@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Four dark/light palettes with switchable accent and corner-radius layers, plus a context vial in the composer dock, for the DeepSeek Harness Web GUI.",
+  "description": "Four dark/light palettes, switchable accents and rounded corners, and a starfield reasoning slider for the DeepSeek Harness Web GUI.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

@@ -371,8 +371,6 @@ export function createComposerMascotOverlay(React) {
         onFacetEvent('composer-rim', payload => {
           rigRef.current?.setRimLight?.(payload || null)
         }),
-        onFacetEvent('vial-opened', () => rigRef.current?.notify?.('vial-opened')),
-        onFacetEvent('vial-high', () => rigRef.current?.notify?.('vial-high')),
         onFacetEvent('effort-tier', payload => rigRef.current?.notify?.('effort-tier', payload)),
         onFacetEvent('model-shift', () => rigRef.current?.notify?.('model-shift')),
       ]

@@ -1,6 +1,5 @@
 import { THEMES } from './themes.js'
 import { COPY, createController, createFacetRow, translator } from './settings.js'
-import { createVialCell } from './vial.js'
 import { createEffortSlider } from './reasoning.js'
 import { CRYSTAL_CSS, createCrystalModelLabel } from './crystal.js'
 import { createComposerMascotOverlay, createPetSessionBridge } from './pet.js'
@@ -9,12 +8,11 @@ import { createHeroHeatmap } from './heatmap.js'
 import { createComposerRim } from './rim.js'
 
 const React = require('react')
-const { createPortal } = require('react-dom')
 
 const LOCALE_NS = 'facet-theme'
-const DOCK_SLOT = 'conversation.composer.dock'
 const INPUT_DOCK_SLOT = 'conversation.input.dock'
 const MODEL_LABEL_SLOT = 'conversation.input.model.label'
+const MODEL_OPTIONS_SLOT = 'conversation.input.model.options'
 const HERO_FRAME_SLOT = 'conversation.hero.frame'
 const SHELL_OVERLAY_SLOT = 'shell.overlay'
 const INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay'
@@ -32,7 +30,6 @@ const SQUIRCLE_CSS = `
 `
 
 const FacetRow = createFacetRow(React)
-const VialCell = createVialCell(React, createPortal)
 const EffortSlider = createEffortSlider(React)
 const CrystalModelLabel = createCrystalModelLabel(React)
 const ComposerMascotOverlay = createComposerMascotOverlay(React)
@@ -168,31 +165,9 @@ const plugin = {
       }
     })
 
-    ctx.slots.inject(DOCK_SLOT, () => {
-      let unregister
-      const syncVial = () => {
-        if (controller.get().vialEnabled) {
-          unregister ??= ctx.slots.register({
-            name: DOCK_SLOT, id: 'usage', order: 1, priority: -1, locale: LOCALE_NS,
-          }, props => React.createElement(VialCell, { ...props, t: typeof props.t === 'function' ? props.t : t }))
-        } else {
-          // 移除遮蔽条目后，由宿主 slot 重新选中原生 usage 药丸。
-          unregister?.()
-          unregister = undefined
-        }
-      }
-      syncVial()
-      const unsubscribe = controller.subscribe(syncVial)
-      return () => {
-        unsubscribe()
-        unregister?.()
-      }
-    })
-
-    // ---- 推理分段按钮：放进模型菜单底部（模型/推理等级两行之后）。
-    // 无档位或只有一档时整行隐藏。
-    ctx.slots.inject('conversation.input.model.options', () => ctx.slots.register({
-      name: 'conversation.input.model.options',
+    // 模型菜单底部的星空推理滑轨。
+    ctx.slots.inject(MODEL_OPTIONS_SLOT, () => ctx.slots.register({
+      name: MODEL_OPTIONS_SLOT,
       id: 'facet-effort',
       order: 50,
       locale: LOCALE_NS,

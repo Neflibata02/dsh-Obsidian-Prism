@@ -3995,7 +3995,6 @@
     };
 
     // ── 9 大 Slash 指令专属微剧场（2.4~2.8s，演完归零 0fps）──────────────────
-    let lastVialWarnAt = 0;
     const SLASH_HANDLERS = {
       plan(workers, partners, fP) {
         for (const w of workers) startClip(w, 'slashPlan', 2600);
@@ -4087,22 +4086,6 @@
         }
         recordInteraction('effort-tier:' + tier, workers[0].id, nowMs());
       },
-      'vial-high'() {
-        const wallNow = Date.now(), mains = activeMainActors();
-        if (wallNow - lastVialWarnAt < 600000 || !mains.length) return;
-        lastVialWarnAt = wallNow;
-        const leftPet = mains.reduce((best, cur) => (cur.x < best.x ? cur : best), mains[0]);
-        if (leftPet.dragging || leftPet.stackedOn) return;
-        const origX = leftPet.x;
-        if (!reducedMotion) leftPet.x = clampActorX(16);
-        startClip(leftPet, 'worry', 2200, { face: 'left', mirror: true, sym: 'sweat' });
-        recordInteraction('vial-high', leftPet.id, nowMs());
-        later(2300, () => {
-          if (!disposed && actors[leftPet.id] === leftPet && !leftPet.dragging && !leftPet.stackedOn) {
-            leftPet.x = clampActorX(origX); resetHomePositions(true); renderAllFrames();
-          }
-        });
-      },
       'aura-complete'() {
         const now = nowMs(), mains = activeMainActors();
         if (!mains.length) { crabsWave(); recordInteraction('aura-complete', 'minis', now); return; }
@@ -4119,7 +4102,6 @@
       },
       campSwitch() { campHandoff(); },
       'model-shift'() { chromaGates.tuned = true; for (const w of workingActors()) gaze(w, 'left', 800, true, 'spark'); },
-      'vial-opened'() { chromaGates.tuned = true; activeMainActors().forEach((a) => gaze(a, 'left', 820, false, 'spark')); },
       'code-copied'() {
         chromaGates.forged = true; const now = nowMs();
         for (const w of workingActors()) { w.nodY = PX; w.nodUntil = now + 180; w.sym = 'note'; w.symUntil = now + 850; }
@@ -4362,7 +4344,6 @@
           poke: () => { if (leader) triggerPoke(leader, false); },
           feedDonut: () => { if (leader) feedActor(leader, 'donut'); },
           feedCoffee: () => { if (leader) feedActor(leader, 'coffee'); },
-          vialHigh: () => { lastVialWarnAt = 0; NOTIFY['vial-high']({}); },
           auraComplete: () => NOTIFY['aura-complete']({}),
           effortHigh: () => NOTIFY['effort-tier']({ tier: 'xhigh' }),
         };
