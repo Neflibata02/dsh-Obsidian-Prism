@@ -6,7 +6,7 @@
 
 ## 一、交付物
 
-`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 半为空（`index.js` 只有空 `apply`），全部逻辑在客户端。
+`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），客户端源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 由 `facet-theme/index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
 
 - v0.1 内容：4 套明暗配色（`ctx.theme.register`）+ 4 套强调色层 + 3 档圆角层 + 设置 → 通用里一行「皮肤」。
 - v0.2 现行内容（2026-12-02 审计并修复 B 类缺陷后）：
@@ -315,3 +315,12 @@ tool      = running && live !== null && live.hasRunningTool
    - `npm run build` 产出独立闭包 `facet-theme/client.js`（~583 KB，0 警告），`node --check` 与 `check-plugin-closure.mjs` 全部通过。
    - 在隔离配置 `/tmp/facet-v05-preview` 启动 DSH Web 并用 Orca 内置浏览器实机验证：控制台 **0 报错 / 0 警告**，网络请求 **100% HTTP 200**；截图实测黑曜暗色 & 晶石浅色三段式首页构图、2D 流体色散冲击波、输入框四色近场追光边框、Studio 卡片镜面高光与幽灵光标倒影、真实拖拽形成 4 层像素图腾塔（`whale`→`dragon`→`clawd`→`cat`）、`四宠 + 迷你蟹` / `双宠经典` / `底栏` 切换、以及全部关闭并切回「跟随宿主」后的 **零 DOM / 零样式 / 零根属性残留**。
    - 续验从 `npm pack` 产物启动隔离 DSH Web，确认蓝鲸登上第五层、四次轻点切换彩虹极光、刷新后恢复极光、静置停帧与指针唤醒。切回「四宠同台」后蓝鲸落到剩余塔顶，热停用后首页的 Facet 舞台、样式和根属性已清除。
+
+## 十六、本地会话管理
+
+- 源插件为桌面配置所链接的 `@local/session-manager` 1.0.0（`~/Documents/deepseek-harness/default-workspace/session-manager`）。未来在桌面启用整合版前，**先从桌面插件配置移除独立的 `@local/session-manager`**。两者使用同一对会话管理路由。
+- Client 入口为 `src/session-manager.js`，样式在 `src/session-manager/styles.js`，英中文案随 `facet-theme/locale/` 打进客户端包。工作区的会话菜单、尾部徽标和悬浮说明使用原有扩展插槽，归档页使用 `settings.section`，删除对话框及唯一的样式标签使用 `shell.overlay`。按钮和面板由宿主的颜色与半径 token 驱动，浏览器支持时使用 `corner-shape: squircle`。
+- 「会话管理」开关默认开启，保存在 `facet-theme:prefs`。只有 Facet 配色生效时挂载会话管理界面。关闭开关、切回「跟随宿主」、停用整个插件时，会撤销插槽注册、清除界面与样式、取消客户端待处理请求并解除会话管理的订阅。切回 Facet 配色时沿用原来的开关偏好。
+- Host 入口通过 Cordis 在 `connection`、`sessionPersistence` 和 `workspaceRegistry` 就绪后挂载 `facet-theme/session-manager.js`，由 Connection 将 `POST /api/session-manager/delete` 与 `GET /api/session-manager/state` 交给已认证的所有者。运行文件随同一条 `facet-theme` bundle 入口安装。Client 另外声明工作区和通用设置注入，Host 只使用 Node 内置模块。
+- 冷会话删除在持有 JSONL 写入权时移出其存储目录，再清理归档、置顶记录并通知已连接客户端。已打开的会话先归档并停止活动，待删除 ID 沿用原插件的 `$DSH_HOME/session-manager/pending.json`，下次启动且仍归档时完成删除。取消归档会撤销待删除记录。皮肤开关只控制客户端，Host 仍会处理已确认的待删除项。共享附件由宿主管理。
+- 隔离实机回归（2026-12-03）：由 `npm pack` 产物装入临时 DSH Web 配置并跑通 9 项 Host 单测及浏览器全链路——侧栏菜单冷删与 Esc 取消、已归档页行内确认/Esc 取消/冷删/取消归档、活跃会话延迟删除（落盘 `pending.json`、侧栏待删徽标、`取消删除` 撤销与重启 Host 自动清理）、四套明暗配色（标题/按钮/危险按钮对比度全项 `>= 5.39:1`）及三档圆角与 `squircle` 适配、关闭「会话管理」开关、切回「跟随宿主」及插件热卸载/重启用均无样式/DOM/路由残留，控制台 0 报错。

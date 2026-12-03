@@ -100,9 +100,9 @@ var require_dual_mascot_rig = __commonJS({
       const resolveHabitatModeForTime = (nowMsVal = Date.now(), seed = 0, scheduleUntil = 0) => {
         const t = isFin(nowMsVal) ? nowMsVal : Date.now();
         if (t < scheduleUntil) return "hourglass";
-        const h = new Date(t).getHours();
-        const pool = h >= 21 || h < 6 ? HABITAT_POOLS.night : h < 11 ? HABITAT_POOLS.morning : h < 17 ? HABITAT_POOLS.afternoon : HABITAT_POOLS.evening;
-        return pool[abs(floor(t / 864e5) * 7 + h + floor(Number(seed) || 0)) % pool.length];
+        const h2 = new Date(t).getHours();
+        const pool = h2 >= 21 || h2 < 6 ? HABITAT_POOLS.night : h2 < 11 ? HABITAT_POOLS.morning : h2 < 17 ? HABITAT_POOLS.afternoon : HABITAT_POOLS.evening;
+        return pool[abs(floor(t / 864e5) * 7 + h2 + floor(Number(seed) || 0)) % pool.length];
       };
       const HABITAT_LIGHT_CSS = (() => {
         const H = ".ag-v2-habitat-prop", L = H + "[data-habitat-light]", W = H + '[data-habitat-light="warm"]', P = H + '[data-habitat-light="prism"]';
@@ -276,9 +276,9 @@ var require_dual_mascot_rig = __commonJS({
         ];
         const base = (x) => x >= 2 && x <= 13 ? 0 : x >= 0 && x <= 15 ? 5 : 8;
         const mk = (k, f) => {
-          const tips = TONGUES[f % 2].map(([cx, h, sl, sr, lean], i) => {
+          const tips = TONGUES[f % 2].map(([cx, h2, sl, sr, lean], i) => {
             const by = base(cx);
-            return { cx, by, ty: by - round(h * k), sl, sr, h, sw: lean + 2.4 * sin(f * PI / 2 + i * 1.3) };
+            return { cx, by, ty: by - round(h2 * k), sl, sr, h: h2, sw: lean + 2.4 * sin(f * PI / 2 + i * 1.3) };
           });
           const heat = (x, y) => max(-1, ...tips.map(({ cx, by, ty, sl, sr, sw }) => {
             const rel = max(0, min(1, (by - y) / max(1, by - ty)));
@@ -286,8 +286,8 @@ var require_dual_mascot_rig = __commonJS({
             return y - ty - (x < c ? sl : sr) * abs(x - c);
           }));
           const embers = /* @__PURE__ */ new Set();
-          tips.forEach(({ cx, ty, h, sw }, i) => {
-            if (i % 3 === f % 3 && h * k >= 4) embers.add(`${round(cx + sw + (i % 2 ? 1 : -1))},${ty - 2}`);
+          tips.forEach(({ cx, ty, h: h2, sw }, i) => {
+            if (i % 3 === f % 3 && h2 * k >= 4) embers.add(`${round(cx + sw + (i % 2 ? 1 : -1))},${ty - 2}`);
           });
           let y0 = 0;
           for (let y = -16; y <= 9; y++) for (let i = 0; i < W; i++) if (heat(X0 + i, y) >= 0 || embers.has(`${X0 + i},${y}`)) y0 = min(y0, y);
@@ -1733,8 +1733,8 @@ var require_dual_mascot_rig = __commonJS({
         const isMiniEnt = (ent) => Boolean(ent?.kind === "mini");
         const entHalfW = (ent) => isMiniEnt(ent) ? 13 : 22;
         const mountStepH = (hid, r = null) => {
-          const h = getEnt(hid);
-          return !h || isMiniEnt(h) ? 16 : isMiniEnt(r) ? h.kind === "whale" ? 13 : 16 : h.kind === "whale" ? 22 : 25;
+          const h2 = getEnt(hid);
+          return !h2 || isMiniEnt(h2) ? 16 : isMiniEnt(r) ? h2.kind === "whale" ? 13 : 16 : h2.kind === "whale" ? 22 : 25;
         };
         const allActiveEnts = () => miniPileEnabled ? [...activeMainActors(), ...miniCrabs] : activeMainActors();
         const maxTowerDepthAllowed = () => activeMainActors().length + (miniPileEnabled ? miniCrabs.length : 0);
@@ -3110,8 +3110,8 @@ var require_dual_mascot_rig = __commonJS({
         const NIGHT_BOOST = /* @__PURE__ */ new Set(["yawn", "yawnStretch", "stretch", "catStretch"]);
         const CLIP_MS = { wave: 1500, yawn: 1300, yawnStretch: 2200, dragonFlame: 2400, whaleSpout: 2400 };
         const isLateNight = () => {
-          const h = (/* @__PURE__ */ new Date()).getHours();
-          return h >= 23 || h < 5;
+          const h2 = (/* @__PURE__ */ new Date()).getHours();
+          return h2 >= 23 || h2 < 5;
         };
         const pickDaily = (pool) => {
           const night = isLateNight();
@@ -5185,9 +5185,9 @@ var require_ripple_core = __commonJS({
         return x < 0 ? -v : v;
       };
       function hash(a, b) {
-        let h = a * 374761393 + b * 668265263 | 0;
-        h = M.imul(h ^ h >>> 13, 1274126177) | 0;
-        return ((h ^ h >>> 16) >>> 0) / 4294967296;
+        let h2 = a * 374761393 + b * 668265263 | 0;
+        h2 = M.imul(h2 ^ h2 >>> 13, 1274126177) | 0;
+        return ((h2 ^ h2 >>> 16) >>> 0) / 4294967296;
       }
       function valueNoise(x, y) {
         const x0 = M.floor(x);
@@ -5256,8 +5256,8 @@ var require_ripple_core = __commonJS({
       function computeNebulaLobes(seconds, width, height, still, out) {
         const t = still ? 2.4 : seconds;
         const w = M.max(1, width);
-        const h = M.max(1, height);
-        const diag = M.sqrt(w * w + h * h);
+        const h2 = M.max(1, height);
+        const diag = M.sqrt(w * w + h2 * h2);
         const periods = RIPPLE.nebulaPeriods || [8.4, 10.8, 12.8];
         for (let i = 0; i < 3; i++) {
           const period = M.max(1, Number(periods[i]) || 10);
@@ -5269,7 +5269,7 @@ var require_ripple_core = __commonJS({
           const ringR = 0.34 + 0.045 * M.cos(t * (0.11 + i * 0.019) + i * 1.1);
           const lobe = out[i];
           lobe.x = (0.5 + ringR * 1.06 * M.cos(ang)) * w;
-          lobe.y = (0.5 + ringR * 0.92 * M.sin(ang)) * h;
+          lobe.y = (0.5 + ringR * 0.92 * M.sin(ang)) * h2;
           lobe.radius = diag * (0.29 + 0.06 * strength);
           lobe.strength = strength;
           const hue = NEBULA_HUES[i] + 0.14 * M.sin(t * 0.09 + i * 2.1);
@@ -5466,17 +5466,17 @@ var require_ripple_core = __commonJS({
               for (let c = cStart; c <= cEnd; c++) {
                 const cell = rowBase + c;
                 const vel = velocity[cell];
-                let h = (height[cell] + vel * WAVE_STEP) * decayMul;
-                const a = h < 0 ? -h : h;
+                let h2 = (height[cell] + vel * WAVE_STEP) * decayMul;
+                const a = h2 < 0 ? -h2 : h2;
                 const av = vel < 0 ? -vel : vel;
                 if (a > peak) peak = a;
                 if (a > 1e-5 || av > 5e-5) {
-                  height[cell] = h;
+                  height[cell] = h2;
                   if (c < nC0) nC0 = c;
                   if (c > nC1) nC1 = c;
                   if (r < nR0) nR0 = r;
                   if (r > nR1) nR1 = r;
-                } else if (h !== 0 || vel !== 0) {
+                } else if (h2 !== 0 || vel !== 0) {
                   height[cell] = 0;
                   velocity[cell] = 0;
                 }
@@ -5881,10 +5881,10 @@ color = vec4(rgb * a, a);
         function buildAtlas(font, dpr) {
           const key = font + "|" + dpr;
           if (key === atlasKey) return;
-          const w = M.ceil(RIPPLE.cellWidth * dpr), h = M.ceil(RIPPLE.cellHeight * dpr);
+          const w = M.ceil(RIPPLE.cellWidth * dpr), h2 = M.ceil(RIPPLE.cellHeight * dpr);
           atlasCanvas.width = w * GLYPHS.length;
-          atlasCanvas.height = h;
-          atlasContext.setTransform(w / RIPPLE.cellWidth, 0, 0, h / RIPPLE.cellHeight, 0, 0);
+          atlasCanvas.height = h2;
+          atlasContext.setTransform(w / RIPPLE.cellWidth, 0, 0, h2 / RIPPLE.cellHeight, 0, 0);
           atlasContext.clearRect(0, 0, RIPPLE.cellWidth * GLYPHS.length, RIPPLE.cellHeight);
           atlasContext.font = `${RIPPLE.fontSize}px ${font}`;
           atlasContext.textBaseline = "middle";
@@ -5894,7 +5894,7 @@ color = vec4(rgb * a, a);
           gl.activeTexture(gl.TEXTURE1);
           gl.bindTexture(gl.TEXTURE_2D, atlasTexture);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
-          gl.uniform2f(uniforms.atlasCell, w, h);
+          gl.uniform2f(uniforms.atlasCell, w, h2);
           gl.uniform1f(uniforms.glyphCount, GLYPHS.length);
           atlasKey = key;
         }
@@ -6202,13 +6202,13 @@ color = vec4(rgb * a, a);
           const x = Number(z.x);
           const y = Number(z.y);
           const w = Number(z.w ?? z.width);
-          const h = Number(z.h ?? z.height);
-          if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) continue;
+          const h2 = Number(z.h ?? z.height);
+          if (![x, y, w, h2].every(Number.isFinite) || w <= 0 || h2 <= 0) continue;
           out.push({
             x,
             y,
             w,
-            h,
+            h: h2,
             alpha: Number.isFinite(Number(z.alpha)) ? M.max(0, M.min(1, Number(z.alpha))) : RIPPLE.calmAlpha,
             feather: Number.isFinite(Number(z.feather)) ? M.max(1, Number(z.feather)) : RIPPLE.calmFeather
           });
@@ -6231,8 +6231,8 @@ color = vec4(rgb * a, a);
       }
       const readPerfMode = (m) => {
         if (typeof m === "string") return m.trim().toLowerCase();
-        const h = m?.documentElement || m?.ownerDocument?.documentElement || (typeof document !== "undefined" ? document.documentElement : null);
-        return String(h?.dataset?.agCsPerfMode || h?.getAttribute?.("data-ag-cs-perf-mode") || "").trim().toLowerCase();
+        const h2 = m?.documentElement || m?.ownerDocument?.documentElement || (typeof document !== "undefined" ? document.documentElement : null);
+        return String(h2?.dataset?.agCsPerfMode || h2?.getAttribute?.("data-ag-cs-perf-mode") || "").trim().toLowerCase();
       };
       const pickRen = (cv, o, glFn, c2dFn) => {
         if (o?.externalRenderer) return o.externalRenderer;
@@ -7067,12 +7067,12 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
           },
-          draw(w, h, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
+          draw(w, h2, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
             if (!prog || gl.isContextLost?.()) return;
             const hu = computeHorizonUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode);
-            gl.viewport(0, 0, w, h);
+            gl.viewport(0, 0, w, h2);
             gl.useProgram(prog);
-            gl.uniform2f(u.uRes, w, h);
+            gl.uniform2f(u.uRes, w, h2);
             u1(u.uDpr, dpr);
             u1(u.uTime, timeSec);
             u1(u.uDark, dark ? 1 : 0);
@@ -7125,9 +7125,9 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
         if (!ctx) return null;
         let image = null, pixels = null;
         const prismRgb = [0, 0, 0], surgeRgb = [0, 0, 0], toneRgb = [0, 0, 0];
-        const ensureImage = (w, h) => {
-          if (!image || image.width !== w || image.height !== h) {
-            image = ctx.createImageData(w, h);
+        const ensureImage = (w, h2) => {
+          if (!image || image.width !== w || image.height !== h2) {
+            image = ctx.createImageData(w, h2);
             pixels = new Uint32Array(image.data.buffer);
           }
         };
@@ -7143,22 +7143,22 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
               ctx.putImageData(image, 0, 0);
             }
           },
-          draw(w, h, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
-            if (!w || !h) return;
-            ensureImage(w, h);
+          draw(w, h2, dpr, timeSec, dark, intensity, presence, reach = DEFAULT_HORIZON_AURA.reach, prism = 0, surge = 0, speed = 1, spectrumCode = 0, semanticCode = 0) {
+            if (!w || !h2) return;
+            ensureImage(w, h2);
             pixels.fill(0);
             const { max, min, sin, exp, pow, round, abs, floor, sqrt, log } = M;
             const cl01 = (v) => max(0, min(1, v)), cl255 = (v) => round(min(255, max(0, v))) & 255;
             const sTone = (dk, ph, out) => sampleHorizonTone2D(spectrumCode, semanticCode, dk, ph, out);
             const rEff = max(0.01, reach), stretchScale = 1 + 0.08 * (speed - 1), surgeUp = max(0, surge);
             const effPrism = spectrumCode === 5 ? prism * 0.28 : prism, hasPrism = effPrism > 1e-4, hasSurge = abs(surge) > 1e-4, customMode = spectrumCode > 0 || semanticCode > 0;
-            const dprS = max(0.5, dpr), cssW = w / dprS, cssH = h / dprS, step = max(1, round(dpr));
+            const dprS = max(0.5, dpr), cssW = w / dprS, cssH = h2 / dprS, step = max(1, round(dpr));
             const effPresL = dark ? presence : pow(cl01(presence), 0.68), washGainL = dark ? 1 : 1.02 + 0.6 * cl01(intensity), darkBreathMod = dark ? 0.68 + 0.56 * cl01(intensity) : 1;
             const sp0 = surge > 1e-4 ? min(1, surge) : 0, cp0 = surge < -1e-4 ? min(1, -surge) : 0;
             const sEnv = sp0 ? sin(sp0 * M.PI) * (1 - 0.32 * sp0) : 0, fY0 = sp0 ? 1.15 * (1 - pow(1 - sp0, 1.45)) : 0;
             const cEnv = cp0 ? sin(cp0 * M.PI) * (1 - 0.28 * cp0) : 0, p1c = cp0 ? pow(1 - cp0, 1.35) : 1, rR0 = 0.04 + 0.43 * (1 - p1c), sY0 = 0.7 * p1c + 0.04;
-            for (let py = 0; py < h; py += step) {
-              const uvY = 1 - py / h, yNorm = uvY / rEff;
+            for (let py = 0; py < h2; py += step) {
+              const uvY = 1 - py / h2, yNorm = uvY / rEff;
               if (yNorm > 1.48 + 0.25 * surgeUp) continue;
               const persp = 1 / (0.55 + uvY), gyBase = cssH * log(0.55 + uvY);
               for (let px = 0; px < w; px += step) {
@@ -7256,7 +7256,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
                 const A = round(cl01(fillA + dotA * (1 - fillA)) * 255) & 255;
                 if (A === 0) continue;
                 const packed = LITTLE_ENDIAN ? (A << 24 | B << 16 | G2 << 8 | R) >>> 0 : (R << 24 | G2 << 16 | B << 8 | A) >>> 0;
-                for (let sy = 0; sy < step && py + sy < h; sy++) for (let sx = 0, ro = (py + sy) * w + px; sx < step && px + sx < w; sx++) pixels[ro + sx] = packed;
+                for (let sy = 0; sy < step && py + sy < h2; sy++) for (let sx = 0, ro = (py + sy) * w + px; sx < step && px + sx < w; sx++) pixels[ro + sx] = packed;
               }
             }
             ctx.putImageData(image, 0, 0);
@@ -7330,8 +7330,8 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
           canvas.addEventListener("webglcontextlost", onCL);
           canvas.addEventListener("webglcontextrestored", onCR);
         }
-        function syncSize(w, h, ndIn) {
-          const nw = M.max(0, M.round(Number(w || 0))), nh = M.max(0, M.round(Number(h || 0)));
+        function syncSize(w, h2, ndIn) {
+          const nw = M.max(0, M.round(Number(w || 0))), nh = M.max(0, M.round(Number(h2 || 0)));
           const nd = M.max(0.5, M.min(maxDpr, Number(ndIn || dpr || 1)));
           if (extRen) {
             if (extRen.resize(nw, nh, nd)) {
@@ -8204,6 +8204,8 @@ var COPY = {
     "pet.roster.quad-minis": "四宠 + 迷你蟹",
     "heroSweep.label": "首页流体色散",
     "heatmap.setting": "首页活跃热力图",
+    "sessionManager.setting": "会话管理",
+    "sessionManager.facetOnly": "选择一套 Facet 配色后可启用会话管理",
     "heatmap.title": "活跃概览",
     "heatmap.sessions": "次会话",
     "heatmap.sessionOne": "次会话",
@@ -8284,6 +8286,8 @@ var COPY = {
     "pet.roster.quad-minis": "Quad + Minis",
     "heroSweep.label": "Fluid prism backdrop",
     "heatmap.setting": "Home activity heatmap",
+    "sessionManager.setting": "Session management",
+    "sessionManager.facetOnly": "Choose a Facet palette to enable session management",
     "heatmap.title": "Overview",
     "heatmap.sessions": "sessions",
     "heatmap.sessionOne": "session",
@@ -8357,7 +8361,8 @@ function readPrefs() {
     petRoster: "quad",
     heroSweep: true,
     showHeatmap: true,
-    heatmapCollapsed: null
+    heatmapCollapsed: null,
+    sessionManagerEnabled: true
   };
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
@@ -8374,7 +8379,8 @@ function readPrefs() {
       petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
       heroSweep: typeof parsed.heroSweep === "boolean" ? parsed.heroSweep : fallback.heroSweep,
       showHeatmap: typeof parsed.showHeatmap === "boolean" ? parsed.showHeatmap : fallback.showHeatmap,
-      heatmapCollapsed: typeof parsed.heatmapCollapsed === "boolean" ? parsed.heatmapCollapsed : fallback.heatmapCollapsed
+      heatmapCollapsed: typeof parsed.heatmapCollapsed === "boolean" ? parsed.heatmapCollapsed : fallback.heatmapCollapsed,
+      sessionManagerEnabled: typeof parsed.sessionManagerEnabled === "boolean" ? parsed.sessionManagerEnabled : fallback.sessionManagerEnabled
     };
   } catch {
     return fallback;
@@ -8730,6 +8736,11 @@ function createController(ctx) {
       prefs.heatmapCollapsed = collapsed;
       commit({ syncTheme: false });
     },
+    setSessionManagerEnabled(enabled) {
+      if (prefs.sessionManagerEnabled === enabled) return;
+      prefs.sessionManagerEnabled = enabled;
+      commit({ syncTheme: false });
+    },
     sync,
     dispose() {
       disposed = true;
@@ -8746,10 +8757,10 @@ function createController(ctx) {
     }
   };
 }
-function createFacetRow(React2) {
+function createFacetRow(React3) {
   return function FacetRow2({ controller, t }) {
-    const [prefs, setPrefs] = React2.useState(controller.get());
-    React2.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller]);
+    const [prefs, setPrefs] = React3.useState(controller.get());
+    React3.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller]);
     const resolvedPalette = controller.getResolvedPalette();
     const followsHost = !controller.isFacetActive();
     const scheme = controller.getColorScheme();
@@ -8768,27 +8779,36 @@ function createFacetRow(React2) {
       { id: "soft", title: t("soft") },
       RADII.find((item) => item.id === "round")
     ].filter(Boolean).map((item) => ({ id: item.id, title: item.title || t(item.id) }));
-    const dockSwitch = (label, checked, onClick) => React2.createElement(
+    const dockSwitch = (label, checked, onClick, unavailable) => React3.createElement(
       "button",
-      { type: "button", className: "facet-switch", role: "switch", "aria-checked": checked, onClick },
+      {
+        type: "button",
+        className: "facet-switch",
+        role: "switch",
+        "aria-checked": checked,
+        onClick,
+        disabled: Boolean(unavailable),
+        title: unavailable,
+        "aria-description": unavailable
+      },
       t(label),
-      React2.createElement("span", { className: "facet-switch-track", "aria-hidden": true })
+      React3.createElement("span", { className: "facet-switch-track", "aria-hidden": true })
     );
-    return React2.createElement(
-      React2.Fragment,
+    return React3.createElement(
+      React3.Fragment,
       null,
-      React2.createElement("style", null, ROW_CSS),
-      React2.createElement(
+      React3.createElement("style", null, ROW_CSS),
+      React3.createElement(
         "div",
         { className: "facet-group" },
-        React2.createElement("div", { className: "facet-title" }, t("title")),
-        React2.createElement("div", { className: "facet-desc" }, t("desc")),
-        React2.createElement(
+        React3.createElement("div", { className: "facet-title" }, t("title")),
+        React3.createElement("div", { className: "facet-desc" }, t("desc")),
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key" }, t("palette")),
+          React3.createElement("span", { className: "facet-key" }, t("palette")),
           palette.map(
-            (item) => React2.createElement(
+            (item) => React3.createElement(
               "button",
               {
                 key: item.id,
@@ -8798,30 +8818,30 @@ function createFacetRow(React2) {
                 title: item.title,
                 onClick: () => controller.setPalette(item.id)
               },
-              item.swatch === null ? React2.createElement("span", {
+              item.swatch === null ? React3.createElement("span", {
                 className: "facet-preview",
                 style: {
                   background: "linear-gradient(90deg, var(--dsw-specific-sidebar-fill) 50%, var(--dsw-alias-bg-base) 50%)"
                 }
-              }) : React2.createElement(
+              }) : React3.createElement(
                 "span",
                 { className: "facet-preview" },
-                React2.createElement("i", { style: { background: item.swatch[0] } }),
-                React2.createElement("i", { style: { background: item.swatch[1] } })
+                React3.createElement("i", { style: { background: item.swatch[0] } }),
+                React3.createElement("i", { style: { background: item.swatch[1] } })
               ),
-              React2.createElement("span", null, item.title)
+              React3.createElement("span", null, item.title)
             )
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key", title: t("autoPair.aria") }, t("autoPair")),
-          React2.createElement(
+          React3.createElement("span", { className: "facet-key", title: t("autoPair.aria") }, t("autoPair")),
+          React3.createElement(
             "div",
             { className: "facet-seg", role: "group", "aria-label": t("autoPair.aria") },
             AUTO_PAIR_MODES.map(
-              (mode) => React2.createElement(
+              (mode) => React3.createElement(
                 "button",
                 {
                   key: mode,
@@ -8834,12 +8854,12 @@ function createFacetRow(React2) {
             )
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key" }, t("accent")),
+          React3.createElement("span", { className: "facet-key" }, t("accent")),
           accents.map(
-            (item) => React2.createElement("button", {
+            (item) => React3.createElement("button", {
               key: item.id,
               type: "button",
               className: "facet-dot",
@@ -8853,15 +8873,15 @@ function createFacetRow(React2) {
             })
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key" }, t("radius")),
-          React2.createElement(
+          React3.createElement("span", { className: "facet-key" }, t("radius")),
+          React3.createElement(
             "div",
             { className: "facet-seg", role: "group", "aria-label": t("radius") },
             radii.map(
-              (item) => React2.createElement(
+              (item) => React3.createElement(
                 "button",
                 {
                   key: item.id,
@@ -8874,15 +8894,15 @@ function createFacetRow(React2) {
             )
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key" }, t("glass")),
-          React2.createElement(
+          React3.createElement("span", { className: "facet-key" }, t("glass")),
+          React3.createElement(
             "div",
             { className: "facet-seg", role: "group", "aria-label": t("glass") },
             GLASS_LEVELS.map(
-              (id) => React2.createElement(
+              (id) => React3.createElement(
                 "button",
                 {
                   key: id,
@@ -8896,15 +8916,15 @@ function createFacetRow(React2) {
             )
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row" },
-          React2.createElement("span", { className: "facet-key" }, t("pet.roster")),
-          React2.createElement(
+          React3.createElement("span", { className: "facet-key" }, t("pet.roster")),
+          React3.createElement(
             "div",
             { className: "facet-seg", role: "group", "aria-label": t("pet.roster") },
             PET_ROSTERS.map(
-              (roster) => React2.createElement(
+              (roster) => React3.createElement(
                 "button",
                 {
                   key: roster,
@@ -8918,13 +8938,19 @@ function createFacetRow(React2) {
             )
           )
         ),
-        React2.createElement(
+        React3.createElement(
           "div",
           { className: "facet-row facet-dock-switches" },
           dockSwitch("vial.setting", prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
           dockSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
           dockSwitch("heroSweep.label", prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
-          dockSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap))
+          dockSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
+          dockSwitch(
+            "sessionManager.setting",
+            !followsHost && prefs.sessionManagerEnabled,
+            () => controller.setSessionManagerEnabled(!controller.get().sessionManagerEnabled),
+            followsHost ? t("sessionManager.facetOnly") : void 0
+          )
         )
       )
     );
@@ -9024,19 +9050,19 @@ function compactTokens(value) {
   if (value >= 1e3) return Math.round(value / 100) / 10 + "K";
   return String(value);
 }
-function createVialCell(React2, createPortal2) {
-  const h = React2.createElement;
+function createVialCell(React3, createPortal2) {
+  const h2 = React3.createElement;
   function VialTube({ ratio }) {
-    const id = React2.useId();
+    const id = React3.useId();
     const glass = id + "-glass";
     const coating = id + "-coating";
     const lens = id + "-lens";
     const dye = id + "-dye";
     const clip = id + "-chamber";
     const url = (key) => `url("#${key}")`;
-    const stop = (offset, stopColor, stopOpacity) => h("stop", { offset, stopColor, stopOpacity });
+    const stop = (offset, stopColor, stopOpacity) => h2("stop", { offset, stopColor, stopOpacity });
     const surface = 35 - ratio * 29.7;
-    return h(
+    return h2(
       "svg",
       {
         className: "facet-vial-tube",
@@ -9044,11 +9070,11 @@ function createVialCell(React2, createPortal2) {
         "aria-hidden": true,
         style: { "--facet-vial-liquid": liquidColor(ratio) }
       },
-      h(
+      h2(
         "defs",
         null,
-        h("clipPath", { id: clip }, h("path", { d: CHAMBER })),
-        h(
+        h2("clipPath", { id: clip }, h2("path", { d: CHAMBER })),
+        h2(
           "linearGradient",
           { id: glass },
           stop(0, "#a3c0d4", 0.54),
@@ -9059,7 +9085,7 @@ function createVialCell(React2, createPortal2) {
           stop(0.93, "#e0f5ff", 0.48),
           stop(1, "var(--facet-vial-edge)", 0.45)
         ),
-        h(
+        h2(
           "linearGradient",
           { id: coating },
           stop(0, "var(--facet-vial-edge)", 0.53),
@@ -9068,7 +9094,7 @@ function createVialCell(React2, createPortal2) {
           stop(0.74, "#27374e", 0.05),
           stop(1, "var(--facet-vial-edge)", 0.44)
         ),
-        h(
+        h2(
           "linearGradient",
           { id: lens, x2: "0%", y2: "100%" },
           stop(0, "#fff", 0.95),
@@ -9076,7 +9102,7 @@ function createVialCell(React2, createPortal2) {
           stop(0.75, "#c9e9ff", 0.22),
           stop(1, "#eafaff", 0.54)
         ),
-        h(
+        h2(
           "linearGradient",
           {
             id: dye,
@@ -9092,31 +9118,31 @@ function createVialCell(React2, createPortal2) {
           stop(1, "color-mix(in oklab,var(--facet-vial-liquid),#12233f 46%)")
         )
       ),
-      h("path", { d: SHELL, fill: url(glass), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.68, strokeWidth: 0.66 }),
-      h(
+      h2("path", { d: SHELL, fill: url(glass), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.68, strokeWidth: 0.66 }),
+      h2(
         "g",
         { clipPath: url(clip) },
-        h("path", { d: CHAMBER, fill: "var(--dsw-alias-bg-layer-2,#a8b6c8)", opacity: 0.52 }),
-        h(
+        h2("path", { d: CHAMBER, fill: "var(--dsw-alias-bg-layer-2,#a8b6c8)", opacity: 0.52 }),
+        h2(
           "g",
           {
             className: "facet-vial-level",
             style: { transform: `translateY(${surface}px)`, opacity: Math.min(1, ratio * 38) }
           },
-          h("path", {
+          h2("path", {
             className: "facet-vial-back-wave",
             d: BACK_WAVE + "V38H-20Z",
             fill: "var(--facet-vial-liquid)",
             opacity: 0.47
           }),
-          h(
+          h2(
             "g",
             { className: "facet-vial-front-wave" },
-            h("path", { d: FRONT_WAVE + "V38H-20Z", fill: url(dye) }),
-            h("path", { d: FRONT_WAVE, fill: "none", stroke: "#f0fbff", strokeOpacity: 0.76, strokeWidth: 0.58 })
+            h2("path", { d: FRONT_WAVE + "V38H-20Z", fill: url(dye) }),
+            h2("path", { d: FRONT_WAVE, fill: "none", stroke: "#f0fbff", strokeOpacity: 0.76, strokeWidth: 0.58 })
           )
         ),
-        ratio > 0.76 ? h(
+        ratio > 0.76 ? h2(
           "g",
           {
             opacity: Math.min(1, (ratio - 0.76) / 0.16) * 0.64,
@@ -9124,19 +9150,19 @@ function createVialCell(React2, createPortal2) {
             stroke: "#f3faff",
             strokeWidth: 0.45
           },
-          h("circle", { className: "facet-vial-bubble", cx: 9, cy: 29, r: 0.8, opacity: 0.42 }),
-          h("circle", { className: "facet-vial-bubble", cx: 13, cy: 23, r: 0.56, opacity: 0.32 })
+          h2("circle", { className: "facet-vial-bubble", cx: 9, cy: 29, r: 0.8, opacity: 0.42 }),
+          h2("circle", { className: "facet-vial-bubble", cx: 13, cy: 23, r: 0.56, opacity: 0.32 })
         ) : null,
-        h("path", { d: CHAMBER, fill: url(coating), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.48, strokeWidth: 0.64 })
+        h2("path", { d: CHAMBER, fill: url(coating), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.48, strokeWidth: 0.64 })
       ),
-      h("path", {
+      h2("path", {
         d: "M6.7 2.55C5.15 2.72 4.02 4.05 4.02 5.76V28.4Q4.02 32.4 6.75 34.35M18.52 6.2V28.8Q18.52 31.3 17.01 33.3",
         fill: "none",
         stroke: url(lens),
         strokeWidth: 0.72,
         strokeLinecap: "round"
       }),
-      h("path", {
+      h2("path", {
         d: "M5.9 7.5V26.8M6.9 33.9Q11.25 36.7 15.6 33.9M8 2.48H14.6",
         fill: "none",
         stroke: url(lens),
@@ -9144,7 +9170,7 @@ function createVialCell(React2, createPortal2) {
         strokeWidth: 0.57,
         strokeLinecap: "round"
       }),
-      h("path", {
+      h2("path", {
         d: "M14.05 8.9H16.9M15.35 14.4H16.9M14.05 19.9H16.9M15.35 25.4H16.9M14.05 29.8H16.55",
         fill: "none",
         stroke: "var(--facet-vial-edge)",
@@ -9157,13 +9183,13 @@ function createVialCell(React2, createPortal2) {
   function VialReading({ hasPressure, used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
     const percent = hasPressure ? Math.round(ratio * 100) + "%" : null;
     const fallbackText = compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%");
-    const panelId = React2.useId();
-    const [open, setOpen] = React2.useState(false);
-    const [anchorPos, setAnchorPos] = React2.useState(null);
-    const rootRef = React2.useRef(null);
-    const panelRef = React2.useRef(null);
-    const highAlertedRef = React2.useRef(false);
-    React2.useEffect(() => {
+    const panelId = React3.useId();
+    const [open, setOpen] = React3.useState(false);
+    const [anchorPos, setAnchorPos] = React3.useState(null);
+    const rootRef = React3.useRef(null);
+    const panelRef = React3.useRef(null);
+    const highAlertedRef = React3.useRef(false);
+    React3.useEffect(() => {
       if (hasPressure && ratio > 0.76) {
         if (!highAlertedRef.current) {
           highAlertedRef.current = true;
@@ -9173,7 +9199,7 @@ function createVialCell(React2, createPortal2) {
         highAlertedRef.current = false;
       }
     }, [hasPressure, ratio]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (!open) return void 0;
       emitFacetEvent("vial-opened", { ratio });
       const root = rootRef.current;
@@ -9208,18 +9234,18 @@ function createVialCell(React2, createPortal2) {
       { key: "messages", value: breakdown.messageTokens, color: "var(--dsw-alias-chart-messages)" }
     ];
     const showParts = parts.length > 0 && (hasPressure || parts.some((part) => part.value > 0));
-    const row = (label, color, value) => h(
+    const row = (label, color, value) => h2(
       "div",
       { className: "facet-vial-row", key: label },
-      h(
+      h2(
         "span",
         { className: "facet-vial-k" },
-        color && h("span", { className: "facet-vial-swatch", style: { background: color } }),
+        color && h2("span", { className: "facet-vial-swatch", style: { background: color } }),
         label
       ),
-      h("span", { className: "facet-vial-v" }, value)
+      h2("span", { className: "facet-vial-v" }, value)
     );
-    const panel = open && h(
+    const panel = open && h2(
       "div",
       {
         id: panelId,
@@ -9229,65 +9255,65 @@ function createVialCell(React2, createPortal2) {
         "aria-label": t("vial.title"),
         style: anchorPos ?? { visibility: "hidden" }
       },
-      hasPressure ? h(
-        React2.Fragment,
+      hasPressure ? h2(
+        React3.Fragment,
         null,
-        h(
+        h2(
           "div",
           { className: "facet-vial-head" },
-          h("span", null, t("vial.used")),
-          h("span", { className: "facet-vial-pct" }, percent)
+          h2("span", null, t("vial.used")),
+          h2("span", { className: "facet-vial-pct" }, percent)
         ),
-        h(
+        h2(
           "div",
           { className: "facet-vial-fig" },
           "~" + compactTokens(used) + " / " + compactTokens(capacity)
         )
-      ) : h(
-        React2.Fragment,
+      ) : h2(
+        React3.Fragment,
         null,
-        h(
+        h2(
           "div",
           { className: "facet-vial-head" },
-          h("span", null, t("vial.total")),
-          h("span", { className: "facet-vial-pct" }, compactTokens(total))
+          h2("span", null, t("vial.total")),
+          h2("span", { className: "facet-vial-pct" }, compactTokens(total))
         ),
-        cacheHit === null ? null : h(
+        cacheHit === null ? null : h2(
           "div",
           { className: "facet-vial-fig" },
           t("vial.cacheHit") + " " + cacheHit + "%"
         )
       ),
-      showParts && h(
+      showParts && h2(
         "div",
         { className: "facet-vial-rows" },
-        parts.some((part) => part.value > 0) && h(
+        parts.some((part) => part.value > 0) && h2(
           "div",
           { className: "facet-vial-band", "aria-hidden": true },
-          parts.map((part) => h("span", { key: part.key, style: { flexGrow: part.value, background: part.color } }))
+          parts.map((part) => h2("span", { key: part.key, style: { flexGrow: part.value, background: part.color } }))
         ),
         parts.map((part) => row(t("vial." + part.key), part.color, "~" + compactTokens(part.value)))
       ),
-      usage == null ? null : h(
+      usage == null ? null : h2(
         "div",
         null,
-        h("div", { className: "facet-vial-rule" }),
+        h2("div", { className: "facet-vial-rule" }),
         row(t("vial.input"), null, compactTokens(usage.uncachedInputTokens)),
         usage.cacheReadTokens === 0 ? null : row(t("vial.cacheRead"), null, compactTokens(usage.cacheReadTokens)),
         usage.cacheWriteTokens === 0 ? null : row(t("vial.cacheWrite"), null, compactTokens(usage.cacheWriteTokens)),
         row(t("vial.output"), null, compactTokens(usage.outputTokens)),
-        h("div", { className: "facet-vial-rule" }),
-        h(
+        h2("div", { className: "facet-vial-rule" }),
+        h2(
           "div",
           { className: "facet-vial-fig" },
           t("vial.total") + " " + compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
         )
       )
     );
-    return h(
-      React2.Fragment,
+    return h2(
+      React3.Fragment,
       null,
-      h(
+      h2(
         "button",
         {
           ref: rootRef,
@@ -9299,11 +9325,11 @@ function createVialCell(React2, createPortal2) {
           "aria-label": hasPressure ? t("vial.label") + " " + percent : fallbackText,
           onClick: () => setOpen((value) => !value)
         },
-        hasPressure ? h(
-          React2.Fragment,
+        hasPressure ? h2(
+          React3.Fragment,
           null,
-          h(VialTube, { ratio }),
-          h("span", { className: "facet-vial-label" }, percent)
+          h2(VialTube, { ratio }),
+          h2("span", { className: "facet-vial-label" }, percent)
         ) : fallbackText
       ),
       panel ? createPortal2(panel, document.body) : null
@@ -9322,7 +9348,7 @@ function createVialCell(React2, createPortal2) {
     const total = billed + (usage?.outputTokens ?? 0);
     const cacheHit = billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null;
     if (!hasPressure && total === 0) return null;
-    const reading = h(VialReading, {
+    const reading = h2(VialReading, {
       hasPressure,
       used,
       capacity,
@@ -9333,7 +9359,7 @@ function createVialCell(React2, createPortal2) {
       cacheHit,
       t
     });
-    return h(React2.Fragment, null, h("style", null, VIAL_CSS), reading);
+    return h2(React3.Fragment, null, h2("style", null, VIAL_CSS), reading);
   };
 }
 
@@ -9347,15 +9373,15 @@ var EFFORT_CSS = [
   '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,#fff)}',
   ".facet-effort-chip:disabled{opacity:.45;cursor:default}"
 ].join("");
-function createEffortSlider(React2) {
+function createEffortSlider(React3) {
   return function EffortSlider2(props) {
     const t = typeof props.t === "function" ? props.t : (key) => key;
     const ctx = props.ctx;
     const sessionId = props.sessionId;
-    const [state, setState] = React2.useState(null);
-    const [draft, setDraft] = React2.useState(null);
-    const directoryRef = React2.useRef(null);
-    React2.useEffect(() => {
+    const [state, setState] = React3.useState(null);
+    const [draft, setDraft] = React3.useState(null);
+    const directoryRef = React3.useRef(null);
+    React3.useEffect(() => {
       const service = ctx.get("modelDirectories");
       if (service === void 0 || sessionId === void 0) return void 0;
       let directory;
@@ -9378,7 +9404,7 @@ function createEffortSlider(React2) {
     const currentProvider = state?.current?.provider;
     const currentModel = state?.current?.model;
     const currentEffort = state?.current?.reasoningEffort;
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       setDraft(null);
     }, [sessionId, currentProvider, currentModel, currentEffort]);
     if (state === null || state.current === null) return null;
@@ -9408,18 +9434,18 @@ function createEffortSlider(React2) {
         setDraft(null);
       });
     };
-    return React2.createElement(
-      React2.Fragment,
+    return React3.createElement(
+      React3.Fragment,
       null,
-      React2.createElement("style", null, EFFORT_CSS),
-      React2.createElement(
+      React3.createElement("style", null, EFFORT_CSS),
+      React3.createElement(
         "div",
         { className: "facet-effort" },
-        React2.createElement("span", { className: "facet-effort-key" }, t("effort.label")),
-        React2.createElement(
+        React3.createElement("span", { className: "facet-effort-key" }, t("effort.label")),
+        React3.createElement(
           "div",
           { className: "facet-effort-chips", role: "group", "aria-label": t("effort.label") },
-          efforts.map((level, levelIndex) => React2.createElement("button", {
+          efforts.map((level, levelIndex) => React3.createElement("button", {
             key: level.id,
             type: "button",
             className: "facet-effort-chip",
@@ -9724,10 +9750,10 @@ function resolveEffortTier(model, activeSelection) {
   }
   return "mid";
 }
-function createCrystalModelLabel(React2) {
-  const h = React2.createElement;
+function createCrystalModelLabel(React3) {
+  const h2 = React3.createElement;
   function CrystalGem() {
-    return h(
+    return h2(
       "svg",
       {
         className: "facet-crystal-gem",
@@ -9735,24 +9761,24 @@ function createCrystalModelLabel(React2) {
         fill: "none",
         "aria-hidden": true
       },
-      h("polygon", {
+      h2("polygon", {
         points: "7,1 12.2,5.1 10.1,12.6 3.9,12.6 1.8,5.1",
         fill: "color-mix(in srgb, var(--facet-crystal-tint) 24%, transparent)",
         stroke: "color-mix(in srgb, var(--facet-crystal-tint) 76%, var(--dsw-alias-label-primary))",
         strokeWidth: 0.9,
         strokeLinejoin: "round"
       }),
-      h("polygon", {
+      h2("polygon", {
         points: "7,1 12.2,5.1 7,6.5 1.8,5.1",
         fill: "color-mix(in srgb, #ffffff 55%, var(--facet-crystal-tint))",
         fillOpacity: 0.56
       }),
-      h("polygon", {
+      h2("polygon", {
         points: "7,6.5 12.2,5.1 10.1,12.6 7,12.6",
         fill: "color-mix(in srgb, var(--facet-crystal-tint) 58%, #0f172a)",
         fillOpacity: 0.34
       }),
-      h("path", {
+      h2("path", {
         d: "M7 1V12.6M1.8 5.1L7 6.5L12.2 5.1",
         stroke: "rgb(255 255 255 / 0.52)",
         strokeWidth: 0.65,
@@ -9762,10 +9788,10 @@ function createCrystalModelLabel(React2) {
     );
   }
   function TriggerLabel({ model, sessionId, ctx, controller }) {
-    const scheme = React2.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
-    const glass = React2.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
-    const [currentSelection, setCurrentSelection] = React2.useState(null);
-    React2.useEffect(() => {
+    const scheme = React3.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
+    const glass = React3.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
+    const [currentSelection, setCurrentSelection] = React3.useState(null);
+    React3.useEffect(() => {
       const service = ctx?.get?.("modelDirectories");
       if (!service || sessionId === void 0) {
         setCurrentSelection(null);
@@ -9793,15 +9819,15 @@ function createCrystalModelLabel(React2) {
     }, [ctx, sessionId]);
     const tier = resolveEffortTier(model, currentSelection);
     const badgeText = model?.badge ? resolveBadgeText(ctx, model.badge.text) : "";
-    const prevModelKeyRef = React2.useRef(null);
-    React2.useEffect(() => {
+    const prevModelKeyRef = React3.useRef(null);
+    React3.useEffect(() => {
       const key = `${model?.id ?? ""}:${model?.name ?? ""}`;
       if (prevModelKeyRef.current !== null && prevModelKeyRef.current !== key && key !== ":") {
         emitFacetEvent("model-shift", { modelId: model?.id });
       }
       prevModelKeyRef.current = key;
     }, [model?.id, model?.name]);
-    return h(
+    return h2(
       "span",
       {
         className: "facet-crystal-trigger",
@@ -9810,27 +9836,27 @@ function createCrystalModelLabel(React2) {
         "data-scheme": scheme,
         "data-glass": glass
       },
-      h(CrystalGem, null),
-      badgeText ? h("span", { className: "facet-crystal-badge" }, badgeText) : null,
-      h("span", { className: "facet-crystal-name" }, model?.name ?? "")
+      h2(CrystalGem, null),
+      badgeText ? h2("span", { className: "facet-crystal-badge" }, badgeText) : null,
+      h2("span", { className: "facet-crystal-name" }, model?.name ?? "")
     );
   }
   return function CrystalModelLabel2(props) {
     const { model, placement, sessionId, ctx, controller } = props;
     if (placement === "trigger") {
-      return h(TriggerLabel, { model, sessionId, ctx, controller });
+      return h2(TriggerLabel, { model, sessionId, ctx, controller });
     }
     if (!model?.badge) {
       return model?.name ?? null;
     }
     const badgeText = resolveBadgeText(ctx, model.badge.text);
     if (!badgeText) return model.name;
-    return h(
+    return h2(
       "span",
       { className: "facet-crystal-native-badged" },
-      h("span", { className: "facet-crystal-native-text" }, model.name),
+      h2("span", { className: "facet-crystal-native-text" }, model.name),
       " ",
-      h("span", { className: "facet-crystal-badge" }, badgeText)
+      h2("span", { className: "facet-crystal-badge" }, badgeText)
     );
   };
 }
@@ -10002,9 +10028,9 @@ function measureHeroLeftReserve(chatEl, cardRect) {
   const maxAllowed = Math.max(0, Math.floor(cardRect.width - 230));
   return Math.max(0, Math.min(raw, maxAllowed));
 }
-function createComposerMascotOverlay(React2) {
-  const h = React2.createElement;
-  class StageBoundary extends React2.Component {
+function createComposerMascotOverlay(React3) {
+  const h2 = React3.createElement;
+  class StageBoundary extends React3.Component {
     state = { failed: false };
     static getDerivedStateFromError() {
       return { failed: true };
@@ -10014,17 +10040,17 @@ function createComposerMascotOverlay(React2) {
     }
   }
   function OverlayInner({ controller, t }) {
-    const enabled = React2.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
-    const roster = React2.useSyncExternalStore(controller.subscribe, () => controller.get().petRoster);
-    const scheme = React2.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
-    const accent = React2.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
-    const resolvedPalette = React2.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
-    const [sessionInfo, setSessionInfo] = React2.useState({ state: "idle", camp: "deepseek" });
-    const overlayRef = React2.useRef(null);
-    const stageRef = React2.useRef(null);
-    const rigRef = React2.useRef(null);
-    const prevRunningRef = React2.useRef(false);
-    const initialRef = React2.useRef({ roster, camp: "deepseek" });
+    const enabled = React3.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
+    const roster = React3.useSyncExternalStore(controller.subscribe, () => controller.get().petRoster);
+    const scheme = React3.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
+    const accent = React3.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
+    const resolvedPalette = React3.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
+    const [sessionInfo, setSessionInfo] = React3.useState({ state: "idle", camp: "deepseek" });
+    const overlayRef = React3.useRef(null);
+    const stageRef = React3.useRef(null);
+    const rigRef = React3.useRef(null);
+    const prevRunningRef = React3.useRef(false);
+    const initialRef = React3.useRef({ roster, camp: "deepseek" });
     initialRef.current.roster = roster;
     const paletteTone = resolvedPalette === "facet-charcoal" || resolvedPalette === "facet-alabaster" ? "warm" : "default";
     const state = sessionInfo.state;
@@ -10032,7 +10058,7 @@ function createComposerMascotOverlay(React2) {
     const isRunning = state === "thinking" || state === "tool" || state === "streaming" || state === "waiting";
     const isError = state === "error";
     const streamTier = state === "thinking" ? 3 : state === "tool" ? 2 : 1;
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (!enabled) return void 0;
       const overlayEl = overlayRef.current;
       const hostEl = stageRef.current;
@@ -10182,7 +10208,7 @@ function createComposerMascotOverlay(React2) {
         rig?.dispose?.();
       };
     }, [enabled]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       const rig = rigRef.current;
       if (!rig) return;
       rig.setState({
@@ -10197,15 +10223,15 @@ function createComposerMascotOverlay(React2) {
       }
       prevRunningRef.current = isRunning;
     }, [roster, camp, isRunning, streamTier, isError]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       rigRef.current?.refreshTheme?.();
     }, [scheme, accent, paletteTone]);
     if (!enabled) return null;
-    return h(
-      React2.Fragment,
+    return h2(
+      React3.Fragment,
       null,
-      h("style", { "data-facet-pet-stage": "1" }, STAGE_CSS),
-      h(
+      h2("style", { "data-facet-pet-stage": "1" }, STAGE_CSS),
+      h2(
         "div",
         {
           ref: overlayRef,
@@ -10213,7 +10239,7 @@ function createComposerMascotOverlay(React2) {
           "data-facet-pet-overlay": "1",
           "data-state": state
         },
-        h("div", {
+        h2("div", {
           ref: stageRef,
           className: "facet-mascot-stage ag-cs-dual-stage",
           "data-facet-scheme": scheme,
@@ -10225,12 +10251,12 @@ function createComposerMascotOverlay(React2) {
     );
   }
   return function ComposerMascotOverlay2({ controller, t }) {
-    return h(StageBoundary, null, h(OverlayInner, { controller, t }));
+    return h2(StageBoundary, null, h2(OverlayInner, { controller, t }));
   };
 }
-function createPetSessionBridge(React2) {
-  const h = React2.createElement;
-  class BridgeBoundary extends React2.Component {
+function createPetSessionBridge(React3) {
+  const h2 = React3.createElement;
+  class BridgeBoundary extends React3.Component {
     state = { failed: false };
     static getDerivedStateFromError() {
       return { failed: true };
@@ -10243,8 +10269,8 @@ function createPetSessionBridge(React2) {
     const sessionState = useSession(selectSessionState) ?? "idle";
     const liveState = useChat(sessionState === "running" ? selectLiveState : selectNoLiveState);
     const state = sessionState === "running" ? liveState ?? "waiting" : sessionState;
-    const [camp, setCamp] = React2.useState("deepseek");
-    React2.useEffect(() => {
+    const [camp, setCamp] = React3.useState("deepseek");
+    React3.useEffect(() => {
       const service = ctx?.get?.("modelDirectories");
       if (!service || sessionId === void 0) {
         setCamp("deepseek");
@@ -10270,22 +10296,22 @@ function createPetSessionBridge(React2) {
         if (typeof unsub === "function") unsub();
       };
     }, [ctx, sessionId]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       emitFacetEvent("pet-session", { state, camp });
     }, [state, camp]);
-    React2.useEffect(() => () => {
+    React3.useEffect(() => () => {
       emitFacetEvent("pet-session", { state: "idle", camp: "deepseek" });
     }, []);
     return null;
   }
   return function PetSessionBridge2({ controller, ctx, sessionId, useSession, useChat }) {
-    const visible = React2.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
+    const visible = React3.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
     if (!visible || typeof useSession !== "function") return null;
     const hasChat = typeof useChat === "function";
-    return h(
+    return h2(
       BridgeBoundary,
       { key: `${sessionId ?? ""}:${hasChat}` },
-      h(BridgeInner, { useSession, useChat: hasChat ? useChat : selectNoLiveState, ctx, sessionId })
+      h2(BridgeInner, { useSession, useChat: hasChat ? useChat : selectNoLiveState, ctx, sessionId })
     );
   };
 }
@@ -10874,13 +10900,13 @@ function attachHeroRipple(stage, initialOptions) {
     }
   };
 }
-function createHeroSweep(React2) {
-  const h = React2.createElement;
+function createHeroSweep(React3) {
+  const h2 = React3.createElement;
   return function HeroSweepCanvas({ palette, accent, scheme, glass, handleRef }) {
-    const stageRef = React2.useRef(null);
-    const engineRef = React2.useRef(null);
-    const prevKeyRef = React2.useRef(`${palette}:${accent}:${scheme}`);
-    React2.useEffect(() => {
+    const stageRef = React3.useRef(null);
+    const engineRef = React3.useRef(null);
+    const prevKeyRef = React3.useRef(`${palette}:${accent}:${scheme}`);
+    React3.useEffect(() => {
       const stage = stageRef.current;
       if (!stage) return;
       const engine = attachHeroRipple(stage, { palette, accent, scheme });
@@ -10892,7 +10918,7 @@ function createHeroSweep(React2) {
         engine.dispose();
       };
     }, []);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       const engine = engineRef.current;
       if (!engine) return;
       const nextKey = `${palette}:${accent}:${scheme}`;
@@ -10903,11 +10929,11 @@ function createHeroSweep(React2) {
       });
       return () => cancelAnimationFrame(frame);
     }, [palette, accent, scheme, glass]);
-    return h(
-      React2.Fragment,
+    return h2(
+      React3.Fragment,
       null,
-      h("style", null, STAGE_CSS2),
-      h("div", {
+      h2("style", null, STAGE_CSS2),
+      h2("div", {
         ref: stageRef,
         style: { display: "contents" },
         "aria-hidden": true
@@ -11114,7 +11140,7 @@ function readCornerRadii(el, fallback = 14) {
     return { values: fb, css: `${fallback}px` };
   }
 }
-function traceCornerRect(ctx, x, y, w, h, radii, squircle) {
+function traceCornerRect(ctx, x, y, w, h2, radii, squircle) {
   let [tl, tr, br, bl] = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
   tl = Math.max(0, tl || 0);
   tr = Math.max(0, tr || 0);
@@ -11124,8 +11150,8 @@ function traceCornerRect(ctx, x, y, w, h, radii, squircle) {
     1,
     tl + tr > 0 ? w / (tl + tr) : 1,
     bl + br > 0 ? w / (bl + br) : 1,
-    tl + bl > 0 ? h / (tl + bl) : 1,
-    tr + br > 0 ? h / (tr + br) : 1
+    tl + bl > 0 ? h2 / (tl + bl) : 1,
+    tr + br > 0 ? h2 / (tr + br) : 1
   );
   tl *= scale;
   tr *= scale;
@@ -11134,16 +11160,16 @@ function traceCornerRect(ctx, x, y, w, h, radii, squircle) {
   ctx.beginPath();
   if (!squircle) {
     if (typeof ctx.roundRect === "function") {
-      ctx.roundRect(x, y, w, h, [tl, tr, br, bl]);
+      ctx.roundRect(x, y, w, h2, [tl, tr, br, bl]);
       return;
     }
     ctx.moveTo(x + tl, y);
     ctx.lineTo(x + w - tr, y);
     ctx.arcTo(x + w, y, x + w, y + tr, tr);
-    ctx.lineTo(x + w, y + h - br);
-    ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
-    ctx.lineTo(x + bl, y + h);
-    ctx.arcTo(x, y + h, x, y + h - bl, bl);
+    ctx.lineTo(x + w, y + h2 - br);
+    ctx.arcTo(x + w, y + h2, x + w - br, y + h2, br);
+    ctx.lineTo(x + bl, y + h2);
+    ctx.arcTo(x, y + h2, x, y + h2 - bl, bl);
     ctx.lineTo(x, y + tl);
     ctx.arcTo(x, y, x + tl, y, tl);
     ctx.closePath();
@@ -11159,19 +11185,19 @@ function traceCornerRect(ctx, x, y, w, h, radii, squircle) {
       ctx.lineTo(cx + u * tr, cy - v * tr);
     }
   }
-  ctx.lineTo(x + w, y + h - br);
+  ctx.lineTo(x + w, y + h2 - br);
   if (br > 0.25) {
     const cx = x + w - br;
-    const cy = y + h - br;
+    const cy = y + h2 - br;
     for (let i = 1; i <= SQUIRCLE_STEPS; i++) {
       const [u, v] = SQUIRCLE_UV[i];
       ctx.lineTo(cx + u * br, cy + v * br);
     }
   }
-  ctx.lineTo(x + bl, y + h);
+  ctx.lineTo(x + bl, y + h2);
   if (bl > 0.25) {
     const cx = x + bl;
-    const cy = y + h - bl;
+    const cy = y + h2 - bl;
     for (let i = SQUIRCLE_STEPS - 1; i >= 0; i--) {
       const [u, v] = SQUIRCLE_UV[i];
       ctx.lineTo(cx - u * bl, cy + v * bl);
@@ -11300,33 +11326,33 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
     const amb = opts.glass === "strong" ? 1 : 0.85;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(4, Math.round(rect.width * dpr));
-    const h = Math.max(4, Math.round(rect.height * dpr));
+    const h2 = Math.max(4, Math.round(rect.height * dpr));
     const lx = ptr.x - rect.left;
     const ly = ptr.y - rect.top;
-    const sig = `${w}|${h}|${radii.join(",")}|${squircle ? 1 : 0}|${dark ? 1 : 0}|${amb.toFixed(2)}`;
-    if (!cleared && canvasEl.style.display !== "none" && canvasEl.width === w && canvasEl.height === h && lastSig === sig && Math.abs(lx - lastLx) < 0.5 && Math.abs(ly - lastLy) < 0.5) {
+    const sig = `${w}|${h2}|${radii.join(",")}|${squircle ? 1 : 0}|${dark ? 1 : 0}|${amb.toFixed(2)}`;
+    if (!cleared && canvasEl.style.display !== "none" && canvasEl.width === w && canvasEl.height === h2 && lastSig === sig && Math.abs(lx - lastLx) < 0.5 && Math.abs(ly - lastLy) < 0.5) {
       return;
     }
     cancelIdle();
     if (canvasEl.style.display === "none") canvasEl.style.display = "";
-    if (canvasEl.width !== w || canvasEl.height !== h) {
+    if (canvasEl.width !== w || canvasEl.height !== h2) {
       canvasEl.width = w;
-      canvasEl.height = h;
+      canvasEl.height = h2;
     }
     cleared = false;
     lastSig = sig;
     lastLx = lx;
     lastLy = ly;
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h2);
     const gx = lx * dpr;
     const gy = ly * dpr;
     const inset = 0.75 * dpr;
     const rw = Math.max(2, w - inset * 2);
-    const rh = Math.max(2, h - inset * 2);
+    const rh = Math.max(2, h2 - inset * 2);
     const outerR = radii.map((r) => r * dpr);
     const strokeR = radii.map((r) => Math.max(0, r * dpr - inset));
     ctx.save();
-    traceCornerRect(ctx, 0, 0, w, h, outerR, squircle);
+    traceCornerRect(ctx, 0, 0, w, h2, outerR, squircle);
     ctx.clip();
     const sheenR = 210 * dpr;
     const sheenGrad = addStops(
@@ -11334,7 +11360,7 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
       dark ? [0, rgba("238,245,255", 0.068 * amb), 0.42, rgba("206,224,250", 0.026 * amb), 0.8, rgba("180,202,238", 6e-3 * amb), 1, "rgba(180,202,238,0)"] : [0, rgba("37,99,235", 0.042 * amb), 0.5, rgba("37,99,235", 0.014 * amb), 1, "rgba(37,99,235,0)"]
     );
     ctx.fillStyle = sheenGrad;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, h2);
     const dOut = Math.hypot(
       lx < 0 ? -lx : lx > rect.width ? lx - rect.width : 0,
       ly < 0 ? -ly : ly > rect.height ? ly - rect.height : 0
@@ -11440,21 +11466,21 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
     shrinkCanvas(canvasEl);
   };
 }
-function createComposerRim(React2) {
-  const h = React2.createElement;
+function createComposerRim(React3) {
+  const h2 = React3.createElement;
   return function ComposerRim2({ controller }) {
-    const active = React2.useSyncExternalStore(controller.subscribe, () => controller.isFacetActive());
-    const glass = React2.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
-    const scheme = React2.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
-    const accent = React2.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
-    const palette = React2.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
-    const radius = React2.useSyncExternalStore(controller.subscribe, () => controller.get().radius);
-    const frameRef = React2.useRef(null);
-    const canvasRef = React2.useRef(null);
-    const refreshRef = React2.useRef(null);
-    const themeRef = React2.useRef({ scheme, accent, palette, glass, radius });
+    const active = React3.useSyncExternalStore(controller.subscribe, () => controller.isFacetActive());
+    const glass = React3.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
+    const scheme = React3.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
+    const accent = React3.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
+    const palette = React3.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
+    const radius = React3.useSyncExternalStore(controller.subscribe, () => controller.get().radius);
+    const frameRef = React3.useRef(null);
+    const canvasRef = React3.useRef(null);
+    const refreshRef = React3.useRef(null);
+    const themeRef = React3.useRef({ scheme, accent, palette, glass, radius });
     themeRef.current = { scheme, accent, palette, glass, radius };
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (!active || glass === "off") return void 0;
       const frameEl = frameRef.current;
       const canvasEl = canvasRef.current;
@@ -11574,30 +11600,30 @@ function createComposerRim(React2) {
         emitRimLight({ localX: lx, strength, toneKey, dark });
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const w = Math.max(4, Math.round(cardRect.width * dpr));
-        const h2 = Math.max(4, Math.round(cardRect.height * dpr));
-        const sig = `${w}|${h2}|${radiusCss}|${curRadius}|${dark ? 1 : 0}|${toneKey}|${effA.toFixed(3)}`;
-        if (!cleared && frameEl.style.display !== "none" && canvasEl.style.display !== "none" && canvasEl.width === w && canvasEl.height === h2 && lastSig === sig && Math.abs(lx - lastLx) < 0.5 && Math.abs(ly - lastLy) < 0.5) {
+        const h3 = Math.max(4, Math.round(cardRect.height * dpr));
+        const sig = `${w}|${h3}|${radiusCss}|${curRadius}|${dark ? 1 : 0}|${toneKey}|${effA.toFixed(3)}`;
+        if (!cleared && frameEl.style.display !== "none" && canvasEl.style.display !== "none" && canvasEl.width === w && canvasEl.height === h3 && lastSig === sig && Math.abs(lx - lastLx) < 0.5 && Math.abs(ly - lastLy) < 0.5) {
           return;
         }
         cancelIdle();
         if (frameEl.style.display === "none") frameEl.style.display = "";
         if (canvasEl.style.display === "none") canvasEl.style.display = "";
-        if (canvasEl.width !== w || canvasEl.height !== h2) {
+        if (canvasEl.width !== w || canvasEl.height !== h3) {
           canvasEl.width = w;
-          canvasEl.height = h2;
+          canvasEl.height = h3;
         }
         cleared = false;
         lastSig = sig;
         lastLx = lx;
         lastLy = ly;
-        ctx.clearRect(0, 0, w, h2);
+        ctx.clearRect(0, 0, w, h3);
         const gx = lx * dpr;
         const gy = ly * dpr;
         const gr = 240 * dpr;
         const x0 = Math.max(0, Math.floor(gx - gr));
         const y0 = Math.max(0, Math.floor(gy - gr));
         const x1 = Math.min(w, Math.ceil(gx + gr));
-        const y1 = Math.min(h2, Math.ceil(gy + gr));
+        const y1 = Math.min(h3, Math.ceil(gy + gr));
         if (x1 <= x0 || y1 <= y0) return;
         const grad = addPaletteStops(ctx.createRadialGradient(gx, gy, 0, gx, gy, gr), toneKey, dark);
         ctx.save();
@@ -11678,15 +11704,15 @@ function createComposerRim(React2) {
         hideFrameAndShrink();
       };
     }, [active, glass]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       refreshRef.current?.();
     }, [radius, scheme, accent, palette, glass]);
     if (!active || glass === "off") return null;
-    return h(
-      React2.Fragment,
+    return h2(
+      React3.Fragment,
       null,
-      h("style", { "data-facet-rim": "1" }, RIM_CSS),
-      h(
+      h2("style", { "data-facet-rim": "1" }, RIM_CSS),
+      h2(
         "div",
         {
           ref: frameRef,
@@ -11695,7 +11721,7 @@ function createComposerRim(React2) {
           style: { display: "none" },
           "aria-hidden": true
         },
-        h("canvas", {
+        h2("canvas", {
           ref: canvasRef,
           className: "facet-rim-canvas",
           "data-facet-rim-canvas": "1",
@@ -12523,9 +12549,9 @@ function buildHeatmapModel(sessionState, workspaceState = null, options = {}) {
 }
 var selectIdentity = (snapshot) => snapshot;
 var useEmptyWorkspaces = () => null;
-function createHeroHeatmap(React2) {
-  const h = React2.createElement;
-  class HeatmapBoundary extends React2.Component {
+function createHeroHeatmap(React3) {
+  const h2 = React3.createElement;
+  class HeatmapBoundary extends React3.Component {
     state = { failed: false };
     static getDerivedStateFromError() {
       return { failed: true };
@@ -12535,7 +12561,7 @@ function createHeroHeatmap(React2) {
     }
   }
   function ChevronIcon({ collapsed }) {
-    return h(
+    return h2(
       "svg",
       {
         width: 12,
@@ -12544,7 +12570,7 @@ function createHeroHeatmap(React2) {
         fill: "none",
         "aria-hidden": true
       },
-      h("path", {
+      h2("path", {
         d: collapsed ? "M3 7.5L6 4.5L9 7.5" : "M3 4.5L6 7.5L9 4.5",
         stroke: "currentColor",
         strokeWidth: 1.35,
@@ -12557,28 +12583,28 @@ function createHeroHeatmap(React2) {
     const readWorkspaces = typeof useWorkspaces === "function" ? useWorkspaces : useEmptyWorkspaces;
     const sessionState = useSessions(selectIdentity);
     const workspaceState = readWorkspaces(selectIdentity);
-    const [day, setDay] = React2.useState(() => localDay(/* @__PURE__ */ new Date()));
-    const [compact, setCompact] = React2.useState(() => window.matchMedia(COMPACT_HEIGHT).matches);
-    const [workspaceFilter, setWorkspaceFilter] = React2.useState("all");
-    const [range, setRange] = React2.useState("all");
-    const [tooltip, setTooltip] = React2.useState(null);
-    const [focusKey, setFocusKey] = React2.useState(null);
-    const dockRef = React2.useRef(null);
-    const cardRef = React2.useRef(null);
-    const rimCanvasRef = React2.useRef(null);
-    const rimOptsRef = React2.useRef({ scheme, glass, radius, enabled: true });
+    const [day, setDay] = React3.useState(() => localDay(/* @__PURE__ */ new Date()));
+    const [compact, setCompact] = React3.useState(() => window.matchMedia(COMPACT_HEIGHT).matches);
+    const [workspaceFilter, setWorkspaceFilter] = React3.useState("all");
+    const [range, setRange] = React3.useState("all");
+    const [tooltip, setTooltip] = React3.useState(null);
+    const [focusKey, setFocusKey] = React3.useState(null);
+    const dockRef = React3.useRef(null);
+    const cardRef = React3.useRef(null);
+    const rimCanvasRef = React3.useRef(null);
+    const rimOptsRef = React3.useRef({ scheme, glass, radius, enabled: true });
     rimOptsRef.current = { scheme, glass, radius, enabled: true };
     const collapsed = collapsePreference ?? compact;
     const sessionReady = sessionState?.phase !== "pending";
     const isZh = /[\u4e00-\u9fff]/.test(t("heatmap.title"));
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (!sessionReady) return void 0;
       const card = cardRef.current;
       const canvas = rimCanvasRef.current;
       if (!card || !canvas) return void 0;
       return attachMirrorRim(card, canvas, () => rimOptsRef.current);
     }, [sessionReady]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (!sessionReady) return void 0;
       const dock = dockRef.current;
       const card = cardRef.current;
@@ -12620,7 +12646,7 @@ function createHeroHeatmap(React2) {
         stage.style.removeProperty("--facet-heatmap-h");
       };
     }, [sessionReady, collapsed]);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       let timeout;
       const updateDay = () => {
         window.clearTimeout(timeout);
@@ -12636,7 +12662,7 @@ function createHeroHeatmap(React2) {
         document.removeEventListener("visibilitychange", updateDay);
       };
     }, []);
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (collapsePreference !== null) return;
       const media = window.matchMedia(COMPACT_HEIGHT);
       const updateCompact = () => setCompact(media.matches);
@@ -12644,11 +12670,11 @@ function createHeroHeatmap(React2) {
       media.addEventListener("change", updateCompact);
       return () => media.removeEventListener("change", updateCompact);
     }, [collapsePreference]);
-    const model = React2.useMemo(
+    const model = React3.useMemo(
       () => buildHeatmapModel(sessionState, workspaceState, { now: day, workspaceFilter, range }),
       [sessionState?.ids, sessionState?.byId, sessionState?.projectionsBySession, workspaceState?.items, workspaceState?.archivedSessionIds, day, workspaceFilter, range]
     );
-    React2.useEffect(() => {
+    React3.useEffect(() => {
       if (workspaceFilter === "all" || workspaceFilter === UNGROUPED_ID) return;
       if (!model.workspaces.some((ws) => ws.id === workspaceFilter)) {
         setWorkspaceFilter("all");
@@ -12693,17 +12719,17 @@ function createHeroHeatmap(React2) {
     const tokenSub = model.tokenSessions > 0 ? `${t("heatmap.inShort")}${formatCompactTokens(model.uncachedInputSum)} · ${t("heatmap.outShort")}${formatCompactTokens(model.outputSum)} · ${t("heatmap.cacheShort")}${formatCompactTokens(model.cacheSum)}` : t("heatmap.noUsage");
     const cacheVal = model.cacheHitPct !== null ? `${model.cacheHitPct.toFixed(1)}%` : "—";
     const weekdayLabels = isZh ? ["一", "", "三", "", "五", "", ""] : ["M", "", "W", "", "F", "", ""];
-    return h(
-      React2.Fragment,
+    return h2(
+      React3.Fragment,
       null,
-      h("style", null, HEATMAP_CSS),
-      h(
+      h2("style", null, HEATMAP_CSS),
+      h2(
         "div",
         { ref: dockRef, className: "facet-heatmap-dock" },
-        h(
+        h2(
           "div",
           { className: "facet-heatmap-column" },
-          h(
+          h2(
             "section",
             {
               ref: cardRef,
@@ -12714,7 +12740,7 @@ function createHeroHeatmap(React2) {
               onPointerDown: (event) => event.stopPropagation(),
               onClick: (event) => event.stopPropagation()
             },
-            h("canvas", {
+            h2("canvas", {
               ref: rimCanvasRef,
               className: "facet-heatmap-rim",
               width: 0,
@@ -12722,35 +12748,35 @@ function createHeroHeatmap(React2) {
               style: { display: "none" },
               "aria-hidden": true
             }),
-            h(
+            h2(
               "div",
               { className: "facet-heatmap-head" },
-              h(
+              h2(
                 "span",
                 { className: "facet-heatmap-title" },
-                h("span", { className: "facet-heatmap-dot", "aria-hidden": true }),
+                h2("span", { className: "facet-heatmap-dot", "aria-hidden": true }),
                 t("heatmap.title")
               ),
-              collapsed && h(
+              collapsed && h2(
                 "span",
                 { className: "facet-heatmap-stats", title: t("heatmap.scope") },
-                h("span", null, h("strong", null, String(model.scopedSessions)), " ", model.scopedSessions === 1 ? t("heatmap.sessionOne") : t("heatmap.sessions")),
-                h("span", { className: "facet-heatmap-sep", "aria-hidden": true }, "·"),
-                h("span", null, h("strong", null, String(model.streak)), " ", t("heatmap.streak"))
+                h2("span", null, h2("strong", null, String(model.scopedSessions)), " ", model.scopedSessions === 1 ? t("heatmap.sessionOne") : t("heatmap.sessions")),
+                h2("span", { className: "facet-heatmap-sep", "aria-hidden": true }, "·"),
+                h2("span", null, h2("strong", null, String(model.streak)), " ", t("heatmap.streak"))
               ),
-              collapsed && h(
+              collapsed && h2(
                 "span",
                 { className: "facet-heatmap-mini", "aria-hidden": true },
-                model.recent7.map((item) => h("span", {
+                model.recent7.map((item) => h2("span", {
                   key: item.key,
                   className: "facet-heatmap-mini-cell",
                   "data-level": String(item.level)
                 }))
               ),
-              !collapsed && h(
+              !collapsed && h2(
                 "div",
                 { className: "facet-heatmap-controls" },
-                showWorkspaceSelect && h(
+                showWorkspaceSelect && h2(
                   "select",
                   {
                     className: "facet-heatmap-select",
@@ -12761,14 +12787,14 @@ function createHeroHeatmap(React2) {
                       setWorkspaceFilter(event.target.value);
                     }
                   },
-                  h("option", { value: "all" }, t("heatmap.allWorkspaces")),
-                  model.workspaces.map((ws) => h("option", { key: ws.id, value: ws.id }, ws.title)),
-                  model.hasUngrouped && h("option", { value: UNGROUPED_ID }, t("heatmap.ungrouped"))
+                  h2("option", { value: "all" }, t("heatmap.allWorkspaces")),
+                  model.workspaces.map((ws) => h2("option", { key: ws.id, value: ws.id }, ws.title)),
+                  model.hasUngrouped && h2("option", { value: UNGROUPED_ID }, t("heatmap.ungrouped"))
                 ),
-                h(
+                h2(
                   "div",
                   { className: "facet-heatmap-ranges", role: "group", "aria-label": t("heatmap.rangeFilter") },
-                  RANGES.map((id) => h(
+                  RANGES.map((id) => h2(
                     "button",
                     {
                       key: id,
@@ -12783,7 +12809,7 @@ function createHeroHeatmap(React2) {
                     t(`heatmap.range.${id}`)
                   ))
                 ),
-                h(
+                h2(
                   "button",
                   {
                     type: "button",
@@ -12796,10 +12822,10 @@ function createHeroHeatmap(React2) {
                       onToggleCollapse(true);
                     }
                   },
-                  h(ChevronIcon, { collapsed: false })
+                  h2(ChevronIcon, { collapsed: false })
                 )
               ),
-              collapsed && h(
+              collapsed && h2(
                 "button",
                 {
                   type: "button",
@@ -12812,57 +12838,57 @@ function createHeroHeatmap(React2) {
                     onToggleCollapse(false);
                   }
                 },
-                h(ChevronIcon, { collapsed: true })
+                h2(ChevronIcon, { collapsed: true })
               )
             ),
-            !collapsed && h(
+            !collapsed && h2(
               "div",
               { className: "facet-heatmap-kpis" },
-              h(
+              h2(
                 "div",
                 { className: "facet-heatmap-kpi" },
-                h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.sessions")),
-                h("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedSessions)),
-                h("span", { className: "facet-heatmap-kpi-sub", title: sessionSub }, sessionSub)
+                h2("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.sessions")),
+                h2("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedSessions)),
+                h2("span", { className: "facet-heatmap-kpi-sub", title: sessionSub }, sessionSub)
               ),
-              h(
+              h2(
                 "div",
                 { className: "facet-heatmap-kpi" },
-                h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.activeDays")),
-                h("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedActiveDays)),
-                h("span", { className: "facet-heatmap-kpi-sub" }, `${model.streak} ${t("heatmap.streak")}`)
+                h2("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.activeDays")),
+                h2("span", { className: "facet-heatmap-kpi-val" }, String(model.scopedActiveDays)),
+                h2("span", { className: "facet-heatmap-kpi-sub" }, `${model.streak} ${t("heatmap.streak")}`)
               ),
-              h(
+              h2(
                 "div",
                 { className: "facet-heatmap-kpi" },
-                h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.tokens")),
-                h("span", { className: "facet-heatmap-kpi-val" }, tokenVal),
-                h("span", { className: "facet-heatmap-kpi-sub", title: tokenSub }, tokenSub)
+                h2("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.tokens")),
+                h2("span", { className: "facet-heatmap-kpi-val" }, tokenVal),
+                h2("span", { className: "facet-heatmap-kpi-sub", title: tokenSub }, tokenSub)
               ),
-              h(
+              h2(
                 "div",
                 { className: "facet-heatmap-kpi" },
-                h("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.cacheHit")),
-                h("span", { className: "facet-heatmap-kpi-val" }, cacheVal),
-                h("span", { className: "facet-heatmap-kpi-sub" }, t("heatmap.localOnly"))
+                h2("span", { className: "facet-heatmap-kpi-label" }, t("heatmap.kpi.cacheHit")),
+                h2("span", { className: "facet-heatmap-kpi-val" }, cacheVal),
+                h2("span", { className: "facet-heatmap-kpi-sub" }, t("heatmap.localOnly"))
               )
             ),
-            !collapsed && h(
+            !collapsed && h2(
               "div",
               { className: "facet-heatmap-well" },
-              h(
+              h2(
                 "div",
                 {
                   className: "facet-heatmap-body",
                   onScroll: () => setTooltip(null)
                 },
-                h(
+                h2(
                   "div",
                   { className: "facet-heatmap-matrix-wrap" },
-                  h(
+                  h2(
                     "div",
                     { className: "facet-heatmap-months", "aria-hidden": true },
-                    model.monthMarkers.map((m) => h(
+                    model.monthMarkers.map((m) => h2(
                       "span",
                       {
                         key: `${m.col}:${m.month}`,
@@ -12873,12 +12899,12 @@ function createHeroHeatmap(React2) {
                       formatMonthLabel(m.month, isZh)
                     ))
                   ),
-                  h(
+                  h2(
                     "div",
                     { className: "facet-heatmap-weekdays", "aria-hidden": true },
-                    weekdayLabels.map((lbl, idx) => h("span", { key: idx }, lbl))
+                    weekdayLabels.map((lbl, idx) => h2("span", { key: idx }, lbl))
                   ),
-                  h(
+                  h2(
                     "div",
                     {
                       className: "facet-heatmap-grid",
@@ -12896,7 +12922,7 @@ function createHeroHeatmap(React2) {
                       },
                       onKeyDown: onGridKeyDown
                     },
-                    model.cells.map((cell) => cell.future ? h("span", { key: cell.key, className: "facet-heatmap-spacer", "aria-hidden": true }) : h("button", {
+                    model.cells.map((cell) => cell.future ? h2("span", { key: cell.key, className: "facet-heatmap-spacer", "aria-hidden": true }) : h2("button", {
                       key: cell.key,
                       type: "button",
                       className: "facet-heatmap-cell",
@@ -12918,7 +12944,7 @@ function createHeroHeatmap(React2) {
                 )
               )
             ),
-            !collapsed && activeCell && h(
+            !collapsed && activeCell && h2(
               "div",
               {
                 className: "facet-heatmap-tooltip",
@@ -12927,20 +12953,20 @@ function createHeroHeatmap(React2) {
               },
               `${formatShortDate(activeCell.key, isZh)} · ${formatCount(activeCell.count)}${activeCell.tokens > 0 ? ` · ${formatCompactTokens(activeCell.tokens)}` : ""}`
             ),
-            !collapsed && h(
+            !collapsed && h2(
               "div",
               { className: "facet-heatmap-foot" },
-              h("span", { className: "facet-heatmap-readout", title: t("heatmap.scope") }, t("heatmap.footnote")),
-              h(
+              h2("span", { className: "facet-heatmap-readout", title: t("heatmap.scope") }, t("heatmap.footnote")),
+              h2(
                 "span",
                 { className: "facet-heatmap-legend", "aria-hidden": true },
-                h("span", null, t("heatmap.less")),
-                [0, 1, 2, 3, 4].map((lvl) => h("span", {
+                h2("span", null, t("heatmap.less")),
+                [0, 1, 2, 3, 4].map((lvl) => h2("span", {
                   key: lvl,
                   className: "facet-heatmap-swatch",
                   "data-level": String(lvl)
                 })),
-                h("span", null, t("heatmap.more"))
+                h2("span", null, t("heatmap.more"))
               )
             )
           )
@@ -12950,16 +12976,666 @@ function createHeroHeatmap(React2) {
   }
   return function HeroHeatmap2({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t }) {
     if (typeof useSessions !== "function") return null;
-    return h(
+    return h2(
       HeatmapBoundary,
       null,
-      h(HeatmapInner, { useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t })
+      h2(HeatmapInner, { useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t })
     );
   };
 }
 
-// src/index.js
+// facet-theme/locale/en.json
+var en_default = {
+  meta: {
+    title: "Facet themes",
+    description: "Four dark/light palettes with switchable accents, squircle corners, and session management.",
+    detail: "docs/DETAIL.md"
+  },
+  sessionManager: {
+    "menu.delete": "Delete session",
+    "dialog.title": "Delete session?",
+    "dialog.body": "This permanently deletes “{title}” and its message history.",
+    "dialog.cancel": "Cancel",
+    "dialog.delete": "Delete",
+    "dialog.deleting": "Deleting…",
+    "dialog.close": "Done",
+    "dialog.deferredTitle": "Session archived",
+    "dialog.deferredBody": "“{title}” is open in Harness and has been archived. Harness will permanently delete it the next time it starts. You can cancel this in Archived sessions.",
+    "error.session-busy": "Another Harness process is writing this session. Try again in a moment.",
+    "error.session-open": "This session is open in Harness and cannot be deleted right now.",
+    "error.delete-failed": "Harness could not finish deleting the session. Check the session list before retrying.",
+    "error.bad-request": "The delete request was invalid.",
+    "error.unknown-location": "Harness cannot delete sessions in this storage format.",
+    "error.timeout": "Harness did not answer in time. Check the session list before retrying.",
+    "error.unknown": "The session could not be deleted.",
+    "archived.title": "Archived sessions",
+    "archived.intro": "You can archive a session from its sidebar menu. Deleting it permanently removes its message history.",
+    "archived.empty": "No archived sessions.",
+    "archived.unarchive": "Unarchive",
+    "archived.untitled": "Untitled session",
+    "archived.confirm": "Delete permanently?",
+    "archived.cancelDeletion": "Cancel deletion",
+    "archived.pending": "Will be permanently deleted when Harness restarts",
+    "archived.unarchiveFailed": "The session could not be restored. Try again in a moment.",
+    "time.now": "Just now",
+    "time.minutes": "{n} min ago",
+    "time.hours": "{n} h ago",
+    "time.days": "{n} d ago",
+    "time.date": "{y}-{m}-{d}"
+  }
+};
+
+// facet-theme/locale/zh.json
+var zh_default = {
+  meta: {
+    title: "Facet 主题",
+    description: "四套暗/明配色，可切换强调色与圆角尺度，支持会话删除与归档管理。",
+    detail: "docs/DETAIL.md"
+  },
+  sessionManager: {
+    "menu.delete": "删除会话",
+    "dialog.title": "删除会话？",
+    "dialog.body": "将永久删除“{title}”及其全部消息记录。",
+    "dialog.cancel": "取消",
+    "dialog.delete": "删除",
+    "dialog.deleting": "正在删除…",
+    "dialog.close": "完成",
+    "dialog.deferredTitle": "会话已归档",
+    "dialog.deferredBody": "“{title}”正在 Harness 中打开，现已归档。下次启动 Harness 时将永久删除。你可以在「已归档会话」中取消删除。",
+    "error.session-busy": "另一个 Harness 进程正在写入该会话，请稍后重试。",
+    "error.session-open": "该会话正在 Harness 中打开，暂时无法删除。",
+    "error.delete-failed": "无法完成会话删除，请检查会话列表后重试。",
+    "error.bad-request": "删除请求无效。",
+    "error.unknown-location": "该会话的存储格式不支持删除。",
+    "error.timeout": "Harness 未及时响应，请先检查会话列表再重试。",
+    "error.unknown": "无法删除会话。",
+    "archived.title": "已归档会话",
+    "archived.intro": "可在侧栏的会话菜单中归档会话。删除会永久移除该会话的消息记录。",
+    "archived.empty": "暂无已归档会话。",
+    "archived.unarchive": "取消归档",
+    "archived.untitled": "未命名会话",
+    "archived.confirm": "彻底删除？",
+    "archived.cancelDeletion": "取消删除",
+    "archived.pending": "Harness 重启后将永久删除",
+    "archived.unarchiveFailed": "无法取消归档，请稍后重试。",
+    "time.now": "刚刚",
+    "time.minutes": "{n}分钟前",
+    "time.hours": "{n}小时前",
+    "time.days": "{n}天前",
+    "time.date": "{y}年{m}月{d}日"
+  }
+};
+
+// src/session-manager/styles.js
+var SESSION_MANAGER_CSS = `
+:is(.facet-session-menu-item, .facet-session-dialog, .facet-session-page, .facet-session-note, .facet-session-badge) {
+  --facet-session-danger: color-mix(in srgb, var(--dsw-alias-state-error-primary) 72%, var(--dsw-alias-label-primary));
+  --facet-session-warning: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 50%, var(--dsw-alias-label-primary));
+}
+.facet-session-menu-item,
+.facet-session-button {
+  border-radius: var(--dsw-radius-md);
+  corner-shape: squircle;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.facet-session-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--facet-session-danger);
+  text-align: start;
+}
+.facet-session-menu-item:hover,
+.facet-session-menu-item:focus-visible {
+  background: color-mix(in srgb, var(--facet-session-danger) 9%, transparent);
+}
+.facet-session-menu-item:focus-visible,
+.facet-session-button:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 1px;
+}
+.facet-session-menu-item svg,
+.facet-session-badge {
+  flex: none;
+}
+.facet-session-badge {
+  display: inline-flex;
+  align-items: center;
+  color: var(--facet-session-warning);
+}
+.facet-session-note {
+  color: var(--facet-session-warning);
+  font-size: 12px;
+  line-height: 18px;
+}
+.facet-session-dialog {
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-panel);
+  corner-shape: squircle;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+.facet-session-dialog::backdrop {
+  background: var(--dsw-alias-bg-mask-1);
+  backdrop-filter: var(--dsw-mask-blur, none);
+}
+.facet-session-dialog-content {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.facet-session-dialog h2, .facet-session-page h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.facet-session-dialog p, .facet-session-page p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.facet-session-dialog-actions,
+.facet-session-row-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.facet-session-dialog-actions {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.facet-session-button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+.facet-session-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, var(--dsw-alias-bg-layer-1));
+}
+.facet-session-button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+.facet-session-button-danger,
+.facet-session-button-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--facet-session-danger) 38%, var(--dsw-alias-border-l2));
+  background: color-mix(in srgb, var(--facet-session-danger) 10%, var(--dsw-alias-bg-layer-2));
+  color: var(--facet-session-danger);
+}
+.facet-session-button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--facet-session-danger) 15%, var(--dsw-alias-bg-layer-2));
+}
+.facet-session-page {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  color: var(--dsw-alias-label-primary);
+}
+.facet-session-page p,
+.facet-session-meta {
+  color: var(--dsw-alias-label-secondary);
+}
+.facet-session-error,
+.facet-session-page p.facet-session-error,
+.facet-session-confirm {
+  color: var(--facet-session-danger);
+}
+.facet-session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--dsw-alias-bg-layer-2);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-panel);
+  corner-shape: squircle;
+}
+.facet-session-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 11px 14px;
+}
+.facet-session-row + .facet-session-row {
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+.facet-session-row-main {
+  display: grid;
+  flex: 1 1 170px;
+  min-width: 0;
+  gap: 2px;
+  justify-items: start;
+}
+.facet-session-title,
+.facet-session-meta {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.facet-session-title { font-size: 14px; line-height: 22px; }
+.facet-session-meta,
+.facet-session-pending,
+.facet-session-confirm { font-size: 12px; line-height: 18px; }
+.facet-session-pending {
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: var(--dsw-radius-sm);
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+}
+`;
+
+// src/session-manager.js
 var React = require("react");
+var { createElement: h, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } = React;
+var NS = "facet-session-manager";
+var OVERLAY = "shell.overlay";
+var API = "api/session-manager";
+var DICTIONARIES = { zh: zh_default.sessionManager, en: en_default.sessionManager };
+function createStore() {
+  let snapshot = { dialog: null, pending: /* @__PURE__ */ new Set() };
+  const listeners = /* @__PURE__ */ new Set();
+  return {
+    get: () => snapshot,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    set(patch) {
+      snapshot = { ...snapshot, ...patch };
+      for (const listener of listeners) listener();
+    }
+  };
+}
+function TrashIcon({ size }) {
+  return h("svg", {
+    viewBox: "0 0 16 16",
+    width: size,
+    height: size,
+    "aria-hidden": true,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.3,
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, h("path", { d: "M2.5 4h11M6 4V2.8a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8V4M4 4l.6 8.4c.06.9.8 1.6 1.7 1.6h3.4c.9 0 1.64-.7 1.7-1.6L12 4M6.6 7v4m2.8-4v4" }));
+}
+function relativeTime(t, updatedAt) {
+  if (!Number.isFinite(updatedAt)) return "";
+  const elapsed = Math.max(0, Date.now() - updatedAt);
+  const minute = 6e4;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  if (elapsed < minute) return t("time.now");
+  if (elapsed < hour) return t("time.minutes", { n: Math.floor(elapsed / minute) });
+  if (elapsed < day) return t("time.hours", { n: Math.floor(elapsed / hour) });
+  if (elapsed < 7 * day) return t("time.days", { n: Math.floor(elapsed / day) });
+  const date = new Date(updatedAt);
+  return t("time.date", { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() });
+}
+function failureText(t, outcome) {
+  const key = `error.${outcome.code}`;
+  const message = t(key);
+  return message === key ? t("error.unknown") : message;
+}
+async function requestDeletion(sessionId, lifetime) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 2e4);
+  try {
+    const response = await fetch(`${API}/delete`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sessionId }),
+      signal: AbortSignal.any([lifetime, timeout.signal])
+    });
+    const body = await response.json().catch(() => null);
+    if (response.ok && body?.ok === true) return { ok: true, deferred: body.deferred === true };
+    return { ok: false, code: body?.code ?? "unknown" };
+  } catch {
+    return { ok: false, code: timeout.signal.aborted ? "timeout" : "unknown" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function Action({ danger, children, ...props }) {
+  return h("button", {
+    ...props,
+    type: "button",
+    className: danger ? "facet-session-button facet-session-button-danger" : "facet-session-button"
+  }, children);
+}
+function DeleteMenuItem({ sessionId, displayTitle, useMenuOpenState, store, t }) {
+  const [, closeMenu] = useMenuOpenState();
+  return h("button", {
+    type: "button",
+    role: "menuitem",
+    className: "facet-session-menu-item",
+    onClick(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMenu(false);
+      store.set({ dialog: { sessionId, title: displayTitle } });
+    }
+  }, h(TrashIcon, { size: 14 }), t("menu.delete"));
+}
+function DeleteDialog({ request, deleteSession, lifetime, close, t }) {
+  const titleId = useId();
+  const bodyId = useId();
+  const dialogRef = useRef(null);
+  const doneRef = useRef(null);
+  const [phase, setPhase] = useState("confirm");
+  const [error, setError] = useState(null);
+  const busy = phase === "busy";
+  const deferred = phase === "deferred";
+  const title = request.title?.trim() || t("archived.untitled");
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  useLayoutEffect(() => {
+    if (busy) dialogRef.current.focus();
+    if (deferred) doneRef.current.focus();
+  }, [busy, deferred]);
+  async function confirm() {
+    setPhase("busy");
+    setError(null);
+    const result = await deleteSession(request.sessionId);
+    if (lifetime.aborted) return;
+    if (!result.ok) {
+      setPhase("confirm");
+      setError(failureText(t, result));
+    } else if (result.deferred) {
+      setPhase("deferred");
+    } else {
+      close();
+    }
+  }
+  return h(
+    "dialog",
+    {
+      className: "facet-session-dialog",
+      ref: dialogRef,
+      "aria-labelledby": titleId,
+      "aria-describedby": bodyId,
+      "aria-busy": busy || void 0,
+      onCancel(event) {
+        event.preventDefault();
+        if (!busy) close();
+      },
+      onClick(event) {
+        if (!busy && event.target === event.currentTarget) close();
+      }
+    },
+    h(
+      "div",
+      { className: "facet-session-dialog-content" },
+      h("h2", { id: titleId }, t(deferred ? "dialog.deferredTitle" : "dialog.title")),
+      h("p", { id: bodyId }, t(deferred ? "dialog.deferredBody" : "dialog.body", { title })),
+      error && h("p", { className: "facet-session-error", role: "alert" }, error),
+      h("div", { className: "facet-session-dialog-actions" }, deferred ? h("button", { type: "button", ref: doneRef, className: "facet-session-button", onClick: close }, t("dialog.close")) : h(
+        React.Fragment,
+        null,
+        h(Action, { autoFocus: true, disabled: busy, onClick: close }, t("dialog.cancel")),
+        h(Action, { danger: true, disabled: busy, onClick: confirm }, t(busy ? "dialog.deleting" : "dialog.delete"))
+      ))
+    )
+  );
+}
+function DialogSeat({ store, ...props }) {
+  const request = useSyncExternalStore(store.subscribe, () => store.get().dialog);
+  return request && h(DeleteDialog, {
+    ...props,
+    key: request.sessionId,
+    request,
+    close: () => store.set({ dialog: null })
+  });
+}
+function usePending({ store, sessionId }) {
+  return useSyncExternalStore(store.subscribe, () => store.get().pending.has(sessionId));
+}
+function PendingBadge(props) {
+  if (!usePending(props)) return null;
+  const label = props.t("archived.pending");
+  return h(
+    "span",
+    { className: "facet-session-badge", role: "img", title: label, "aria-label": label },
+    h(TrashIcon, { size: 12 })
+  );
+}
+function PendingHover(props) {
+  return usePending(props) ? h("div", { className: "facet-session-note" }, props.t("archived.pending")) : null;
+}
+function ArchivedRow({ row, busy, pending, confirming, onConfirm, onCancel, onDelete, onUnarchive, t }) {
+  return h(
+    "li",
+    { className: "facet-session-row" },
+    h(
+      "div",
+      { className: "facet-session-row-main" },
+      h("span", { className: "facet-session-title", title: row.title }, row.title),
+      h(
+        "span",
+        { className: "facet-session-meta" },
+        [row.workspace, relativeTime(t, row.updatedAt)].filter(Boolean).join(" · ")
+      ),
+      pending && h("span", { className: "facet-session-pending" }, t("archived.pending"))
+    ),
+    h("div", {
+      className: "facet-session-row-actions",
+      role: "group",
+      "aria-label": row.title,
+      onKeyDown(event) {
+        if (!confirming || busy || event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        onCancel();
+      }
+    }, pending ? h(Action, { disabled: busy, onClick: onUnarchive }, t("archived.cancelDeletion")) : confirming ? h(
+      React.Fragment,
+      null,
+      h("span", { className: "facet-session-confirm" }, t("archived.confirm")),
+      h(Action, { key: "cancel", autoFocus: true, disabled: busy, onClick: onCancel }, t("dialog.cancel")),
+      h(
+        Action,
+        { key: "confirm", danger: true, disabled: busy, onClick: onDelete },
+        t(busy ? "dialog.deleting" : "dialog.delete")
+      )
+    ) : h(
+      React.Fragment,
+      null,
+      h(Action, { key: "restore", disabled: busy, onClick: onUnarchive }, t("archived.unarchive")),
+      h(Action, { key: "delete", danger: true, disabled: busy, onClick: onConfirm }, t("dialog.delete"))
+    ))
+  );
+}
+function ArchivedPage({ useSessions, useWorkspaces, store, lifetime, loadPending, deleteSession, unarchive, t }) {
+  const sessions = useSessions((snapshot) => snapshot.byId);
+  const workspaces = useWorkspaces((snapshot) => snapshot);
+  const pending = useSyncExternalStore(store.subscribe, () => store.get().pending);
+  const [confirmingId, setConfirmingId] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    void loadPending();
+  }, [loadPending]);
+  const rows = useMemo(() => {
+    const workspaceBySession = /* @__PURE__ */ new Map();
+    for (const workspace of workspaces.items) {
+      for (const id of workspace.sessionIds) workspaceBySession.set(id, workspace.title);
+    }
+    const rows2 = [];
+    for (const id of workspaces.archivedSessionIds) {
+      const session = sessions[id];
+      if (!session) continue;
+      rows2.push({
+        id,
+        title: session.displayTitle?.trim() || session.title?.trim() || t("archived.untitled"),
+        updatedAt: session.updatedAt,
+        workspace: workspaceBySession.get(id)
+      });
+    }
+    return rows2.sort((left, right) => right.updatedAt - left.updatedAt);
+  }, [sessions, workspaces, t]);
+  async function restore(id) {
+    setBusy(true);
+    setError(null);
+    try {
+      await unarchive(id);
+    } catch {
+      if (!lifetime.aborted) setError(t("archived.unarchiveFailed"));
+    } finally {
+      if (!lifetime.aborted) {
+        setBusy(false);
+        setConfirmingId(null);
+      }
+    }
+  }
+  async function remove(id) {
+    setBusy(true);
+    setError(null);
+    const result = await deleteSession(id);
+    if (lifetime.aborted) return;
+    setBusy(false);
+    setConfirmingId(null);
+    if (!result.ok) setError(failureText(t, result));
+  }
+  return h(
+    "section",
+    { className: "facet-session-page", "aria-label": t("archived.title") },
+    h("h2", null, t("archived.title")),
+    h("p", null, t("archived.intro")),
+    error && h("p", { className: "facet-session-error", role: "alert" }, error),
+    rows.length === 0 ? h("p", null, t("archived.empty")) : h("ul", { className: "facet-session-list" }, rows.map((row) => h(ArchivedRow, {
+      key: row.id,
+      row,
+      busy,
+      pending: pending.has(row.id),
+      confirming: confirmingId === row.id,
+      t,
+      onConfirm: () => setConfirmingId(row.id),
+      onCancel: () => setConfirmingId(null),
+      onDelete: () => remove(row.id),
+      onUnarchive: () => restore(row.id)
+    })))
+  );
+}
+function mount(ctx) {
+  const disposers = [];
+  const aborter = new AbortController();
+  const lifetime = aborter.signal;
+  const store = createStore();
+  let pendingRevision = 0;
+  async function loadPending() {
+    const revision = ++pendingRevision;
+    try {
+      const response = await fetch(`${API}/state`, { headers: { accept: "application/json" }, signal: lifetime });
+      if (!response.ok) return;
+      const { pending } = await response.json();
+      if (!lifetime.aborted && revision === pendingRevision && Array.isArray(pending)) {
+        store.set({ pending: new Set(pending) });
+      }
+    } catch {
+    }
+  }
+  async function deleteSession(id) {
+    const result = await requestDeletion(id, lifetime);
+    if (!result.ok || lifetime.aborted) return result;
+    ++pendingRevision;
+    const pending = new Set(store.get().pending);
+    if (result.deferred) pending.add(id);
+    else pending.delete(id);
+    store.set({ pending });
+    void loadPending();
+    void ctx.sessions.refresh().catch(() => {
+    });
+    return result;
+  }
+  async function unarchive(id) {
+    await ctx.uiWorkspace.unarchiveSession(id);
+    if (lifetime.aborted) return;
+    void loadPending();
+  }
+  const dispose = () => {
+    aborter.abort();
+    for (const remove of disposers.reverse()) remove();
+  };
+  try {
+    disposers.push(ctx.locale.register(NS, DICTIONARIES));
+    const t = ctx.locale.bind(NS);
+    const face = { store, lifetime, loadPending, deleteSession, unarchive };
+    const seat = (name, id, Component, options = {}) => ctx.slots.inject(name, () => ctx.slots.register({
+      name,
+      id,
+      locale: NS,
+      ...options
+    }, (props) => h(Component, { ...face, ...props, t: props.t ?? t })));
+    disposers.push(seat(OVERLAY, "facet-session-style", () => h("style", { "data-facet-session-manager": "" }, SESSION_MANAGER_CSS)));
+    disposers.push(seat(OVERLAY, "facet-session-dialog", DialogSeat, { order: 50 }));
+    disposers.push(seat("sidebar.workspaces.session.menu.item", "facet-session-delete", DeleteMenuItem, { order: 500 }));
+    disposers.push(seat("settings.section", "facet-archived-sessions", ArchivedPage, {
+      order: 12,
+      label: () => t("archived.title")
+    }));
+    disposers.push(seat("sidebar.session.row.trailing", "facet-session-pending", PendingBadge, { order: 10 }));
+    disposers.push(seat("sidebar.session.row.hover", "facet-session-pending-note", PendingHover, { order: 10 }));
+    let archived = ctx.workspaces.list.getSnapshot().archivedSessionIds;
+    disposers.push(ctx.workspaces.list.subscribe(() => {
+      const current = ctx.workspaces.list.getSnapshot().archivedSessionIds;
+      if (current === archived) return;
+      archived = current;
+      void loadPending();
+    }));
+    void loadPending();
+    return dispose;
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+function mountSessionManager(ctx, controller) {
+  ctx.inject(["sessions", "workspaces", "uiWorkspace"], (sessionCtx) => {
+    sessionCtx.effect(() => {
+      let dispose;
+      const sync = () => {
+        if (controller.isFacetActive() && controller.get().sessionManagerEnabled) {
+          dispose ??= mount(sessionCtx);
+        } else {
+          dispose?.();
+          dispose = void 0;
+        }
+      };
+      sync();
+      const unsubscribe = controller.subscribe(sync);
+      return () => {
+        unsubscribe();
+        dispose?.();
+      };
+    });
+  });
+}
+
+// src/index.js
+var React2 = require("react");
 var { createPortal } = require("react-dom");
 var LOCALE_NS = "facet-theme";
 var DOCK_SLOT = "conversation.composer.dock";
@@ -12979,38 +13655,38 @@ var SQUIRCLE_CSS = `
   }
 }
 `;
-var FacetRow = createFacetRow(React);
-var VialCell = createVialCell(React, createPortal);
-var EffortSlider = createEffortSlider(React);
-var CrystalModelLabel = createCrystalModelLabel(React);
-var ComposerMascotOverlay = createComposerMascotOverlay(React);
-var PetSessionBridge = createPetSessionBridge(React);
-var HeroSweep = createHeroSweep(React);
-var HeroHeatmap = createHeroHeatmap(React);
-var ComposerRim = createComposerRim(React);
+var FacetRow = createFacetRow(React2);
+var VialCell = createVialCell(React2, createPortal);
+var EffortSlider = createEffortSlider(React2);
+var CrystalModelLabel = createCrystalModelLabel(React2);
+var ComposerMascotOverlay = createComposerMascotOverlay(React2);
+var PetSessionBridge = createPetSessionBridge(React2);
+var HeroSweep = createHeroSweep(React2);
+var HeroHeatmap = createHeroHeatmap(React2);
+var ComposerRim = createComposerRim(React2);
 function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }) {
-  const heroSweep = React.useSyncExternalStore(controller.subscribe, () => controller.get().heroSweep);
-  const showHeatmap = React.useSyncExternalStore(controller.subscribe, () => controller.get().showHeatmap);
-  const heatmapCollapsed = React.useSyncExternalStore(controller.subscribe, () => controller.get().heatmapCollapsed);
-  const palette = React.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
-  const accent = React.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
-  const glass = React.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
-  const radius = React.useSyncExternalStore(controller.subscribe, () => controller.get().radius);
-  const scheme = React.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
-  const stageHandleRef = React.useRef(null);
-  const onPointerEnter = React.useCallback((event) => {
+  const heroSweep = React2.useSyncExternalStore(controller.subscribe, () => controller.get().heroSweep);
+  const showHeatmap = React2.useSyncExternalStore(controller.subscribe, () => controller.get().showHeatmap);
+  const heatmapCollapsed = React2.useSyncExternalStore(controller.subscribe, () => controller.get().heatmapCollapsed);
+  const palette = React2.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
+  const accent = React2.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
+  const glass = React2.useSyncExternalStore(controller.subscribe, () => controller.get().glass);
+  const radius = React2.useSyncExternalStore(controller.subscribe, () => controller.get().radius);
+  const scheme = React2.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
+  const stageHandleRef = React2.useRef(null);
+  const onPointerEnter = React2.useCallback((event) => {
     if (!hero || !heroSweep) return;
     stageHandleRef.current?.onPointerEnter(event.clientX, event.clientY);
   }, [hero, heroSweep]);
-  const onPointerMove = React.useCallback((event) => {
+  const onPointerMove = React2.useCallback((event) => {
     if (!hero || !heroSweep) return;
     stageHandleRef.current?.onPointerMove(event.clientX, event.clientY);
   }, [hero, heroSweep]);
-  const onPointerLeave = React.useCallback(() => {
+  const onPointerLeave = React2.useCallback(() => {
     if (!hero || !heroSweep) return;
     stageHandleRef.current?.onPointerLeave();
   }, [hero, heroSweep]);
-  const onPointerDown = React.useCallback((event) => {
+  const onPointerDown = React2.useCallback((event) => {
     if (!hero || !heroSweep) return;
     if (event.button !== 0) {
       stageHandleRef.current?.onInteraction();
@@ -13023,7 +13699,7 @@ function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }
     }
     stageHandleRef.current?.onPointerDown(event.clientX, event.clientY);
   }, [hero, heroSweep]);
-  return React.createElement(
+  return React2.createElement(
     "div",
     {
       className: "facet-hero-stage",
@@ -13034,8 +13710,8 @@ function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }
       onPointerLeave,
       onPointerDown
     },
-    hero && heroSweep ? React.createElement(HeroSweep, { palette, accent, scheme, glass, handleRef: stageHandleRef }) : null,
-    hero && showHeatmap ? React.createElement(HeroHeatmap, {
+    hero && heroSweep ? React2.createElement(HeroSweep, { palette, accent, scheme, glass, handleRef: stageHandleRef }) : null,
+    hero && showHeatmap ? React2.createElement(HeroHeatmap, {
       useSessions,
       useWorkspaces,
       collapsePreference: heatmapCollapsed,
@@ -13045,8 +13721,8 @@ function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }
       radius,
       t
     }) : null,
-    React.createElement(ComposerRim, { controller }),
-    React.createElement(ComposerMascotOverlay, { controller, t }),
+    React2.createElement(ComposerRim, { controller }),
+    React2.createElement(ComposerMascotOverlay, { controller, t }),
     children
   );
 }
@@ -13075,17 +13751,18 @@ var plugin = {
     });
     const t = translator(ctx);
     ctx.effect(() => ctx.locale.register(LOCALE_NS, COPY));
+    mountSessionManager(ctx, controller);
     ctx.slots.inject(SHELL_OVERLAY_SLOT, () => {
       const disposeSquircle = ctx.slots.register(
         { name: SHELL_OVERLAY_SLOT, id: "facet-squircle" },
-        () => React.createElement("style", { "data-facet-squircle": "" }, SQUIRCLE_CSS)
+        () => React2.createElement("style", { "data-facet-squircle": "" }, SQUIRCLE_CSS)
       );
       let disposeCrystalStyle;
       const syncCrystalStyle = () => {
         if (controller.isFacetActive()) {
           disposeCrystalStyle ??= ctx.slots.register(
             { name: SHELL_OVERLAY_SLOT, id: "facet-crystal-style" },
-            () => React.createElement("style", { "data-facet-crystal": "1" }, CRYSTAL_CSS)
+            () => React2.createElement("style", { "data-facet-crystal": "1" }, CRYSTAL_CSS)
           );
         } else {
           disposeCrystalStyle?.();
@@ -13110,7 +13787,7 @@ var plugin = {
             order: 1,
             priority: -1,
             locale: LOCALE_NS
-          }, (props) => React.createElement(VialCell, { ...props, t: typeof props.t === "function" ? props.t : t }));
+          }, (props) => React2.createElement(VialCell, { ...props, t: typeof props.t === "function" ? props.t : t }));
         } else {
           unregister?.();
           unregister = void 0;
@@ -13128,7 +13805,7 @@ var plugin = {
       id: "facet-effort",
       order: 50,
       locale: LOCALE_NS
-    }, (props) => React.createElement(EffortSlider, Object.assign({}, props, {
+    }, (props) => React2.createElement(EffortSlider, Object.assign({}, props, {
       ctx,
       t: typeof props.t === "function" ? props.t : t
     }))));
@@ -13138,7 +13815,7 @@ var plugin = {
         if (controller.isFacetActive()) {
           unregister ??= ctx.slots.register({
             name: MODEL_LABEL_SLOT
-          }, (props) => React.createElement(CrystalModelLabel, { ...props, ctx, controller }));
+          }, (props) => React2.createElement(CrystalModelLabel, { ...props, ctx, controller }));
         } else {
           unregister?.();
           unregister = void 0;
@@ -13157,7 +13834,7 @@ var plugin = {
         if (controller.get().showPet) {
           unregister ??= ctx.slots.register(
             { name: INPUT_DOCK_SLOT, id: "facet-pixel-pet", order: 50, locale: LOCALE_NS },
-            (props) => React.createElement(PetSessionBridge, { ...props, ctx, controller })
+            (props) => React2.createElement(PetSessionBridge, { ...props, ctx, controller })
           );
         } else {
           unregister?.();
@@ -13174,11 +13851,11 @@ var plugin = {
     ctx.slots.inject(HERO_FRAME_SLOT, () => ctx.slots.register(
       // Keep the official whale's blank-click handler around the whole home stack.
       { name: HERO_FRAME_SLOT, id: "facet-hero-stage", locale: LOCALE_NS, order: 10 },
-      (props) => React.createElement(HeroStage, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
+      (props) => React2.createElement(HeroStage, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
     ));
     ctx.slots.inject("settings.general.item", () => ctx.slots.register(
       { name: "settings.general.item", id: "facet-theme", order: 13, locale: LOCALE_NS },
-      (props) => React.createElement(FacetRow, { controller, t: typeof props.t === "function" ? props.t : t })
+      (props) => React2.createElement(FacetRow, { controller, t: typeof props.t === "function" ? props.t : t })
     ));
   }
 };
