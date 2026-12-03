@@ -3,12 +3,14 @@ import { THEME_OPTICS } from './themes.js'
 export const GLASS_LEVELS = ['off', 'standard', 'strong']
 
 const GLASS_STYLE_ATTR = 'data-facet-glass'
+const SIDEBAR_STYLE_ATTR = 'data-facet-sidebar'
 const ACTIVE_CHAT_SELECTOR = [
   '[data-conversation-region="chat"]:has(',
   '[data-chat-running]:not([data-holding]),',
   '[data-streaming="true"],',
   '[data-variant="think"][data-state="running"],',
-  '.facet-pet:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"])',
+  '.facet-pet:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"]),',
+  '.facet-pet-overlay:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"])',
   ') [data-composer-card]',
 ].join('')
 const SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending],[aria-busy="true"])'
@@ -75,6 +77,7 @@ const MATERIALS = {
 }
 
 let styleEl = null
+let sidebarStyleEl = null
 
 function mix(color, weight, withColor) {
   return `color-mix(in srgb, ${color} ${weight}%, ${withColor})`
@@ -163,6 +166,7 @@ export function buildGlassCss(theme, level) {
     '@keyframes facet-rim-orbit{from{--facet-rim-angle:324deg}to{--facet-rim-angle:684deg}}',
 
     // 1. 主对话区环境弥散光背景层：isolation 限定 z-index:-1 位于根底色之上、正文与控件之下。
+    // 首页已挂载 2D 流体色散与地平线极光画布（.facet-hero-bg）时让出底层辉光，避免双重叠加发灰。
     '[data-conversation-region="chat"]{isolation:isolate}',
     '[data-conversation-region="chat"]::before{'
       + 'content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;'
@@ -171,6 +175,7 @@ export function buildGlassCss(theme, level) {
       + `radial-gradient(ellipse 52% 36% at 78% 102%,${accentGlow},transparent 68%),`
       + `radial-gradient(ellipse 46% 32% at 22% 106%,${secondaryGlow},transparent 70%)`
       + '}',
+    '[data-conversation-region="chat"][data-content-phase="hero"]:has(.facet-hero-bg)::before{opacity:0}',
 
     // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时顺延底部环境弥散光，避免底部出现生硬色块截断。
     '[data-conversation-region="chat"][data-content-phase="active"] [data-composer-seat][data-conversation-region="composer"]{'
@@ -216,6 +221,11 @@ export function buildGlassCss(theme, level) {
       + 'transition:opacity 260ms ease'
       + '}',
 
+    // 近场追光画布就绪时适度收敛常态静态边亮度，凸显光标滑过时的局部光谱折射。
+    '[data-conversation-region="chat"]:has(.facet-rim-canvas) [data-composer-card]:not(:focus-within)::before{'
+      + `opacity:${Math.max(0.42, material.restRimOpacity - 0.34).toFixed(2)}`
+      + '}',
+
     // 聚焦态：柔和缓慢的渐变流光描边与克制外辉光。
     '[data-conversation-region="chat"] [data-composer-card]:focus-within{'
       + `box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),0 0 22px -4px ${focusBloom},0 10px 28px -10px ${focusBloomSoft}`
@@ -250,33 +260,74 @@ export function buildGlassCss(theme, level) {
   return rules.join('\n')
 }
 
-/** 彻底移除插件注入的光学磨砂样式标签（含任何异常残留副本）。 */
+/**
+ * 生成侧栏选中会话垂直亮条样式（基于标准 ARIA 树属性）。
+ * 只要激活任意 Facet 配色即生效；切回「跟随宿主」或热卸载时随 clearGlassStyle 彻底移除。
+ */
+export function buildSidebarCss(theme, level) {
+  if (!theme) return ''
+  const isLight = theme.colorScheme === 'light'
+  const glowPct = level === 'strong'
+    ? (isLight ? 42 : 68)
+    : level === 'standard'
+      ? (isLight ? 34 : 56)
+      : (isLight ? 26 : 44)
+  const tintPct = isLight ? 8 : 11
+  return [
+    '[role="tree"] [role="treeitem"][aria-selected="true"]{'
+      + 'position:relative;'
+      + `background-color:color-mix(in srgb,var(--dsw-alias-brand-primary) ${tintPct}%,var(--dsw-alias-interactive-bg-hover))`
+      + '}',
+    '[role="tree"] [role="treeitem"][aria-selected="true"]::before{'
+      + 'content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;'
+      + 'background:var(--dsw-alias-brand-primary);'
+      + `box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);`
+      + 'pointer-events:none'
+      + '}',
+  ].join('\n')
+}
+
+function removeStyleNodes(attr) {
+  if (typeof document === 'undefined' || !document.head) return
+  const stale = document.head.querySelectorAll(`style[${attr}]`)
+  stale.forEach(node => node.remove())
+}
+
+function mountStyleNode(currentEl, attr, css) {
+  if (!css) {
+    if (currentEl) currentEl.remove()
+    removeStyleNodes(attr)
+    return null
+  }
+  if (typeof document === 'undefined' || !document.head) return null
+  if (!currentEl || !currentEl.isConnected) {
+    removeStyleNodes(attr)
+    const node = document.createElement('style')
+    node.setAttribute(attr, '1')
+    node.textContent = css
+    document.head.appendChild(node)
+    return node
+  }
+  if (currentEl.textContent !== css) currentEl.textContent = css
+  return currentEl
+}
+
+/** 彻底移除插件注入的光学磨砂与侧栏亮条样式标签（含任何异常残留副本）。 */
 export function clearGlassStyle() {
   if (styleEl) {
     styleEl.remove()
     styleEl = null
   }
-  if (typeof document === 'undefined' || !document.head) return
-  const stale = document.head.querySelectorAll(`style[${GLASS_STYLE_ATTR}]`)
-  stale.forEach(node => node.remove())
+  if (sidebarStyleEl) {
+    sidebarStyleEl.remove()
+    sidebarStyleEl = null
+  }
+  removeStyleNodes(GLASS_STYLE_ATTR)
+  removeStyleNodes(SIDEBAR_STYLE_ATTR)
 }
 
-/** 同步光学磨砂样式标签：仅在激活 Facet 配色且档位非关闭时挂载，其余情况立即卸载。 */
+/** 同步光学磨砂与侧栏亮条样式标签：仅在激活 Facet 配色时挂载，其余情况立即卸载。 */
 export function syncGlassStyle(theme, level) {
-  const css = buildGlassCss(theme, level)
-  if (!css) {
-    clearGlassStyle()
-    return
-  }
-  if (typeof document === 'undefined' || !document.head) return
-  if (!styleEl || !styleEl.isConnected) {
-    clearGlassStyle()
-    const node = document.createElement('style')
-    node.setAttribute(GLASS_STYLE_ATTR, '1')
-    node.textContent = css
-    document.head.appendChild(node)
-    styleEl = node
-    return
-  }
-  if (styleEl.textContent !== css) styleEl.textContent = css
+  styleEl = mountStyleNode(styleEl, GLASS_STYLE_ATTR, buildGlassCss(theme, level))
+  sidebarStyleEl = mountStyleNode(sidebarStyleEl, SIDEBAR_STYLE_ATTR, buildSidebarCss(theme, level))
 }

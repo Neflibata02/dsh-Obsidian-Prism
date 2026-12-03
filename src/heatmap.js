@@ -1,7 +1,11 @@
+import { attachMirrorRim } from './rim.js'
+
 /**
- * Facet 首页轻量 Studio 活跃概览与热力图（100% 洁净室独立实现）。
+ * Facet 首页轻量 Studio 活跃概览与热力图。
  *
  * 仅消费 DSH 官方 `conversation.hero.frame` 根级标准属性 `useSessions` 与 `useWorkspaces`：
+ * - 三段式呼吸构图：顶部左对齐标题 → 上方左对齐烟熏玻璃 Studio 卡片（含镜面追光与幽灵光标倒影）→
+ *   中段留白展示 2D 流体色散波纹与叠塔空间 → 底部锚定工作区栏、四宠舞台与输入框
  * - 支持工作区筛选（全部 / 指定工作区 / 未分组）与时间窗口切换（全部 26 周 / 30 天 / 7 天）
  * - 汇总本地主会话数（含活跃/归档分布）、活跃天数与连续天数、总 Token 用量及缓存命中率
  * - 近 26 个日历周热力图矩阵，支持格子上方暗色悬浮气泡、方向键导航与矮窗自动折叠
@@ -18,27 +22,90 @@ const HEATMAP_CSS = `
   --facet-hero-display: contents;
 }
 
-.facet-hero-stage:has(> .facet-heatmap-dock) {
+.facet-hero-stage[data-facet-studio="1"] {
   --facet-hero-display: flex;
-  flex: 1;
+  position: relative;
+  flex: 1 1 0%;
   min-height: 0;
+  width: 100%;
   flex-direction: column;
-  justify-content: safe center;
-  overflow-y: auto;
-  padding-block: 14px;
+  overflow: hidden;
 }
 
-/* 让宿主标题与输入栏紧随概览卡片组成居中纵向布局。 */
-.facet-hero-stage:has(> .facet-heatmap-dock) [data-conversation-scroll] {
+/* 三段式呼吸首页构图：顶部左对齐标题 → 左上 Studio 卡片 → 中段大留白流体舞台 → 底部输入框与四宠。 */
+.facet-hero-stage[data-facet-studio="1"] > [data-conversation-scroll] {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] {
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  margin-block: 0;
+  padding-bottom: 0;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) {
   flex: none;
+  height: auto;
+  min-height: 40px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 auto;
+  padding-inline: var(--dsh-composer-side-clearance, 16px);
+  padding-bottom: calc(var(--facet-heatmap-h, 290px) + 64px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  pointer-events: none;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) :is(button, a, [role="button"]) {
+  pointer-events: auto;
 }
 
 .facet-heatmap-dock {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
-  flex: none;
   justify-content: center;
-  margin-block-end: 18px;
-  padding-inline: 16px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.facet-heatmap-column {
+  box-sizing: border-box;
+  width: var(--facet-col-w, min(920px, calc(100% - 32px)));
+  display: flex;
+  justify-content: flex-start;
   pointer-events: none;
 }
 
@@ -48,25 +115,36 @@ const HEATMAP_CSS = `
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  width: min(560px, 100%);
-  padding: 12px 14px 10px;
-  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 86%, transparent);
+  gap: 8px;
+  width: min(520px, 100%);
+  padding: 11px 13px 9px;
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 82%, transparent);
   border-radius: var(--dsw-radius-lg, 14px);
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 76%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(132%);
-  backdrop-filter: blur(22px) saturate(132%);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 66%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
   box-shadow:
     inset 0 1px 0 0 color-mix(in srgb, #fff 13%, transparent),
-    var(--dsw-elevation-soft, 0 10px 28px -12px rgb(0 0 0 / 0.28));
+    var(--dsw-elevation-soft, 0 12px 32px -14px rgb(0 0 0 / 0.34));
   color: var(--dsw-alias-label-primary);
   font-size: 11px;
   line-height: 16px;
 }
 
+.facet-heatmap-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  display: block;
+}
+
 .facet-heatmap-card[data-collapsed="true"] {
   width: fit-content;
-  max-width: min(560px, 100%);
+  max-width: min(520px, 100%);
   padding: 6px 12px;
   border-radius: 999px;
 }
@@ -500,7 +578,7 @@ const HEATMAP_CSS = `
 
 @media (max-height: 660px) {
   .facet-heatmap-dock {
-    margin-block-end: 12px;
+    top: 56px;
   }
   .facet-heatmap-card[data-collapsed="false"] {
     padding: 8px 12px;
@@ -825,7 +903,7 @@ export function createHeroHeatmap(React) {
     )
   }
 
-  function HeatmapInner({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t }) {
+  function HeatmapInner({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t }) {
     const readWorkspaces = typeof useWorkspaces === 'function' ? useWorkspaces : useEmptyWorkspaces
     const sessionState = useSessions(selectIdentity)
     const workspaceState = readWorkspaces(selectIdentity)
@@ -836,10 +914,72 @@ export function createHeroHeatmap(React) {
     const [range, setRange] = React.useState('all')
     const [tooltip, setTooltip] = React.useState(null) // { key, left, top }
     const [focusKey, setFocusKey] = React.useState(null)
+    const dockRef = React.useRef(null)
     const cardRef = React.useRef(null)
+    const rimCanvasRef = React.useRef(null)
+    const rimOptsRef = React.useRef({ scheme, glass, radius, enabled: true })
+    rimOptsRef.current = { scheme, glass, radius, enabled: true }
     const collapsed = collapsePreference ?? compact
+    const sessionReady = sessionState?.phase !== 'pending'
 
     const isZh = /[\u4e00-\u9fff]/.test(t('heatmap.title'))
+
+    // 1. 挂载 Studio 卡片镜面追光与幽灵光标倒影（等待 sessionReady 确保卡片已实际挂载）
+    React.useEffect(() => {
+      if (!sessionReady) return undefined
+      const card = cardRef.current
+      const canvas = rimCanvasRef.current
+      if (!card || !canvas) return undefined
+      return attachMirrorRim(card, canvas, () => rimOptsRef.current)
+    }, [sessionReady])
+
+    // 2. 测量卡片实际高度与输入框列宽写入 CSS 变量，并与 [data-conversation-scroll] 同步滚动偏移
+    React.useEffect(() => {
+      if (!sessionReady) return undefined
+      const dock = dockRef.current
+      const card = cardRef.current
+      const stage = dock?.closest('.facet-hero-stage')
+      if (!dock || !card || !stage) return undefined
+
+      const updateMetrics = () => {
+        const hPx = Math.ceil(card.getBoundingClientRect().height)
+        if (hPx > 0) stage.style.setProperty('--facet-heatmap-h', `${hPx}px`)
+        const composerCard = stage.querySelector('[data-composer-card]')
+        if (composerCard) {
+          const wPx = Math.round(composerCard.getBoundingClientRect().width)
+          if (wPx >= 240) dock.style.setProperty('--facet-col-w', `${wPx}px`)
+        }
+      }
+      updateMetrics()
+      const rafId = window.requestAnimationFrame(updateMetrics)
+
+      let ro = null
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(updateMetrics)
+        ro.observe(card)
+        ro.observe(stage)
+        const composerCard = stage.querySelector('[data-composer-card]')
+        if (composerCard) ro.observe(composerCard)
+      }
+
+      const scroller = stage.querySelector('[data-conversation-scroll]')
+      const onScroll = () => {
+        if (!scroller) return
+        const top = scroller.scrollTop || 0
+        dock.style.transform = top > 0 ? `translate3d(0, ${-top}px, 0)` : ''
+      }
+      onScroll()
+      scroller?.addEventListener('scroll', onScroll, { passive: true })
+
+      return () => {
+        window.cancelAnimationFrame(rafId)
+        ro?.disconnect()
+        scroller?.removeEventListener('scroll', onScroll)
+        dock.style.transform = ''
+        dock.style.removeProperty('--facet-col-w')
+        stage.style.removeProperty('--facet-heatmap-h')
+      }
+    }, [sessionReady, collapsed])
 
     React.useEffect(() => {
       let timeout
@@ -936,18 +1076,29 @@ export function createHeroHeatmap(React) {
       h('style', null, HEATMAP_CSS),
       h(
         'div',
-        { className: 'facet-heatmap-dock' },
+        { ref: dockRef, className: 'facet-heatmap-dock' },
         h(
-          'section',
-          {
-            ref: cardRef,
-            className: 'facet-heatmap-card',
-            'data-facet-heatmap': '',
-            'data-collapsed': collapsed ? 'true' : 'false',
-            'aria-label': t('heatmap.title'),
-            onPointerDown: event => event.stopPropagation(),
-            onClick: event => event.stopPropagation(),
-          },
+          'div',
+          { className: 'facet-heatmap-column' },
+          h(
+            'section',
+            {
+              ref: cardRef,
+              className: 'facet-heatmap-card',
+              'data-facet-heatmap': '',
+              'data-collapsed': collapsed ? 'true' : 'false',
+              'aria-label': t('heatmap.title'),
+              onPointerDown: event => event.stopPropagation(),
+              onClick: event => event.stopPropagation(),
+            },
+            h('canvas', {
+              ref: rimCanvasRef,
+              className: 'facet-heatmap-rim',
+              width: 0,
+              height: 0,
+              style: { display: 'none' },
+              'aria-hidden': true,
+            }),
           h(
             'div',
             { className: 'facet-heatmap-head' },
@@ -1172,16 +1323,17 @@ export function createHeroHeatmap(React) {
             ),
           ),
         ),
+        ),
       ),
     )
   }
 
-  return function HeroHeatmap({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t }) {
+  return function HeroHeatmap({ useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t }) {
     if (typeof useSessions !== 'function') return null
     return h(
       HeatmapBoundary,
       null,
-      h(HeatmapInner, { useSessions, useWorkspaces, collapsePreference, onToggleCollapse, t }),
+      h(HeatmapInner, { useSessions, useWorkspaces, collapsePreference, onToggleCollapse, scheme, glass, radius, t }),
     )
   }
 }

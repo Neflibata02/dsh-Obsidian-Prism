@@ -2,7 +2,7 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-02
+最后更新：2026-12-03
 
 ## 一、交付物
 
@@ -12,9 +12,11 @@
 - v0.2 现行内容（2026-12-02 审计并修复 B 类缺陷后）：
   - **三档光学磨砂（关闭 / 标准 / 强化）**（`src/glass.js`）：仅对 Facet 配色生效；通过 token 通道与可逆 `<style data-facet-glass="1">` 提供弹出菜单毛玻璃高光、底部环境弥散光（强化档叠加底部 56% 淡出静态微点阵）、输入框常态 1px 镜面边与聚焦/忙碌棱镜流光循环，支持 `prefers-reduced-motion` / `prefers-reduced-transparency`。
   - **上下文水波试管（可一键开关）**（`src/vial.js`）：接管 dock 的 shipped `usage` 药丸（同 id + `priority: -1`），带双层正弦液波、四段 `oklab` 压力色、高压（`>76%`）上升气泡与中文 Portal 弹层；无 `contextWindow` 时降级为可点击「总量 · 缓存命中」药丸按钮并保留 Portal 明细查看；关闭开关可即时恢复原生 `usage` 药丸。
-  - **像素伙伴（可一键开关）**（`src/pet.js`）：`conversation.composer.dock` 独立条目（`id: 'facet-pixel-pet'`），原创 24×24 `crispEdges` 水晶像素精灵，跟随品牌色与 `idle`/`waiting`/`thinking`/`tool`/`streaming`/`error` 状态机，支持点击弹跳与 ErrorBoundary 兜底。
+  - **像素伙伴（可一键开关，支持双位置切换）**（`src/pet.js`、`src/index.js`、`src/settings.js`）：原创 24×24 `crispEdges` 水晶像素精灵，跟随品牌色与 `idle`/`waiting`/`thinking`/`tool`/`streaming`/`error` 状态机，支持点击弹跳与 ErrorBoundary 兜底；v0.4 起默认挂入官方 `conversation.input.dock` 槽位（`id: 'facet-pixel-pet'`, `order: 50`）右对齐栖息于 `[data-composer-card]` 上缘（兼容 Hero 首页与活跃对话态，与上方 Studio 热力图无遮挡），并可在设置页实时切换至底栏 `conversation.composer.dock`。
+  - **切工水晶模型胶囊**（`src/crystal.js`、`src/index.js`）：激活任意 Facet 配色时动态挂载官方单槽 `conversation.input.model.label` 与 `shell.overlay` 样式表（`style[data-facet-crystal="1"]`），严格仅定制 `placement === 'trigger'` 触发胶囊（切面微高光、自适应圆角/Squircle、`data-effort-tier` 推理档位微光与原创几何晶石徽标），`menu` / `option` 保持宿主原生干净文本；切回「跟随宿主」或热卸载时立即卸载槽位与样式，零残留。
+  - **侧栏选中会话亮条 & 系统深/浅自动配对**（`src/glass.js`、`src/themes.js`、`src/settings.js`）：独立 `<style data-facet-sidebar="1">` 通过标准无障碍选择器 `[role="tree"] [role="treeitem"][aria-selected="true"]::before` 绘制品牌色垂直亮条（Facet 配色激活即生效，不强依赖开启光学磨砂；切回「跟随宿主」或热卸载时随 `clearGlassStyle()` 彻底清除）；设置页提供「自动配对：关闭 / 冷色 · 黑曜/晶石 / 暖色 · 暖炭/雪石」，同时监听 `prefers-color-scheme` 与宿主原生外观切换，并与 `withOwnWrite`、`pendingHostEcho` 及 `ThemeRuntime.adopt()` 同值重播保护完全兼容。
   - **推理档位分段按钮**（`src/reasoning.js`）：挂在 `conversation.input.model.options`，模型具备 `>=2` 个 `reasoning.efforts` 时渲染一键切档分段胶囊。
-  - **首页 WebGL2 3D 扫光与流动极光（可一键开关）**（`src/hero-gl.js`）：通过官方 `conversation.hero.frame` 根级 HOC（`id: 'facet-hero-stage'`）仅在空白主页挂载；单画布双 Pass GLSL ES 3.00（细密等宽字符矩阵 + 顶部淡出无缝衔接 + 多频流动地平线极光/焦散光带 + 2.1s 对角棱镜扫光 + 宽幅光标柔光晕 + 140×44 透视 3D 点阵波面），交互期满帧、平息后降频至 ~24fps 轻量极光呼吸，页面不可见/`prefers-reduced-motion` 自动 0fps 停帧，离开主页或关闭开关即时释放 GL 上下文（`WEBGL_lose_context`），WebGL2 不可用时静态 Canvas 2D 无报错降级。
+  - **首页 WebGL2 3D 扫光与流动极光（可一键开关，含 20s 静息停帧）**（`src/hero-gl.js`）：通过官方 `conversation.hero.frame` 根级 HOC（`id: 'facet-hero-stage'`）仅在空白主页挂载；单画布双 Pass GLSL ES 3.00（细密等宽字符矩阵 + 顶部淡出无缝衔接 + 多频流动地平线极光/焦散光带 + 2.1s 对角棱镜扫光 + 宽幅光标柔光晕 + 140×44 透视 3D 点阵波面），交互期满帧、平息后降频至 ~24fps 轻量极光呼吸，鼠标与键盘连续 20 秒无操作后自动暂停为 0fps 停帧（`data-running="false"` / `data-phase="idle"`），指针移入画布或点击时立即恢复，页面不可见/`prefers-reduced-motion` 亦自动 0fps 停帧，离开主页或关闭开关即时释放 GL 上下文（`WEBGL_lose_context`），WebGL2 不可用时静态 Canvas 2D 无报错降级。
   - **首页轻量 Studio 活跃概览与热力图（可一键开关与折叠）**（`src/heatmap.js`）：同挂于 `conversation.hero.frame`，直接消费官方根级标准属性 `useSessions` 与 `useWorkspaces`，支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI 汇总（会话活跃/归档数、活跃与连续天数、总 Token 用量明细、缓存命中率）及近 26 周热力图（带月/周坐标、格子上方暗色悬浮气泡、方向键导航与矮窗自动折叠）。
 - 偏好存 `localStorage['facet-theme:prefs']`，启动时重放，切回「跟随宿主」与卸载均无残留。
 
@@ -61,9 +63,9 @@
 
 **不可修、只能说明：** 插件主题激活时，原生"外观"行三个方块全不高亮——`snapshot.preference` 是 facet id，而 `AppearanceRow.tsx` 只认 light/dark/system。这是该 API 的固有代价。
 
-## 五、许可边界（已定）
+## 五、上游代码与美术复用策略（2026-12-03 更新）
 
-上游 Obsidian Prism 是 `GPL-3.0-only` + NOTICE 附加条款。本项目走 **方案 A：干净重写**——只搬设计数值（色号、半径尺度、交互参数），不复制任何上游 CSS/JS/美术。因此本插件许可独立、可闭源、无署名义务。
+已移除早期的「洁净室重写」限制：本项目允许直接复用并按 DSH（Cordis）客户端契约裁剪适配 `ref/obsidian-prism` 中的源码、像素精灵帧表、2D/物理模拟、GLSL 着色器与多宠美术资产（保持 `ref/obsidian-prism` 目录本身只读不改；若后续对外公开分发衍生包，按上游 `GPL-3.0-only` + `NOTICE` 条款履行开源与署名即可）。
 
 ## 六、待办
 
@@ -271,3 +273,45 @@ tool      = running && live !== null && live.hasRunningTool
 
 - Facet 通过官方 `shell.overlay` 列表插槽保留一份全局样式。支持 `corner-shape` 的浏览器将 CSS 圆角统一绘制为 `squircle`（`superellipse(2)`），包括宿主显式指定圆弧的控件、弹层、伪元素和自绘滚动条滑块。圆角档位仍写入宿主半径 token。
 - 独立 DSH Web 配置验证了首页、会话、设置、菜单和磨砂描边的计算样式。插件停用或卸载后，已打开的页面移除样式并恢复宿主曲线。旧浏览器通过 `@supports` 沿用原有圆角。
+
+## 十四、2026-12-02 v0.4.0 四项增强契约与实机教训
+
+1. **切工水晶模型胶囊（`src/crystal.js`）**：
+   - 官方单槽 `conversation.input.model.label`（`kind: 'single'`, `inline: true`）一旦被注册，宿主 `ModelSelect.tsx` 不会再走自带 fallback，因此 `placement === 'menu' | 'option'` 必须由组件显式返回纯净原生模型名（及可选徽标），严禁返回 `null`。
+   - 仅当 Facet 配色激活时通过 `controller.subscribe` 动态注册 `conversation.input.model.label` 与 `shell.overlay` 中的 `style[data-facet-crystal="1"]`（不放进 `<button>` 内部，保持按钮 `textContent` 纯净）；样式用 `button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"])` 精准命中触发胶囊并显式保留 `:focus-visible:not([data-selection-focus])` 焦点环。切回「跟随宿主」或热卸载时立即反注册，完全恢复原生 `ModelSelect`。
+2. **像素伙伴输入框右上角栖息（`src/pet.js`、`src/index.js`）**：
+   - `conversation.input.dock` 位于 `.composerStack` 中 `heroWorkspaceRow` 之后、`InputBar` 之前（`TodoDock` 为 `order: 0`，`QueueDock` 为 `order: 20`），像素伙伴以 `order: 50` 紧贴 `[data-composer-card]` 上方；容器采用与卡片一致的宽度公式 `min(var(--dsh-composer-card-max-width), calc(100% - 2 * var(--dsh-composer-side-clearance)))`，配合 `padding-right: 26px` 与 `margin-bottom: -10px`（Hero 态 `-12px`），实现 Hero / 对话双态精准落坐于卡片右上平直上缘，且与上方 Studio 活跃热力图卡片及工作区栏完全无重叠。
+   - 设置页提供「像素伙伴位置：输入框右上角 / 底栏」切换（默认 `composer`），通过动态注册/反注册在 `conversation.input.dock` 与 `conversation.composer.dock` 间无刷新迁移。
+3. **侧栏选中亮条、系统深/浅自动配对与 `ThemeRuntime.adopt()` 同值重播教训（`src/glass.js`、`src/themes.js`、`src/settings.js`）**：
+   - `dsh-client-ui-workspace` 中仅会话行与搜索结果行设置 `aria-selected`，工作区目录行不带 `aria-selected`，因此 `[role="tree"] [role="treeitem"][aria-selected="true"]::before` 精准命中当前选中会话。样式独立挂载于 `style[data-facet-sidebar="1"]`，与 `style[data-facet-glass="1"]` 分离，保证光学磨砂关闭时仍保留侧栏亮条且不干扰 `hero-gl.js` 的 `glassActive` 检测，切回「跟随宿主」或热卸载时随 `clearGlassStyle()` 彻底清除。
+   - **关键宿主机制发现**：当第三方 Facet 主题激活时，用户在 DSH 中修改任意无关设置（如切换模型、调整推理档位、改字号等）均会触发 `/api/settings/describe` → `ThemeRuntime.adopt()`；由于第三方主题不落盘，宿主持久化 `section.preference` 仍为原内置值（如 `system`），`adopt()` 判定 `this.preference !== section.preference` 后会静默把 `active` 重置回宿主主题并派发 `theme/change`。**修法**：在捕获阶段识别用户在 `settings.general.item` 原生「外观」行的显式激活手势；非显式外观手势且收到与 `hostPreference` 同值的内置偏好重播时，视为无关设置的 `adopt()` 抖动，通过 `scheduleSync(true)` 单次微任务补回目标 Facet 配色。
+   - **自动配对与回声保护**：`THEME_PAIRS` 定义冷色（`黑曜 / 晶石`）与暖色（`暖炭 / 雪石`）两组预设；同时监听 `matchMedia('(prefers-color-scheme: dark)')` 与原生外观 `浅色 / 深色 / 跟随系统` 切换，并在原生外观切换与 `restoreHostPreference()` 路径统一经由 `armHostEcho` / `pendingHostEcho` + `withOwnWrite` 防回声打架。
+4. **Hero WebGL2 极光 20 秒静息停帧（`src/hero-gl.js`）**：
+   - 在 `ambient` 轻呼吸阶段记录 `lastActivityAt`（受指针移入/移动/点击与文档 `keydown` 刷新）；连续 20 秒（`IDLE_PAUSE_MS = 20_000`）无鼠标与键盘操作后，直接 `stopLoop()` 停帧至 0fps（保留当前静帧、`data-running="false"` / `data-phase="idle"`），指针移入画布（`onPointerEnter` / `onPointerMove`）或点击（`onPointerDown` / `onInteraction`）时立即唤醒恢复。
+5. **隔离 Web 实机回归（2026-12-02）**：
+   - 在 `/tmp/facet-v04-preview` 初始化独立 DSH `0.2.2-rc.5` Web profile 并 `link:` 挂载本工作树 `facet-theme`，配置本地预览模型目录（`Prism Think` 含 `Low/Medium/High/Xhigh` 与 `Prism Fast`）及两条已校验 v4 会话。
+   - 全程 `orca capture` 验证：控制台 **0 报错 / 0 警告**，采样 100 条网络请求 **100/100 HTTP 200**；完整实测 Hero/对话双态布局、切工水晶胶囊 3 档圆角与 `Low → High` 档位微光及纯净 `menu`/`option` 行、像素伙伴右上角↔底栏迁移、冷/暖双系自动配对与快速回声竞态、20s 实机静息停帧与点击/移入唤醒、以及插件管理器热停用（零残留）与热重启恢复。
+
+---
+## 十五、2026-12-03 v0.5 上游流体色散、四宠物理叠塔、近场追光边框与三段式首页构图
+
+在取消洁净室重写限制后，本轮直接复用并按 DSH（Cordis）零宿主 DOM 篡改契约适配了 `ref/obsidian-prism` 的核心引擎与美术资产：
+
+1. **2D 浅水流体色散字符波纹引擎（`src/vendor/ripple-core.cjs`、`src/hero-gl.js`）**：
+   - 替换原 3D 透视点阵实现为上游双画布方案：`mountBrandHorizonGlow`（底部多频极光辉光）+ `createWaveField`（真实 2D 浅水波方程 + 速度门控鼠标滑水尾迹 `skimmer` + 点击全屏湍流冲击波 `disturb` + 4 色斜率棱镜色散）+ `createGlyphField`（分形噪声云雾掩码字符矩阵），避让 `.facet-heatmap-card` 与标题静区，保持 30fps 呼吸 / 20s 静息 0fps 停帧 / 失焦隐藏释放显存，并通过内部事件总线 `src/bus.js` 向像素伙伴广播 `ripple` 事件。
+2. **四宠物理拖拽叠塔舞台（DeepSeek 蓝鲸为主角）（`src/vendor/dual-mascot-rig.cjs`、`src/pet.js`、`src/settings.js`）**：
+   - **DeepSeek 蓝鲸（`whale`）**领衔默认阵容及「双宠经典」，负责迷你蟹追逐、双宠剧目（`whalePlay`）和喷水庆祝。叠至四层或触发会话联动条件后，2.6 秒内轻点塔上的蓝鲸四次可切换彩虹极光，使用 `facet-theme:chroma-whale` 保存。五层塔可在「四宠 + 迷你蟹」阵容中搭建。
+   - 静置叠塔沿用独立伙伴的休眠逻辑。日间 45 秒或深夜 30 秒无操作后打盹并暂停摆件光晕，约 12 秒后停止角色帧循环。关闭迷你蟹时，上层伙伴接到塔内剩余的支点，移除整段底座后剩余伙伴回到台面。
+   - 同时保留 4 只主宠（`DeepSeek Whale` / `Claude Clawd` / `GPT Dragon` / `Gemini Cat`）、可选 3 只巡逻迷你蟹、11 款昼夜像素栖息地摆件与 3 层纯 GPU 氛围光、拖拽悬空挣扎 / 抛掷重力回弹 / 磁吸叠塔 / 打字节奏 / 阵营轮值交接。
+   - **关键 DSH 宿主发现**：空白首页未选工作区时 `zone === undefined`，DSH 不渲染 `conversation.input.dock`。改为由 `conversation.hero.frame` 根级 HOC 持久挂载 `ComposerMascotOverlay`（以 `ResizeObserver` + `MutationObserver` + 被动 `scroll` 精准贴合 `[data-composer-card]` 上缘，零 `.composerStack` 间距干扰、跨 Hero↔对话保留叠塔状态），同时由 `conversation.input.dock` 挂载零 DOM 的 `PetSessionBridge` 桥接 `useSession` / `useChat` / `modelDirectories` 阵营状态；设置页新增「伙伴阵容：四宠同台 / 双宠经典 / 四宠 + 迷你蟹」。
+   - 样式与根属性全部收敛为插件专属命名空间（`style#facet-mascot-habitat-css`、`data-facet-mascot-drag`、`facet-theme:chroma-whale`），冷加载首帧 `ResizeObserver` 稳定窗口内自动对齐输入框右缘，卸载或切至底栏模式时零残留释放。
+3. **输入框近场光标追光边框 & Studio 卡片镜面反射（`src/rim.js`、`src/glass.js`、`src/vial.js`、`src/reasoning.js`、`src/crystal.js`）**：
+   - `ComposerRim` 挂载于 `HeroStage`（`z-index: 12`），以 `ResizeObserver` 零宿主篡改贴合 `[data-composer-card]` 外缘 1px，绘制随指针局部滑移的四色光谱高光边并实时向四宠舞台发送 `composer-rim` 轮廓光；`attachMirrorRim` 挂入 `.facet-heatmap-card` 自有 `<canvas>`，绘制烟熏玻璃镜面高光与幽灵光标倒影；空闲 1.8s 自动缩回 0×0 释放显存。
+   - `src/vial.js` / `src/reasoning.js` / `src/crystal.js` 经 `src/bus.js` 联动 `vial-opened` / `vial-high` / `effort-tier` / `model-shift`。
+4. **首页三段式呼吸构图（`src/heatmap.js`）**：
+   - 使用官方稳定插槽选择器 `[data-composer-seat] :has(> [data-slot="conversation.composer.bar"])` 定位首页堆栈：顶部左对齐标题 → 上方 520px 左对齐烟熏玻璃 Studio 卡片（动态同步 `[data-composer-card]` 列宽与 `--facet-heatmap-h` 并在矮窗滚动时随 `[data-conversation-scroll]` 同步平移）→ 中段大面积呼吸留白展示流体波纹与叠塔空间 → 底部锚定工作区栏、四宠舞台与输入框。
+   - 默认新安装 `prefs.glass` 改为 `'standard'`（`palette === 'auto'` 时仍自动关闭，激活任意 Facet 配色即刻呈现光学磨砂与近场追光）。
+5. **隔离 Web 实机验收（2026-12-03）**：
+   - `npm run build` 产出独立闭包 `facet-theme/client.js`（~583 KB，0 警告），`node --check` 与 `check-plugin-closure.mjs` 全部通过。
+   - 在隔离配置 `/tmp/facet-v05-preview` 启动 DSH Web 并用 Orca 内置浏览器实机验证：控制台 **0 报错 / 0 警告**，网络请求 **100% HTTP 200**；截图实测黑曜暗色 & 晶石浅色三段式首页构图、2D 流体色散冲击波、输入框四色近场追光边框、Studio 卡片镜面高光与幽灵光标倒影、真实拖拽形成 4 层像素图腾塔（`whale`→`dragon`→`clawd`→`cat`）、`四宠 + 迷你蟹` / `双宠经典` / `底栏` 切换、以及全部关闭并切回「跟随宿主」后的 **零 DOM / 零样式 / 零根属性残留**。
+   - 续验从 `npm pack` 产物启动隔离 DSH Web，确认蓝鲸登上第五层、四次轻点切换彩虹极光、刷新后恢复极光、静置停帧与指针唤醒。切回「四宠同台」后蓝鲸落到剩余塔顶，热停用后首页的 Facet 舞台、样式和根属性已清除。
