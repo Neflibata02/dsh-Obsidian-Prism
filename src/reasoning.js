@@ -1,3 +1,5 @@
+import { emitFacetEvent } from './bus.js'
+
 /** 推理档位的分段按钮样式（模型点击栏的菜单行，GPT 风格）。 */
 const EFFORT_CSS = [
   '.facet-effort{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:.5px solid var(--dsw-alias-border-l2)}',
@@ -71,6 +73,9 @@ export function createEffortSlider(React) {
       const directory = directoryRef.current
       if (effort === undefined || directory === null) return
       setDraft(effort.id)
+      const norm = String(effort.id || '').trim().toLowerCase()
+      if (/^(xhigh|extra|max|ultra|deep)$/.test(norm)) emitFacetEvent('effort-tier', { tier: 'xhigh' })
+      else if (norm === 'high') emitFacetEvent('effort-tier', { tier: 'high' })
       directory.select({ provider: current.provider, model: current.model, reasoningEffort: effort.id })
         .then(result => {
           setDraft(null)

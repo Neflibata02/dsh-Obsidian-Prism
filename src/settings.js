@@ -1,5 +1,9 @@
-import { ACCENTS, RADII, THEMES } from './themes.js'
+import { ACCENTS, RADII, THEMES, resolvePairedTheme } from './themes.js'
 import { GLASS_LEVELS, clearGlassStyle, glassTokens, syncGlassStyle } from './glass.js'
+
+export const AUTO_PAIR_MODES = ['off', 'cool', 'warm']
+export const PET_POSITIONS = ['composer', 'dock']
+export const PET_ROSTERS = ['quad', 'crab', 'quad-minis']
 
 /** 浏览器侧偏好键；主题 id 进不了宿主内置 schema，所以选择由本插件自己保存。 */
 const PREF_KEY = 'facet-theme:prefs'
@@ -12,6 +16,11 @@ export const COPY = {
     title: '皮肤',
     desc: '调整配色、强调色和连续圆角的大小。光学磨砂适用于 Facet 配色。',
     palette: '配色',
+    autoPair: '自动配对',
+    'autoPair.aria': '随系统自动配对深/浅预设',
+    'autoPair.off': '关闭',
+    'autoPair.cool': '冷色 · 黑曜/晶石',
+    'autoPair.warm': '暖色 · 暖炭/雪石',
     accent: '强调色',
     radius: '圆角',
     glass: '光学磨砂',
@@ -45,7 +54,14 @@ export const COPY = {
     'vial.total': '总用量',
     'effort.label': '推理',
     'pet.label': '像素伙伴',
-    'heroSweep.label': '3D 扫光开场',
+    'pet.position': '像素伙伴位置',
+    'pet.pos.composer': '输入框右上角',
+    'pet.pos.dock': '底栏',
+    'pet.roster': '伙伴阵容',
+    'pet.roster.quad': '四宠同台',
+    'pet.roster.crab': '双宠经典',
+    'pet.roster.quad-minis': '四宠 + 迷你蟹',
+    'heroSweep.label': '首页流体色散',
     'heatmap.setting': '首页活跃热力图',
     'heatmap.title': '活跃概览',
     'heatmap.sessions': '次会话',
@@ -83,6 +99,11 @@ export const COPY = {
     title: 'Skin',
     desc: 'Adjust the palette, accent, and squircle corner size. Optical glass is available with Facet palettes.',
     palette: 'Palette',
+    autoPair: 'Auto pair',
+    'autoPair.aria': 'Auto-pair dark and light presets with system',
+    'autoPair.off': 'Off',
+    'autoPair.cool': 'Cool · Obsidian/Crystal',
+    'autoPair.warm': 'Warm · Charcoal/Alabaster',
     accent: 'Accent',
     radius: 'Corners',
     glass: 'Optical glass',
@@ -115,8 +136,15 @@ export const COPY = {
     'vial.cacheHit': 'Cache hit',
     'vial.total': 'Total',
     'effort.label': 'Effort',
-    'pet.label': 'Pixel companion',
-    'heroSweep.label': '3D sweep intro',
+    'pet.label': 'Pixel companions',
+    'pet.position': 'Pet position',
+    'pet.pos.composer': 'Composer rim',
+    'pet.pos.dock': 'Bottom dock',
+    'pet.roster': 'Pet roster',
+    'pet.roster.quad': 'Quad squad',
+    'pet.roster.crab': 'Classic duo',
+    'pet.roster.quad-minis': 'Quad + Minis',
+    'heroSweep.label': 'Fluid prism backdrop',
     'heatmap.setting': 'Home activity heatmap',
     'heatmap.title': 'Overview',
     'heatmap.sessions': 'sessions',
@@ -161,7 +189,7 @@ const ROW_CSS = [
   '.facet-swatch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:66px;padding:10px 8px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-lg);background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}',
   '.facet-swatch:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
   '.facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary));background:var(--dsw-alias-bg-module-platform)}',
-  '.facet-preview{display:flex;width:34px;height:22px;border-radius:6px;overflow:hidden;border:.5px solid var(--dsw-alias-border-l3)}',
+  '.facet-preview{display:flex;width:34px;height:22px;border-radius:var(--dsw-radius-xs,4px);overflow:hidden;border:.5px solid var(--dsw-alias-border-l3)}',
   '.facet-preview i{display:block;flex:1;height:100%}',
   '.facet-dot{box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:.5px solid var(--dsw-alias-border-l3);cursor:pointer;padding:0}',
   '.facet-dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--dsw-alias-bg-base),0 0 0 3.5px var(--dsw-alias-brand-primary)}',
@@ -188,11 +216,14 @@ const ROW_CSS = [
 function readPrefs() {
   const fallback = {
     palette: 'auto',
+    autoPair: 'off',
     accent: 'auto',
     radius: 'soft',
-    glass: 'off',
+    glass: 'standard',
     vialEnabled: true,
     showPet: true,
+    petPosition: 'composer',
+    petRoster: 'quad',
     heroSweep: true,
     showHeatmap: true,
     heatmapCollapsed: null,
@@ -203,11 +234,14 @@ function readPrefs() {
     const parsed = JSON.parse(raw)
     return {
       palette: THEMES.some(theme => theme.id === parsed.palette) ? parsed.palette : fallback.palette,
+      autoPair: AUTO_PAIR_MODES.includes(parsed.autoPair) ? parsed.autoPair : fallback.autoPair,
       accent: typeof parsed.accent === 'string' ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
       showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
+      petPosition: PET_POSITIONS.includes(parsed.petPosition) ? parsed.petPosition : fallback.petPosition,
+      petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
       heroSweep: typeof parsed.heroSweep === 'boolean' ? parsed.heroSweep : fallback.heroSweep,
       showHeatmap: typeof parsed.showHeatmap === 'boolean' ? parsed.showHeatmap : fallback.showHeatmap,
       heatmapCollapsed: typeof parsed.heatmapCollapsed === 'boolean' ? parsed.heatmapCollapsed : fallback.heatmapCollapsed,
@@ -260,11 +294,15 @@ export function translator(ctx) {
 export function createController(ctx) {
   const prefs = readPrefs()
   const listeners = new Set()
+  const systemMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null
   let layerDisposer = null
   let ownWrites = 0
   let pendingLayerSync = false
   let pendingHostEcho = null
   let hostEchoTimer = null
+  let appearanceGestureUntil = 0
   let watchExternal = false
   let disposed = false
 
@@ -273,6 +311,19 @@ export function createController(ctx) {
     if (hostEchoTimer !== null) {
       window.clearTimeout(hostEchoTimer)
       hostEchoTimer = null
+    }
+  }
+
+  function isBuiltinPreference(preference) {
+    return preference === 'light' || preference === 'dark' || preference === 'system'
+  }
+
+  /** 为宿主内置偏好的异步落盘回声武装短窗口消费标记，防止快速切换或配对切换时状态打架。 */
+  function armHostEcho(preference) {
+    clearHostEcho()
+    if (!disposed && isBuiltinPreference(preference)) {
+      pendingHostEcho = { preference, until: Date.now() + 800 }
+      hostEchoTimer = window.setTimeout(clearHostEcho, 800)
     }
   }
 
@@ -314,16 +365,38 @@ export function createController(ctx) {
   /** 宿主自己持久化的偏好（light / dark / system），与本插件主题无关。 */
   let hostPreference = 'system'
 
-  /** 记住切走前的宿主偏好，供「跟随宿主」还原。 */
+  /** 记住切走前的宿主偏好，供「跟随宿主」还原与自动配对解析。 */
   function rememberHostPreference() {
     try {
       const preference = ctx.theme.getTheme().preference
-      if (preference === 'light' || preference === 'dark' || preference === 'system') {
+      if (isBuiltinPreference(preference)) {
         hostPreference = preference
       }
     } catch {
       /* 读不到就沿用上一次记下的值 */
     }
+  }
+
+  rememberHostPreference()
+
+  /** 依据宿主偏好与系统 prefers-color-scheme 解析自动配对所需的目标明暗。 */
+  function resolveHostScheme() {
+    if (hostPreference === 'dark') return 'dark'
+    if (hostPreference === 'light') return 'light'
+    return systemMedia?.matches ? 'dark' : 'light'
+  }
+
+  /** 返回当前应生效的配色 id（自动配对开启时随宿主/系统明暗解析到成对 Facet 主题）。 */
+  function getResolvedPalette() {
+    if (prefs.autoPair !== 'off') {
+      return resolvePairedTheme(prefs.autoPair, resolveHostScheme()) || prefs.palette
+    }
+    return prefs.palette
+  }
+
+  function isFacetActive() {
+    const target = getResolvedPalette()
+    return target !== 'auto' && isFacet(target)
   }
 
   /** 把宿主偏好写回去；setTheme 对内置 id 会落盘，所以下次启动也是宿主的样子。 */
@@ -334,11 +407,7 @@ export function createController(ctx) {
       /* 下面照样尝试写回 */
     }
     // 宿主对内置 preference 会异步落盘并回声一次 theme/change，记录短窗口供快速切回 Facet 时识别并忽略。
-    clearHostEcho()
-    if (!disposed) {
-      pendingHostEcho = { preference: hostPreference, until: Date.now() + 800 }
-      hostEchoTimer = window.setTimeout(clearHostEcho, 800)
-    }
+    armHostEcho(hostPreference)
     withOwnWrite(() => {
       try {
         ctx.theme.setTheme(hostPreference)
@@ -350,11 +419,12 @@ export function createController(ctx) {
 
   /** 把配色偏好写进主题服务。 */
   function syncPalette() {
-    if (prefs.palette === 'auto' || activeId() === prefs.palette) return
+    const target = getResolvedPalette()
+    if (target === 'auto' || activeId() === target) return
     rememberHostPreference()
     withOwnWrite(() => {
       try {
-        ctx.theme.setTheme(prefs.palette)
+        ctx.theme.setTheme(target)
       } catch {
         /* 本插件没注册成功时不抛给宿主 UI */
       }
@@ -368,11 +438,12 @@ export function createController(ctx) {
     if (dispose) withOwnWrite(dispose)
   }
 
-  /** 强调色与圆角可叠加宿主主题。磨砂材质与光影样式取值来自当前 Facet 配色。 */
+  /** 强调色与圆角可叠加宿主主题。磨砂材质、侧栏亮条与光影样式取值来自当前 Facet 配色。 */
   function syncLayer() {
     if (disposed) return clearLayer()
     const id = activeId()
-    const theme = THEMES.find(item => item.id === id && item.id === prefs.palette)
+    const target = getResolvedPalette()
+    const theme = THEMES.find(item => item.id === id && item.id === target)
     syncGlassStyle(theme, prefs.glass)
     const tokens = {
       ...ACCENTS.find(item => item.id === prefs.accent)?.tokens,
@@ -410,13 +481,66 @@ export function createController(ctx) {
     listeners.forEach(listener => listener())
   }
 
+  /** 合并微任务补同步，避免 theme/change 派发期间重入覆盖。 */
+  function scheduleSync(full = true) {
+    if (pendingLayerSync) return
+    pendingLayerSync = true
+    queueMicrotask(() => {
+      pendingLayerSync = false
+      if (disposed) return
+      const target = getResolvedPalette()
+      if (full && target !== 'auto') {
+        if (activeId() !== target) sync()
+        else syncLayer()
+        listeners.forEach(listener => listener())
+      } else if (activeId() !== target) {
+        syncLayer()
+      }
+    })
+  }
+
   // 宿主启动时会异步 adopt 自己的持久偏好，可能盖掉刚写的配色；短窗口内补写一次。
   const reassert = window.setTimeout(() => {
-    if (prefs.palette !== 'auto' && activeId() !== prefs.palette) sync()
+    const target = getResolvedPalette()
+    if (target !== 'auto' && activeId() !== target) {
+      if (prefs.autoPair !== 'off') prefs.palette = target
+      sync()
+      listeners.forEach(listener => listener())
+    }
     watchExternal = true
   }, 400)
 
-  /** 用户在宿主 Appearance 行改用内置明暗时，把本插件退回「跟随宿主」。 */
+  /** 系统明暗变化时，在自动配对开启且宿主跟随系统时立即切换成对深/浅 Facet 预设。 */
+  function onSystemSchemeChange() {
+    if (disposed || prefs.autoPair === 'off') return
+    if (hostPreference !== 'system') return
+    const nextTarget = getResolvedPalette()
+    if (nextTarget && nextTarget !== 'auto') {
+      prefs.palette = nextTarget
+      writePrefs(prefs)
+    }
+    sync()
+    listeners.forEach(listener => listener())
+  }
+
+  systemMedia?.addEventListener?.('change', onSystemSchemeChange)
+
+  // 识别用户在宿主原生「外观」行（settings.general.item 非 Facet 区域）发起的显式点击/键盘激活，
+  // 从而区分「显式点击原生外观」与「切换模型/字号等无关设置触发 ThemeRuntime.adopt() 重播同值 hostPreference」。
+  function onDocumentClickCapture(event) {
+    const target = event.target
+    if (!(target instanceof Element)) return
+    const btn = target.closest('button[aria-pressed]')
+    if (!btn || btn.closest('.facet-group')) return
+    if (btn.closest('[data-slot="settings.general.item"]')) {
+      appearanceGestureUntil = Date.now() + 250
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', onDocumentClickCapture, true)
+  }
+
+  /** 监听宿主 theme/change：兼容回声保护、无关设置 adopt 重播保护、启动 adopt 以及自动配对跟随宿主明暗。 */
   function onThemeChange() {
     if (ownWrites > 0) return
     let snapshot
@@ -427,36 +551,66 @@ export function createController(ctx) {
     }
     const id = snapshot?.active?.id || ''
     const preference = snapshot?.preference
-    if (prefs.palette === 'auto') {
+    const target = getResolvedPalette()
+
+    if (target === 'auto') {
+      if (isBuiltinPreference(preference)) hostPreference = preference
       if (pendingHostEcho && preference === pendingHostEcho.preference) clearHostEcho()
       // 宿主在「跟随宿主」下切换明暗时刷新设置行强调色预览圆点。
       listeners.forEach(listener => listener())
       return
     }
-    if (id === prefs.palette || id === '') return
-    // 刚从「跟随宿主」快速切回 Facet 配色时，忽略本次 restoreHostPreference 产生的异步回声并补回 Facet 配色。
+    if (id === target || id === '') return
+
+    // 刚从「跟随宿主」快速切回 Facet 配色或配对切换后，忽略本次异步落盘回声并补回目标 Facet 配色。
     if (pendingHostEcho && preference === pendingHostEcho.preference && Date.now() <= pendingHostEcho.until) {
       clearHostEcho()
-      if (!pendingLayerSync) {
-        pendingLayerSync = true
-        queueMicrotask(() => {
-          pendingLayerSync = false
-          if (!disposed && prefs.palette !== 'auto' && activeId() !== prefs.palette) sync()
-        })
-      }
+      scheduleSync(true)
       return
     }
+
+    // 启动期宿主异步 adopt 持久化偏好：更新真实 hostPreference 并重申目标 Facet 配色。
+    if (!watchExternal) {
+      if (isBuiltinPreference(preference)) hostPreference = preference
+      if (prefs.autoPair !== 'off') {
+        const nextTarget = getResolvedPalette()
+        if (nextTarget && nextTarget !== 'auto') {
+          prefs.palette = nextTarget
+          writePrefs(prefs)
+        }
+      }
+      scheduleSync(true)
+      return
+    }
+
+    // 切换模型、推理档位、字号等无关设置会触发 /api/settings/describe -> ThemeRuntime.adopt()，
+    // 因第三方主题不落盘，宿主会以未变的 hostPreference 覆盖 active 主题；若非用户显式点击原生外观行，则自动补回 Facet 配色。
+    const fromAppearanceGesture = Date.now() <= appearanceGestureUntil
+    appearanceGestureUntil = 0
+    if (isBuiltinPreference(preference) && preference === hostPreference && !fromAppearanceGesture) {
+      scheduleSync(true)
+      return
+    }
+
+    // 开启「随系统自动配对」时，宿主原生外观切换浅/深/系统即同步切换对应明暗的配对预设。
+    if (prefs.autoPair !== 'off' && isBuiltinPreference(preference)) {
+      hostPreference = preference
+      const nextTarget = getResolvedPalette()
+      if (nextTarget && nextTarget !== 'auto') {
+        prefs.palette = nextTarget
+        writePrefs(prefs)
+        armHostEcho(preference)
+        scheduleSync(true)
+        return
+      }
+    }
+
     clearHostEcho()
     clearGlassStyle()
+    if (isBuiltinPreference(preference)) hostPreference = preference
     // 等当前快照完成派发，避免主题 presenter 用旧快照盖回已移除的 token。
-    if (!pendingLayerSync) {
-      pendingLayerSync = true
-      queueMicrotask(() => {
-        pendingLayerSync = false
-        if (!disposed && activeId() !== prefs.palette) syncLayer()
-      })
-    }
-    if (!watchExternal) return
+    scheduleSync(false)
+    prefs.autoPair = 'off'
     prefs.palette = 'auto'
     writePrefs(prefs)
     listeners.forEach(listener => listener())
@@ -467,15 +621,28 @@ export function createController(ctx) {
   return {
     get: () => ({ ...prefs }),
     getColorScheme,
+    getResolvedPalette,
+    isFacetActive,
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
     setPalette(id) {
+      prefs.autoPair = 'off'
       prefs.palette = id
       if (id === 'auto') {
         clearLayer()
         if (isFacet(activeId())) restoreHostPreference()
+      }
+      commit()
+    },
+    setAutoPair(mode) {
+      if (!AUTO_PAIR_MODES.includes(mode)) return
+      if (prefs.autoPair === mode) return
+      prefs.autoPair = mode
+      if (mode !== 'off') {
+        const resolved = resolvePairedTheme(mode, resolveHostScheme())
+        if (resolved) prefs.palette = resolved
       }
       commit()
     },
@@ -501,6 +668,16 @@ export function createController(ctx) {
       prefs.showPet = visible
       commit({ syncTheme: false })
     },
+    setPetPosition(position) {
+      if (!PET_POSITIONS.includes(position) || prefs.petPosition === position) return
+      prefs.petPosition = position
+      commit({ syncTheme: false })
+    },
+    setPetRoster(roster) {
+      if (!PET_ROSTERS.includes(roster) || prefs.petRoster === roster) return
+      prefs.petRoster = roster
+      commit({ syncTheme: false })
+    },
     setHeroSweep(enabled) {
       if (prefs.heroSweep === enabled) return
       prefs.heroSweep = enabled
@@ -521,6 +698,10 @@ export function createController(ctx) {
       disposed = true
       window.clearTimeout(reassert)
       clearHostEcho()
+      systemMedia?.removeEventListener?.('change', onSystemSchemeChange)
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('click', onDocumentClickCapture, true)
+      }
       themeDisposer()
       listeners.clear()
       clearLayer()
@@ -538,7 +719,8 @@ export function createFacetRow(React) {
   return function FacetRow({ controller, t }) {
     const [prefs, setPrefs] = React.useState(controller.get())
     React.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller])
-    const followsHost = prefs.palette === 'auto'
+    const resolvedPalette = controller.getResolvedPalette()
+    const followsHost = !controller.isFacetActive()
     const scheme = controller.getColorScheme()
 
     const palette = [{ id: 'auto', title: t('auto'), swatch: null }].concat(
@@ -584,7 +766,7 @@ export function createFacetRow(React) {
                 key: item.id,
                 type: 'button',
                 className: 'facet-swatch',
-                'aria-pressed': prefs.palette === item.id,
+                'aria-pressed': resolvedPalette === item.id,
                 title: item.title,
                 onClick: () => controller.setPalette(item.id),
               },
@@ -602,6 +784,27 @@ export function createFacetRow(React) {
                     React.createElement('i', { style: { background: item.swatch[1] } }),
                   ),
               React.createElement('span', null, item.title),
+            ),
+          ),
+        ),
+        React.createElement(
+          'div',
+          { className: 'facet-row' },
+          React.createElement('span', { className: 'facet-key', title: t('autoPair.aria') }, t('autoPair')),
+          React.createElement(
+            'div',
+            { className: 'facet-seg', role: 'group', 'aria-label': t('autoPair.aria') },
+            AUTO_PAIR_MODES.map(mode =>
+              React.createElement(
+                'button',
+                {
+                  key: mode,
+                  type: 'button',
+                  'aria-pressed': prefs.autoPair === mode,
+                  onClick: () => controller.setAutoPair(mode),
+                },
+                t(`autoPair.${mode}`),
+              ),
             ),
           ),
         ),
@@ -665,6 +868,50 @@ export function createFacetRow(React) {
                   onClick: () => controller.setGlass(id),
                 },
                 t(`glass.${id}`),
+              ),
+            ),
+          ),
+        ),
+        React.createElement(
+          'div',
+          { className: 'facet-row' },
+          React.createElement('span', { className: 'facet-key' }, t('pet.position')),
+          React.createElement(
+            'div',
+            { className: 'facet-seg', role: 'group', 'aria-label': t('pet.position') },
+            PET_POSITIONS.map(pos =>
+              React.createElement(
+                'button',
+                {
+                  key: pos,
+                  type: 'button',
+                  disabled: !prefs.showPet,
+                  'aria-pressed': prefs.petPosition === pos,
+                  onClick: () => controller.setPetPosition(pos),
+                },
+                t(`pet.pos.${pos}`),
+              ),
+            ),
+          ),
+        ),
+        React.createElement(
+          'div',
+          { className: 'facet-row' },
+          React.createElement('span', { className: 'facet-key' }, t('pet.roster')),
+          React.createElement(
+            'div',
+            { className: 'facet-seg', role: 'group', 'aria-label': t('pet.roster') },
+            PET_ROSTERS.map(roster =>
+              React.createElement(
+                'button',
+                {
+                  key: roster,
+                  type: 'button',
+                  disabled: !prefs.showPet || prefs.petPosition !== 'composer',
+                  'aria-pressed': prefs.petRoster === roster,
+                  onClick: () => controller.setPetRoster(roster),
+                },
+                t(`pet.roster.${roster}`),
               ),
             ),
           ),

@@ -1,6 +1,8 @@
+import { emitFacetEvent } from './bus.js'
+
 /** 试管与弹层样式随 dock 条目装卸。 */
 const VIAL_CSS = `
-.facet-vial{display:inline-flex;align-items:center;gap:5px;padding:1px 4px;border:0;border-radius:6px;background:transparent;font:inherit;color:var(--dsw-alias-label-tertiary);cursor:pointer}
+.facet-vial{display:inline-flex;align-items:center;gap:5px;padding:1px 4px;border:0;border-radius:var(--dsw-radius-xs,4px);background:transparent;font:inherit;color:var(--dsw-alias-label-tertiary);cursor:pointer}
 .facet-vial:hover,.facet-vial[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 .facet-vial:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .facet-vial-tube{display:block;flex:none;width:18px;height:29px;--facet-vial-edge:color-mix(in oklab,var(--dsw-alias-label-secondary,#64748b) 65%,#87b2ca)}
@@ -170,8 +172,21 @@ export function createVialCell(React, createPortal) {
     const rootRef = React.useRef(null)
     const panelRef = React.useRef(null)
 
+    const highAlertedRef = React.useRef(false)
+    React.useEffect(() => {
+      if (hasPressure && ratio > 0.76) {
+        if (!highAlertedRef.current) {
+          highAlertedRef.current = true
+          emitFacetEvent('vial-high', { ratio })
+        }
+      } else {
+        highAlertedRef.current = false
+      }
+    }, [hasPressure, ratio])
+
     React.useEffect(() => {
       if (!open) return undefined
+      emitFacetEvent('vial-opened', { ratio })
       const root = rootRef.current
       const position = () => {
         const rect = root.getBoundingClientRect()
