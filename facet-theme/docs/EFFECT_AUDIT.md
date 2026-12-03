@@ -151,13 +151,12 @@
 
 ---
 
-## D. 受宿主契约或洁净室边界主动放弃的项
+## D. 受宿主契约边界主动放弃的项
 
 | 能力类别 | 放弃原因与边界依据 |
 | --- | --- |
 | **CDP 调试端口注入、常驻后台守护进程（Daemon / LaunchAgent）、修改 `app.asar` 或桌面快捷方式** | 直接违反 `AGENTS.md` 硬性约束与 DSH Cordis 插件范式；所有能力必须以合法 Cordis client bundle 与声明式扩展点交付。 |
 | **强行遮蔽 `conversation.composer.bar` 以删除原生 `ContextMeter` 环或全局 `MutationObserver` 暴力改写宿主 DOM** | `NOTES.md` §三/§六已核实 `ContextMeter` 在 `InputBar.tsx` 硬编码渲染且无插槽；整块遮蔽重画输入栏的维护成本与宿主升级白屏风险远超视觉收益。 |
-| **300 Hz 持续光影渲染与 3D 元素周期表键盘** | 高帧率持续运行与独立 3D 工作台的 GPU 和维护开销较高。Facet 首页 WebGL2 扫光只在开场或互动期间循环渲染（见 A.8）。 |
+| **3D 元素周期表键盘重型子系统** | 独立 3D 工作台的体积载荷与维护开销较高，暂不纳入轻量外观套件。 |
 | **首页 Studio 仪表盘与 5 小时 / 周度双窗口配额池预测（`home-studio-panel` / `pulse-dashboard`）** | DSH 无官方配额池/跨实例进程血缘数据契约，且 `conversation.hero.frame` 并非全量首页替换工作台；强行抓取账单或本地数据库违背宿主隔离边界。 |
-| **跨领域重型子系统（Omni 流式文件检视台与侧栏浏览器、思考过程代理翻译器、自定义视频壁纸、独立 Chat 工作区、三级项目分区持久化、右键 `/btw`、多宠物理拖拽叠塔）** | DSH 宿主已自带部分对应模块（`sidebar-browser`、`sidebar-documentpreview`、`sidebar-files`、`sidebar-terminal`），其余属于独立业务插件范畴而非外观主题插件职责，且依赖侧车服务或深度 DOM 接管。 |
-| **直接复用 `obsidian-prism` 源码、CSS 选择器或像素美术帧数据** | 遵守 `NOTES.md` §五（方案 A 洁净室重写）：上游采用 `GPL-3.0-only` + `NOTICE` 强制署名与同源开源条款，本项目仅参考设计数值与交互思路，严禁复制上游源码与资产。 |
+| **跨领域重型子系统（Omni 流式文件检视台与侧栏浏览器、思考过程代理翻译器、自定义视频壁纸、独立 Chat 工作区、三级项目分区持久化、右键 `/btw`）** | DSH 宿主已自带部分对应模块（`sidebar-browser`、`sidebar-documentpreview`、`sidebar-files`、`sidebar-terminal`），其余属于独立业务插件范畴而非外观主题插件职责，且依赖侧车服务或深度 DOM 接管。 |
