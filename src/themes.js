@@ -4,8 +4,6 @@
  * 只注册 `--dsw-alias-*` / `--dsw-specific-*` 的 token 覆盖，其余继续继承宿主
  * 自带的 light / dark 基座样式表：`body[data-ds-dark-theme]` 由 colorScheme
  * 决定，与主题 id 无关，所以暗色主题只需声明与基座不同的那些值。
- *
- * 值全部是本插件自己的设计数据（颜色与尺度），没有复制任何上游代码。
  */
 
 /**
@@ -340,6 +338,18 @@ export const ACCENTS = [
     },
   },
 ]
+
+/** 系统深/浅自动配对预设：冷色系（黑曜 / 晶石）与暖色系（暖炭 / 雪石）。 */
+export const THEME_PAIRS = [
+  { id: 'cool', dark: 'facet-obsidian', light: 'facet-crystal' },
+  { id: 'warm', dark: 'facet-charcoal', light: 'facet-alabaster' },
+]
+
+export function resolvePairedTheme(pairId, scheme) {
+  const pair = THEME_PAIRS.find(item => item.id === pairId)
+  if (!pair) return null
+  return scheme === 'light' ? pair.light : pair.dark
+}
 
 /** 圆角尺度；'soft' 直接沿用宿主自带的六档（4/8/12/16/20/28）。 */
 export const RADII = [
