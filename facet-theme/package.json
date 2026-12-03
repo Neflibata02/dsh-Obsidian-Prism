@@ -3,7 +3,13 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "license": "GPL-3.0-only",
   "description": "Four dark/light palettes, switchable accents, squircle corners, a starfield reasoning slider, and session management for the DeepSeek Harness Web GUI.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neflibata02/dsh-Obsidian-Prism.git",
+    "directory": "facet-theme"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -15,6 +21,8 @@
     "session-manager.js",
     "client.js",
     "cordis.patch.yml",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
     "locale/*.json",
     "docs",
     "icon.svg"

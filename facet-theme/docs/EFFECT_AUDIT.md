@@ -1,5 +1,7 @@
 # Facet Theme (`@local/facet-theme` v0.2.0) 视觉与交互效果审计报告
 
+本文保留 2026 年 12 月 2 日的基线结果。当前的功能与验证记录见 [功能说明](DETAIL.md) 和 [技术笔记](NOTES.md)。
+
 - **审计分支**：`wt/effect-audit`（下文保留基线审计记录，A.8 记录后续首页扩展的验收）
 - **审计日期**：2026-12-02
 - **被测对象**：`@local/facet-theme` v0.2.0（`src/index.js`、`src/themes.js`、`src/glass.js`、`src/settings.js`、`src/vial.js`、`src/pet.js`、`src/reasoning.js` → `facet-theme/client.js`，`check-plugin-closure.mjs` 6/6 通过）

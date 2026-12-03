@@ -1,3 +1,10 @@
+/*!
+ * Adapted from Obsidian Prism prism-rim-canvas.js. Copyright (C) 2026 RMvdesi.
+ * Modified for DeepSeek Harness on 2026-12-03 by Obsidian Prism for DSH contributors.
+ * SPDX-License-Identifier: GPL-3.0-only
+ * https://github.com/RMvdesi/obsidian-prism
+ * See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+ */
 /**
  * 近场光标追光棱镜边框与 Studio 卡片镜面反射（适配自 upstream `prism-rim-canvas.js`）。
  *

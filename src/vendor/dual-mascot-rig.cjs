@@ -1,3 +1,10 @@
+/*!
+ * Obsidian Prism dual-mascot-rig.js. Copyright (C) 2026 RMvdesi.
+ * Modified for DeepSeek Harness on 2026-12-03 by Obsidian Prism for DSH contributors.
+ * SPDX-License-Identifier: GPL-3.0-only
+ * https://github.com/RMvdesi/obsidian-prism
+ * See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+ */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) {

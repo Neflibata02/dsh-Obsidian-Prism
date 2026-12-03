@@ -1,3 +1,10 @@
+/*!
+ * Obsidian Prism ripple-core.js. Copyright (C) 2026 RMvdesi.
+ * Modified for DeepSeek Harness on 2026-12-03 by Obsidian Prism for DSH contributors.
+ * SPDX-License-Identifier: GPL-3.0-only
+ * https://github.com/RMvdesi/obsidian-prism
+ * See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.__agCsRippleCore = factory();

@@ -7,7 +7,7 @@
 1. `facet-theme/docs/NOTES.md`（必读：宿主契约、已知缺陷、许可边界、启动崩溃教训、Slot 替换语义）
 2. `facet-theme/docs/DETAIL.md`
 3. `.agents/skills/dsh-plugin-development/SKILL.md` 及 `references/`
-4. 视觉/交互参考目录（只读）：`/Users/fu/Project/ObsidianPrismDSH/ref/obsidian-prism`
+4. 视觉与交互参考为 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)。本地有 `ref/obsidian-prism/` 时仅作只读参考。
 
 ## 硬性约束
 - **允许复用上游源码与美术资产**：取消洁净室重写限制，可直接复用与适配 `ref/obsidian-prism` 的源码、像素帧数据、物理模拟、着色器及多宠美术（注：`ref/obsidian-prism` 参考目录本身保持只读，不直接修改该目录）。

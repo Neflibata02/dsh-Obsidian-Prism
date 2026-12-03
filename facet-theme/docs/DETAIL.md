@@ -15,3 +15,5 @@ Facet 为 DeepSeek Harness 提供四套深浅配色、强调色、连续圆角�
 桌面端部署整合版前，请先移除独立的 `@local/session-manager` 插件，避免重复注册会话管理路由。整合版沿用已有的待删除记录。
 
 选择保存在浏览器本地：主题 id 进不了宿主内置的设置 schema（那里只认 light / dark / system），因此由本插件自己记住并在启动时重新应用。换浏览器或清空站点数据会回到默认。
+
+本插件于 2026 年 12 月 3 日将 RMvdesi 的 Obsidian Prism 波纹、近场追光与像素伙伴适配到 DeepSeek Harness。许可与署名见 [GPL-3.0-only](../LICENSE)、[NOTICE](../NOTICE) 和 [第三方许可](../THIRD_PARTY_NOTICES.md)。完整源码与构建脚本位于 [项目仓库](https://github.com/Neflibata02/dsh-Obsidian-Prism)。
