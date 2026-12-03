@@ -1,7 +1,6 @@
 {
-  "name": "@local/facet-theme",
-  "version": "0.2.0",
-  "private": true,
+  "name": "dsh-obsidian-prism",
+  "version": "0.5.1",
   "type": "module",
   "license": "GPL-3.0-only",
   "description": "Four dark/light palettes, switchable accents, squircle corners, a starfield reasoning slider, and session management for the DeepSeek Harness Web GUI.",

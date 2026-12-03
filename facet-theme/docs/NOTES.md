@@ -6,7 +6,7 @@
 
 ## 一、交付物
 
-`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），客户端源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 由 `facet-theme/index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
+`facet-theme/` 的公开包名为 `dsh-obsidian-prism`，从 **v0.5.1** 起替代本地包 `@local/facet-theme`。客户端源码在 `src/` 下，由 `npm run build` 使用 `esbuild` 打包为 `facet-theme/client.js`，加载 ID 取自插件清单。Host 由 `facet-theme/index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
 
 - v0.1 内容：4 套明暗配色（`ctx.theme.register`）+ 4 套强调色层 + 3 档圆角层 + 设置 → 通用里一行「皮肤」。
 - 当前功能包括：

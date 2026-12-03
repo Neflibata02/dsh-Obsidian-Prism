@@ -12,7 +12,7 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
-<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. v0.5.0 adds local session management.</sub>
+<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. The current package is dsh-obsidian-prism v0.5.1.</sub>
 
 </div>
 
@@ -73,13 +73,22 @@ node --check facet-theme/session-manager.js
 node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme
 ```
 
-Load the `facet-theme/` directory with the DSH plugin manager, or add a `link:` dependency for that directory in your DSH Profile and include `@local/facet-theme` in its plugin bundles. Restart or refresh DSH and open **Settings → General → Skin**.
+Add a `link:` dependency named `dsh-obsidian-prism` for the `facet-theme/` directory in your DSH Profile. Include `dsh-obsidian-prism` in `dsh.profile.bundles`. Restart or refresh DSH and open **Settings → General → Skin**.
 
 ### Pack for offline installation
 
-From the repository root, run `npm pack ./facet-theme` and install the resulting `local-facet-theme-*.tgz` into your DSH Profile.
+From the repository root, pack and install into the Web Profile.
 
-If your Profile already has the standalone `@local/session-manager` plugin, remove it before enabling the integrated version. The integrated plugin reads the existing pending-deletion file at `$DSH_HOME/session-manager/pending.json`.
+```bash
+npm pack ./facet-theme
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.5.1.tgz"
+```
+
+Manage the desktop Profile in the DeepSeek Harness desktop app. For an existing local link, follow the Profile instructions above.
+
+### Upgrade from the local package
+
+Remove `@local/facet-theme` from your DSH Profile before enabling `dsh-obsidian-prism`. If you maintain the Profile by hand, update both the dependency and `dsh.profile.bundles`. Remove the standalone `@local/session-manager` if installed so that only one plugin registers the session routes. The new package reads your existing browser preferences and the pending-deletion file at `$DSH_HOME/session-manager/pending.json`.
 
 To restore the DSH appearance, choose **Follow host** under **Settings → General → Skin**. You can disable or uninstall Facet in the plugin manager.
 

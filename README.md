@@ -11,13 +11,13 @@
 [**English**](./README.en.md) · [**功能说明**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记**](./facet-theme/docs/NOTES.md) · [**历史效果审计**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.5.0-3186ff?style=flat-square" alt="Version v0.5.0" />
-  <img src="https://img.shields.io/badge/Package-%40local%2Ffacet--theme-0f172a?style=flat-square" alt="Package @local/facet-theme" />
+  <img src="https://img.shields.io/badge/Version-v0.5.1-3186ff?style=flat-square" alt="Version v0.5.1" />
+  <img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" />
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.5.0</strong> 集成本地会话管理。可以从侧栏删除会话，在设置中管理已归档会话。</sub></p>
+<p><sub><strong>v0.5.1</strong> 使用新包名 <code>dsh-obsidian-prism</code>，包含侧栏会话删除和归档管理。</sub></p>
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -27,7 +27,7 @@
 
 > **非官方社区项目与商标免责声明 (Non-Affiliation Disclaimer)**
 >
-> **Obsidian Prism for DSH (`@local/facet-theme`) is an independent open-source community plugin and is not affiliated with or endorsed by DeepSeek.**
+> **Obsidian Prism for DSH (`dsh-obsidian-prism`) is an independent open-source community plugin and is not affiliated with or endorsed by DeepSeek.**
 > 本项目为独立的开源社区插件，与 DeepSeek 无任何隶属、赞助或官方背书关系；文中提及的 “DeepSeek” 与 “DeepSeek Harness (DSH)” 仅作兼容性说明用途。视觉语言、2D 流体色散引擎与像素伙伴系统借鉴并适配自 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)。
 
 ---
@@ -118,7 +118,7 @@
 <details>
 <summary><strong>技术细节：DSH 宿主契约、插槽拓扑、性能与零残留机制（点击展开）</strong></summary>
 
-`v0.5.0` 通过同一个 `@local/facet-theme` 插件包加载 Host 和 Client。Host 负责持久化和执行会话删除，Client 负责外观与会话管理界面。
+插件通过同一个 `dsh-obsidian-prism` 包加载 Host 和 Client。Host 负责持久化和执行会话删除，Client 负责外观与会话管理界面。
 
 - **声明式插槽拓扑（`src/index.js`）**：
   - `ctx.theme.register` / `ctx.theme.overrideTokens`：注册四套明暗主题与强调色/圆角/磨砂覆盖层；通过 `document.body` 的 `--dsw-*` token 通道下发，卸载自动还原。
@@ -136,7 +136,7 @@
   - 首页 2D 流体色散交互期满帧、平息后 `~30fps` 轻呼吸，20 秒无键鼠操作自动停帧为 `0fps`，页面隐藏或离开首页即时调用 `WEBGL_lose_context` 释放显存。
   - 近场追光边框空闲 1.8 秒自动缩回 `0×0`；像素伙伴日间 45 秒 / 深夜 30 秒无操作进入打盹并暂停动画循环；全模块响应 `prefers-reduced-motion` 与 `prefers-reduced-transparency`。
 - **单文件独立闭包与验证**：
-  - 通过 `esbuild`（`build.mjs`）将 `src/` 编译打包为独立客户端闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`），无运行时外部依赖；已通过 `node --check`、6 项 `check-plugin-closure.mjs` 检查及隔离 DSH `0.2.2-rc.5` Web 实机回归（控制台 0 报错/0 警告，热停用与卸载零残留）。
+  - `build.mjs` 通过 `esbuild` 将 `src/` 编译为独立闭包 `facet-theme/client.js`，以 `dsh-obsidian-prism` 注册到 `window.__ModuleLoader__`。语法、打包闭包与 DSH Web 测试覆盖启动、配色切换和卸载。
 
 </details>
 
@@ -164,20 +164,27 @@ node --check facet-theme/session-manager.js
 node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme
 ```
 
-构建完成后，将 `facet-theme/` 目录以本地链接方式接入你的 DSH Profile（例如桌面端 `~/.dsh/profiles/desktop/package.json` 中的 `link:/绝对路径/dsh-Obsidian-Prism/facet-theme` 并在插件 bundles 中启用 `@local/facet-theme`），或通过 DSH 插件管理器加载本地目录，重启或刷新 DSH。
+构建完成后，将 `facet-theme/` 目录以本地链接方式接入你的 DSH Profile（例如在桌面端 `~/.dsh/profiles/desktop/package.json` 加入 `dsh-obsidian-prism` 的 `link:/绝对路径/dsh-Obsidian-Prism/facet-theme` 依赖，并将 `dsh-obsidian-prism` 加入 `dsh.profile.bundles`），重启或刷新 DSH。
 
 ### 方式二：打包离线 `.tgz` 安装（适合独立 Profile 部署）
 
-在仓库根目录运行 `npm pack ./facet-theme`。
+在仓库根目录打包，并安装到 Web Profile。
 
-将生成的 `local-facet-theme-*.tgz` 安装到目标 DSH Profile（脱离源码仓库 `node_modules` 亦可独立运行），随后打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)** 即可开始定制。
+```bash
+npm pack ./facet-theme
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.5.1.tgz"
+```
 
-如果目标 DSH Profile 已安装独立的 `@local/session-manager`，请在启用 `v0.5.0` 前从该 Profile 移除它，以免重复注册会话管理路由。整合版会沿用 `$DSH_HOME/session-manager/pending.json` 中的待删除记录。
+桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
+
+### 从旧包升级
+
+在同一个 DSH Profile 中移除 `@local/facet-theme`，再启用 `dsh-obsidian-prism`。手动维护 Profile 时，同步更新依赖与 `dsh.profile.bundles`。如果还装有独立的 `@local/session-manager`，也请先移除它，以免两个插件注册同一组会话管理路由。新版继续读取浏览器里的皮肤偏好与 `$DSH_HOME/session-manager/pending.json` 中的待删除记录。
 
 ### 卸载与无损还原
 
 - **临时还原外观**：在 **设置 → 通用 → 皮肤** 中点击 **「跟随宿主」**，即可立即还原切换前记住的宿主原生明暗设置，无需刷新。
-- **彻底停用 / 卸载**：在 DSH 插件管理器中停用或卸载 `@local/facet-theme`，所有注册的主题、样式表、插槽与 DOM 属性都会随 Cordis 作用域自动清理，零残留。
+- **彻底停用 / 卸载**：在 DSH 插件管理器中停用或卸载 `dsh-obsidian-prism`，所有注册的主题、样式表、插槽与 DOM 属性都会随 Cordis 作用域自动清理。
 
 ---
 
@@ -215,7 +222,7 @@ ObsidianPrismDSH/
 ├── AGENTS.md                            # Agent 协作与宿主契约硬性约束
 ├── assets/screenshots/                  # 实机展示素材（hero-dark / palettes / slider / stage / companions.webp）
 ├── package.json / build.mjs             # esbuild 构建配置（产出独立闭包 client.js）
-├── facet-theme/                         # 可直接安装/打包的 DSH 插件交付目录 (@local/facet-theme)
+├── facet-theme/                         # DSH 插件包 dsh-obsidian-prism
 │   ├── package.json                     # 插件清单（dsh.bundle / dsh.client 声明）
 │   ├── cordis.patch.yml                 # Cordis bundle 挂载补丁
 │   ├── index.js                         # Host 入口，注入服务并挂载会话管理
