@@ -9766,6 +9766,7 @@ var STAGE_CSS = `
   width: 0;
   height: 0;
   z-index: 22;
+  visibility: hidden;
   pointer-events: none;
   overflow: visible;
   user-select: none;
@@ -9777,10 +9778,16 @@ var STAGE_CSS = `
   width: auto;
   height: 84px;
   z-index: 22;
-  visibility: visible;
   pointer-events: none;
   user-select: none;
   overflow: visible;
+}
+/* Keep sprite effects and hit areas out of the queue, including during a drag. */
+.facet-pet-overlay[data-facet-above-queue] {
+  clip-path: inset(-100vh -100vw 0);
+}
+.facet-pet-overlay[data-facet-above-queue] .facet-mascot-stage {
+  bottom: 6px;
 }
 .facet-mascot-stage .ag-v2-mascot-actor {
   position: absolute;
@@ -9961,39 +9968,63 @@ function createComposerMascotOverlay(React3) {
       const chatEl = overlayEl.closest('[data-conversation-region="chat"]');
       let disposed = false;
       let syncRaf = 0;
-      let observedCard = null;
       let observedScroller = null;
-      const getCard = () => chatEl?.querySelector("[data-composer-card]") || null;
+      let observedLayout = [];
+      const observeLayout = (...elements) => {
+        if (!ro) return;
+        const nextLayout = elements.filter(Boolean);
+        for (const element of observedLayout) {
+          if (!nextLayout.includes(element)) ro.unobserve(element);
+        }
+        for (const element of nextLayout) {
+          if (!observedLayout.includes(element)) ro.observe(element);
+        }
+        observedLayout = nextLayout;
+      };
       const alignToCard = () => {
         syncRaf = 0;
-        if (disposed || !overlayEl.isConnected) return;
-        const card = getCard();
+        if (disposed || !overlayEl.isConnected) return 0;
+        const card = chatEl?.querySelector("[data-composer-card]");
+        const seat = card?.closest("[data-composer-seat]");
+        const queue = seat?.querySelector("[data-queue-dock]");
+        const todo = queue && seat.querySelector('[data-testid="todo-panel"]');
+        observeLayout(seat, card, queue, todo);
         const parent = overlayEl.offsetParent;
         if (!card || !parent) {
           overlayEl.style.visibility = "hidden";
-          return;
+          return 0;
         }
         const cr = card.getBoundingClientRect();
-        const pr = parent.getBoundingClientRect();
         if (cr.width < 120 || cr.height < 24) {
           overlayEl.style.visibility = "hidden";
-          return;
+          return 0;
         }
+        const pr = parent.getBoundingClientRect();
+        const qr = queue?.getBoundingClientRect();
+        const aboveQueue = !!qr && qr.width > 0 && qr.height > 0;
+        let anchorTop = cr.top;
+        if (aboveQueue) {
+          anchorTop = Math.min(anchorTop, qr.top);
+          const tr = todo?.getBoundingClientRect();
+          if (tr && tr.width > 0 && tr.height > 0) anchorTop = Math.min(anchorTop, tr.top);
+        }
+        const nextReserve = measureHeroLeftReserve(chatEl, cr);
         overlayEl.style.visibility = "visible";
         overlayEl.style.left = `${(cr.left - pr.left).toFixed(1)}px`;
-        overlayEl.style.top = `${(cr.top - pr.top).toFixed(1)}px`;
+        overlayEl.style.top = `${(anchorTop - pr.top).toFixed(1)}px`;
         overlayEl.style.width = `${cr.width.toFixed(1)}px`;
-        const nextReserve = measureHeroLeftReserve(chatEl, cr);
+        overlayEl.toggleAttribute("data-facet-above-queue", aboveQueue);
         rigRef.current?.setState?.({ leftReserveWidth: nextReserve });
+        return nextReserve;
       };
       const scheduleAlign = () => {
         if (!disposed && !syncRaf) {
           syncRaf = window.requestAnimationFrame(alignToCard);
         }
       };
-      alignToCard();
-      const initialCard = getCard();
-      const initialReserve = initialCard ? measureHeroLeftReserve(chatEl, initialCard.getBoundingClientRect()) : 0;
+      const ro = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleAlign) : null;
+      if (chatEl) ro?.observe(chatEl);
+      const initialReserve = alignToCard();
       const rig = import_dual_mascot_rig.default.mountDualMascotStage(hostEl, {
         mascot: initialRef.current.roster || "quad",
         camp: initialRef.current.camp || "deepseek",
@@ -10003,23 +10034,6 @@ function createComposerMascotOverlay(React3) {
       });
       rigRef.current = rig;
       scheduleAlign();
-      let ro = null;
-      const bindCardObserver = () => {
-        if (!ro) return;
-        const card = getCard();
-        if (card && card !== observedCard) {
-          if (observedCard) ro.unobserve(observedCard);
-          observedCard = card;
-          ro.observe(card);
-        }
-      };
-      if (typeof ResizeObserver === "function") {
-        ro = new ResizeObserver(scheduleAlign);
-        if (chatEl) ro.observe(chatEl);
-        const seat = chatEl?.querySelector("[data-composer-seat]");
-        if (seat) ro.observe(seat);
-        bindCardObserver();
-      }
       const onScroll = () => scheduleAlign();
       const bindScroller = () => {
         const scroller = chatEl?.querySelector("[data-conversation-scroll]") || null;
@@ -10033,7 +10047,6 @@ function createComposerMascotOverlay(React3) {
       let mo = null;
       if (chatEl && typeof MutationObserver === "function") {
         mo = new MutationObserver(() => {
-          bindCardObserver();
           bindScroller();
           scheduleAlign();
         });
