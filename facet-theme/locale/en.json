@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Facet themes",
-    "description": "Four dark/light palettes with switchable accent and corner-radius layers.",
+    "description": "Four dark/light palettes with switchable accents, rounded corners, and a starfield reasoning slider.",
     "detail": "docs/DETAIL.md"
   }
 }

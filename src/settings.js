@@ -38,20 +38,9 @@ export const COPY = {
     'facet-charcoal': '暖炭',
     'facet-crystal': '晶石',
     'facet-alabaster': '雪石',
-    'vial.setting': '上下文水波试管',
-    'vial.label': '上下文已用',
-    'vial.title': '上下文明细',
-    'vial.used': '上下文已用',
-    'vial.system': '系统提示',
-    'vial.tools': '工具',
-    'vial.messages': '对话',
-    'vial.input': '输入',
-    'vial.cacheRead': '缓存读',
-    'vial.cacheWrite': '缓存写',
-    'vial.output': '输出',
-    'vial.cacheHit': '缓存命中',
-    'vial.total': '总用量',
-    'effort.label': '推理',
+    'effort.label': '推理等级',
+    'effort.default': '提供商默认',
+    'effort.error': '推理等级切换失败',
     'pet.label': '像素伙伴',
     'pet.roster': '伙伴阵容',
     'pet.roster.quad': '四宠同台',
@@ -118,20 +107,9 @@ export const COPY = {
     'facet-charcoal': 'Charcoal',
     'facet-crystal': 'Crystal',
     'facet-alabaster': 'Alabaster',
-    'vial.setting': 'Context wave vial',
-    'vial.label': 'Context used',
-    'vial.title': 'Context details',
-    'vial.used': 'Context used',
-    'vial.system': 'System prompt',
-    'vial.tools': 'Tools',
-    'vial.messages': 'Conversation',
-    'vial.input': 'Input',
-    'vial.cacheRead': 'Cache read',
-    'vial.cacheWrite': 'Cache write',
-    'vial.output': 'Output',
-    'vial.cacheHit': 'Cache hit',
-    'vial.total': 'Total',
-    'effort.label': 'Effort',
+    'effort.label': 'Reasoning level',
+    'effort.default': 'Provider default',
+    'effort.error': 'Could not change the reasoning level',
     'pet.label': 'Pixel companions',
     'pet.roster': 'Pet roster',
     'pet.roster.quad': 'Quad squad',
@@ -192,7 +170,7 @@ const ROW_CSS = [
   '.facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}',
   '.facet-seg button:hover:not(:disabled):not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}',
   '.facet-seg button:disabled{cursor:default;opacity:.5}',
-  '.facet-dock-switches{column-gap:20px}',
+  '.facet-switches{column-gap:20px}',
   '.facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}',
   '.facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}',
   '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
@@ -213,7 +191,6 @@ function readPrefs() {
     accent: 'auto',
     radius: 'soft',
     glass: 'standard',
-    vialEnabled: true,
     showPet: true,
     petRoster: 'quad',
     heroSweep: true,
@@ -224,13 +201,13 @@ function readPrefs() {
     const raw = window.localStorage.getItem(PREF_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw)
+    // Rebuild from supported fields so older preferences can be read as-is.
     return {
       palette: THEMES.some(theme => theme.id === parsed.palette) ? parsed.palette : fallback.palette,
       autoPair: AUTO_PAIR_MODES.includes(parsed.autoPair) ? parsed.autoPair : fallback.autoPair,
       accent: typeof parsed.accent === 'string' ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === 'string' ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
-      vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
       showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
       petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
       heroSweep: typeof parsed.heroSweep === 'boolean' ? parsed.heroSweep : fallback.heroSweep,
@@ -649,11 +626,6 @@ export function createController(ctx) {
       prefs.glass = id
       commit()
     },
-    setVialEnabled(enabled) {
-      if (prefs.vialEnabled === enabled) return
-      prefs.vialEnabled = enabled
-      commit({ syncTheme: false })
-    },
     setPetVisible(visible) {
       if (prefs.showPet === visible) return
       prefs.showPet = visible
@@ -725,7 +697,7 @@ export function createFacetRow(React) {
       RADII.find(item => item.id === 'round'),
     ].filter(Boolean).map(item => ({ id: item.id, title: item.title || t(item.id) }))
 
-    const dockSwitch = (label, checked, onClick) => React.createElement(
+    const featureSwitch = (label, checked, onClick) => React.createElement(
       'button',
       { type: 'button', className: 'facet-switch', role: 'switch', 'aria-checked': checked, onClick },
       t(label),
@@ -882,11 +854,10 @@ export function createFacetRow(React) {
         ),
         React.createElement(
           'div',
-          { className: 'facet-row facet-dock-switches' },
-          dockSwitch('vial.setting', prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
-          dockSwitch('pet.label', prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
-          dockSwitch('heroSweep.label', prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
-          dockSwitch('heatmap.setting', prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
+          { className: 'facet-row facet-switches' },
+          featureSwitch('pet.label', prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
+          featureSwitch('heroSweep.label', prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
+          featureSwitch('heatmap.setting', prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
         ),
       ),
     )

@@ -51,7 +51,7 @@ var require_dual_mascot_rig = __commonJS({
       const PX = 3;
       const TICK = 100;
       const { max, min, round, abs, floor, random, sin, cos, PI } = Math;
-      const clamp2 = (v, lo, hi) => max(lo, min(hi, v));
+      const clamp3 = (v, lo, hi) => max(lo, min(hi, v));
       const isFin = Number.isFinite;
       const isFn = (v) => typeof v === "function";
       const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -488,7 +488,7 @@ var require_dual_mascot_rig = __commonJS({
           return top + targetOf(rowMap, src, H) - (minY + src);
         };
         const shiftX = (x) => {
-          const src = clamp2(x - minX, 0, W - 1);
+          const src = clamp3(x - minX, 0, W - 1);
           return left + targetOf(colMap, src, W) - (minX + src);
         };
         return { layer: { rows, ox: left, oy: top }, shiftX, shiftY };
@@ -990,7 +990,7 @@ var require_dual_mascot_rig = __commonJS({
           if (!mc || mc.act) continue;
           if (!isFin(mc.px)) mc.px = isFin(mc.x) ? mc.x : minX;
           if ((mc.bumpUntilTick || -1) > nowTick) {
-            mc.px = clamp2(mc.px, minX, maxX);
+            mc.px = clamp3(mc.px, minX, maxX);
             continue;
           }
           const spd = isFin(mc.speed) ? mc.speed : 1;
@@ -1020,7 +1020,7 @@ var require_dual_mascot_rig = __commonJS({
             const sameDirChase = dA === dB && abs(dx) >= 4;
             if (!headOn && !sameDirChase) continue;
             const doPass = (vaulter, yielded) => {
-              vaulter.px = clamp2(vaulter.px + vaulter.dir * 8, minX, maxX);
+              vaulter.px = clamp3(vaulter.px + vaulter.dir * 8, minX, maxX);
               vaulter.passHopUntilTick = nowTick + 4;
               yielded.blinkAt = nowTick;
               a.cooldownTick = b.cooldownTick = nowTick + 9;
@@ -1031,8 +1031,8 @@ var require_dual_mascot_rig = __commonJS({
               const count = pairCounts.get(pairKey) || 0;
               pairCounts.set(pairKey, count + 1);
               if (count % 2 === 0) {
-                a.px = clamp2(a.px - sign * 3, minX, maxX);
-                b.px = clamp2(b.px + sign * 3, minX, maxX);
+                a.px = clamp3(a.px - sign * 3, minX, maxX);
+                b.px = clamp3(b.px + sign * 3, minX, maxX);
                 a.dir = -sign;
                 b.dir = sign;
                 a.bumpUntilTick = b.bumpUntilTick = nowTick + 3;
@@ -1091,14 +1091,14 @@ var require_dual_mascot_rig = __commonJS({
           g = g * 0.68 + 22 * 0.14;
           b = b * 0.72 + 40 * 0.14;
         }
-        const hex = (v) => clamp2(round(v), 0, 255).toString(16).padStart(2, "0");
+        const hex = (v) => clamp3(round(v), 0, 255).toString(16).padStart(2, "0");
         const out = `#${hex(r)}${hex(g)}${hex(b)}`;
         if (cacheable) CHROMA_CACHE[cKey] = out;
         return out;
       }
       function resolveGroundSeparation(bodies, stageMinX = 12, stageMaxX = 708, minGap = 6) {
         const clampB = (b) => {
-          if (!b.locked) b.cx = clamp2(b.cx, stageMinX + b.halfW, stageMaxX - b.halfW);
+          if (!b.locked) b.cx = clamp3(b.cx, stageMinX + b.halfW, stageMaxX - b.halfW);
         };
         if (!Array.isArray(bodies) || bodies.length < 2) {
           if (Array.isArray(bodies) && bodies.length === 1) clampB(bodies[0]);
@@ -1206,7 +1206,7 @@ var require_dual_mascot_rig = __commonJS({
         const counts = { c: 0, k: 0, d: 0, w: 0 };
         let rem = MASCOT_MAX_TOTAL;
         for (const sp of MASCOT_SPECIES_ORDER) {
-          const n = clamp2(Number(src[sp]) > 0 ? 1 : 0, 0, min(MASCOT_MAX_PER_SPECIES, rem));
+          const n = clamp3(Number(src[sp]) > 0 ? 1 : 0, 0, min(MASCOT_MAX_PER_SPECIES, rem));
           counts[sp] = n;
           rem -= n;
         }
@@ -1642,7 +1642,7 @@ var require_dual_mascot_rig = __commonJS({
           if (save && a._habK === k && a._habL) return a._habL;
           const dxH = cx - max(24, sw - 40), dist = max(0, 1 - abs(dxH) / 240), vert = max(0, 1 - abs(fy) / 56);
           const str = dist * (0.45 + 0.55 * dist) * vert * (dk ? 1 : 0.55), lv = round(str * 10);
-          const res = { lv, dir: lv > 0 ? clamp2(round(-dxH / 42), -2, 2) : 0, tone: tn, dark: dk, strength: round(str * 100) / 100 };
+          const res = { lv, dir: lv > 0 ? clamp3(round(-dxH / 42), -2, 2) : 0, tone: tn, dark: dk, strength: round(str * 100) / 100 };
           if (save) {
             a._habK = k;
             a._habL = res;
@@ -1869,7 +1869,7 @@ var require_dual_mascot_rig = __commonJS({
           a.sideEdgeOffset = 0;
           a.sideEdgeDirectUntil = 0;
           if (dist >= 28 && !reducedMotion && !findDirectRider(a.id)) {
-            const vy0 = -clamp2(4.4 + dist / 220, 4.6, 8.2);
+            const vy0 = -clamp3(4.4 + dist / 220, 4.6, 8.2);
             let svy = vy0, sy = 0, sb = 0, sGain = 0, sMul = 1;
             for (let t = 0; t < 160; t++) {
               svy = (svy + 0.44) * 0.988;
@@ -1897,7 +1897,7 @@ var require_dual_mascot_rig = __commonJS({
           const { minAx, maxAx } = actorBoundsX(max(readStageWidth(), cachedHostWidth));
           let capX = maxAx;
           return activeMainActors().filter((a) => freeMain(a) && a.sideEdgeSnap && a.sidePushOriginX != null).sort((u, v) => v.sidePushOriginX - u.sidePushOriginX).map((a) => {
-            const tx = clamp2(capX, minAx, a.sidePushOriginX);
+            const tx = clamp3(capX, minAx, a.sidePushOriginX);
             capX = max(minAx, tx - 56);
             return { a, tx };
           });
@@ -1933,7 +1933,7 @@ var require_dual_mascot_rig = __commonJS({
               if (a.x > capX) {
                 a.x = capX;
                 capX = max(minAx, capX - 1);
-              } else capX = clamp2(a.x - 1, minAx, capX);
+              } else capX = clamp3(a.x - 1, minAx, capX);
             }
             enforceGroundSeparation();
             for (let i = 0; i < mains.length; i++) {
@@ -1960,7 +1960,7 @@ var require_dual_mascot_rig = __commonJS({
               a.sidePushOriginX = null;
               continue;
             }
-            const tx = clamp2(nextMaxX - off, minAx, a.sidePushOriginX);
+            const tx = clamp3(nextMaxX - off, minAx, a.sidePushOriginX);
             if (resizingNow) {
               clearReboundTm();
               a.sideEdgeDirectUntil = now + 220;
@@ -2048,11 +2048,11 @@ var require_dual_mascot_rig = __commonJS({
         };
         const clampActorX = (x) => {
           const b = entBounds(false);
-          return clamp2(x, b.lo, b.hi);
+          return clamp3(x, b.lo, b.hi);
         };
         const entCx = (ent) => isMiniEnt(ent) ? 12 + (isFin(ent.px) ? ent.px : ent.x) + 20 : ent.x + 48;
         const setCx = (ent, cx) => {
-          const { minX, maxX } = stageBoundsX(), hw = entHalfW(ent), c = clamp2(cx, minX + hw, maxX - hw);
+          const { minX, maxX } = stageBoundsX(), hw = entHalfW(ent), c = clamp3(cx, minX + hw, maxX - hw);
           if (isMiniEnt(ent)) {
             ent.px = c - 32;
             ent.lastX = round(ent.px);
@@ -2186,7 +2186,7 @@ var require_dual_mascot_rig = __commonJS({
           const { minPx, maxPx } = crabBoundsPx();
           for (const m of miniCrabs) if (!m.dragging && !m.stackedOn && !m.act && !m.leap) {
             const c = isFin(m.px) ? m.px : m.x;
-            if (c < minPx || c > maxPx) m.px = m.lastX = round(clamp2(c, minPx, maxPx));
+            if (c < minPx || c > maxPx) m.px = m.lastX = round(clamp3(c, minPx, maxPx));
           }
         };
         const getRestPositions = () => {
@@ -2473,7 +2473,7 @@ var require_dual_mascot_rig = __commonJS({
         const crabHostCenter = (mc) => 12 + mc.lastX + 20;
         const crabSafeX = (x) => {
           const { minPx, maxPx } = crabBoundsPx();
-          return clamp2(round(x), minPx, maxPx);
+          return clamp3(round(x), minPx, maxPx);
         };
         const crabMaxX = () => crabBoundsPx().maxPx;
         const nearestFreeCrab = (hx) => miniCrabs.filter((mc) => !mc.act || tickIdx - mc.act.start < 0).sort((m1, m2) => abs(crabHostCenter(m1) - hx) - abs(crabHostCenter(m2) - hx))[0] || null;
@@ -2508,7 +2508,7 @@ var require_dual_mascot_rig = __commonJS({
           const mc = nearestFreeCrab(hero.x + 48);
           if (!mc) return false;
           const x0 = crabSafeX(mc.lastX), crabLeft = x0 + 32 < hero.x + 48, tx = crabSafeX(crabLeft ? hero.x - 26 : hero.x + 58), heroDir = crabLeft ? -1 : 1;
-          const dist = abs(tx - x0), approach = clamp2(round(dist / 7), 3, 36), flee = clamp2(round(dist / 10), 4, 28);
+          const dist = abs(tx - x0), approach = clamp3(round(dist / 7), 3, 36), flee = clamp3(round(dist / 10), 4, 28);
           mc.act = {
             type: "chase",
             start: tickIdx + 1,
@@ -2630,7 +2630,7 @@ var require_dual_mascot_rig = __commonJS({
           if (!rim.on || !a) return [0, 0];
           const dx = entCx(a) - rim.x, fy = a.stackedOn ? footYOf(a) : a.y || 0;
           const lv = round(rim.s * max(0, 1 - abs(dx) / 240) * max(0, 1 - abs(fy) / 48) * 5);
-          return [lv, lv > 0 ? clamp2(round(-dx / 75), -2, 2) : 0];
+          return [lv, lv > 0 ? clamp3(round(-dx / 75), -2, 2) : 0];
         };
         const renderAllFrames = (now = nowMs()) => {
           if (isVramSleepState()) {
@@ -2915,9 +2915,9 @@ var require_dual_mascot_rig = __commonJS({
               } else if (actPos) {
                 targetX = actPos.x;
                 targetY = actPos.y;
-                if (actPos.y === 0) mc.px = mc.lastX = clamp2(actPos.x, crabMinX, crabMaxPx);
+                if (actPos.y === 0) mc.px = mc.lastX = clamp3(actPos.x, crabMinX, crabMaxPx);
               } else {
-                const rawX = mc.dragging ? mc.px : clamp2(moving ? mc.px : mc.px ?? mc.x, crabMinX, crabMaxPx);
+                const rawX = mc.dragging ? mc.px : clamp3(moving ? mc.px : mc.px ?? mc.x, crabMinX, crabMaxPx);
                 targetX = snapCoord(rawX, mcDirect);
                 targetY = snapCoord((mc.y || 0) + (yieldMode === "peek" && !mc.dragging && !mc.stackedOn && !mc.leap ? MINI_PEEK_Y : 0), mcDirect);
                 mc.lastX = round(targetX);
@@ -3477,7 +3477,7 @@ var require_dual_mascot_rig = __commonJS({
           const mini = isMiniEnt(ent), flightId = ent.flying += 1;
           const hasReboundTarget = !mini && typeof bopts.reboundTargetX === "number" && isFin(bopts.reboundTargetX);
           const vLim = mini ? 14 : 18, maxVx = hasReboundTarget ? 64 : vLim;
-          let vx = clamp2(vx0, -maxVx, maxVx), vy = clamp2(vy0, -vLim, vLim), bounces = 0, scattered = false;
+          let vx = clamp3(vx0, -maxVx, maxVx), vy = clamp3(vy0, -vLim, vLim), bounces = 0, scattered = false;
           rstEnt(ent, { keepFly: true, keepVel: true, keepBallistic: true });
           ent.ballisticActive = true;
           if (!mini) {
@@ -3495,7 +3495,7 @@ var require_dual_mascot_rig = __commonJS({
             if (isDocHidden() || isHostSleeping() || parked) {
               if (hasReboundTarget) {
                 const { minAx, maxAx } = actorBoundsX();
-                ent.x = clamp2(bopts.reboundTargetX, minAx, maxAx);
+                ent.x = clamp3(bopts.reboundTargetX, minAx, maxAx);
               }
               if (!mini) ent.reboundNoBump = false;
               rstEnt(ent, { keepFly: true });
@@ -3529,7 +3529,7 @@ var require_dual_mascot_rig = __commonJS({
               ent.x += vx * k;
               ent.y += vy * k;
               if (hasReboundTarget) {
-                const targetX = clamp2(bopts.reboundTargetX, mainMinX, mainMaxX);
+                const targetX = clamp3(bopts.reboundTargetX, mainMinX, mainMaxX);
                 if (vx >= 0 && ent.x > targetX || vx < 0 && ent.x < targetX) {
                   ent.x = targetX;
                   vx = 0;
@@ -3561,7 +3561,7 @@ var require_dual_mascot_rig = __commonJS({
                   ent.sym = "sweat";
                   ent.symUntil = now + 750;
                   startClip(other, "wow", 800, { sym: "bang", face: sign < 0 ? "left" : "right" });
-                  startEntityBallistic(other, clamp2(incomingVx * 0.62 || -sign * 2.6, -7.2, 7.2), -2.7);
+                  startEntityBallistic(other, clamp3(incomingVx * 0.62 || -sign * 2.6, -7.2, 7.2), -2.7);
                   recordInteraction("ballisticBump", `${ent.id}->${other.id}`, now);
                   renderAllFrames(now);
                   break;
@@ -3581,7 +3581,7 @@ var require_dual_mascot_rig = __commonJS({
                 if (!mini) playSeq(ent, [["flat", 1, 2, 0]]);
               } else {
                 const impact = abs(vy);
-                if (hasReboundTarget) ent.x = clamp2(bopts.reboundTargetX, mainMinX, mainMaxX);
+                if (hasReboundTarget) ent.x = clamp3(bopts.reboundTargetX, mainMinX, mainMaxX);
                 if (!mini) ent.reboundNoBump = false;
                 rstEnt(ent, { keepFly: true });
                 if (!mini) {
@@ -3599,7 +3599,7 @@ var require_dual_mascot_rig = __commonJS({
                 return;
               }
             }
-            ent.rot = clamp2(-vx * 0.65, -14, 14);
+            ent.rot = clamp3(-vx * 0.65, -14, 14);
             ent.vx = vx;
             ent.vy = vy;
             syncStack();
@@ -3770,20 +3770,20 @@ var require_dual_mascot_rig = __commonJS({
             const now = nowMs(), dt = max(4, now - lastMoveT);
             ent.vx = ent.vx * 0.4 + (evt.clientX - lastMoveX) / dt * 16 * 0.6;
             ent.vy = ent.vy * 0.4 + (evt.clientY - lastMoveY) / dt * 16 * 0.6;
-            ent.rot = clamp2(-ent.vx * 0.7, -14, 14);
+            ent.rot = clamp3(-ent.vx * 0.7, -14, 14);
             lastMoveX = evt.clientX;
             lastMoveY = evt.clientY;
             lastMoveT = now;
-            const nextY = clamp2(startY + dyTotal, -180, 0);
+            const nextY = clamp3(startY + dyTotal, -180, 0);
             if (mini) {
-              const nextPx = clamp2(startX + dxTotal, cachedA, cachedB) - 32;
+              const nextPx = clamp3(startX + dxTotal, cachedA, cachedB) - 32;
               ent.px = nextPx;
               ent.lastX = round(nextPx);
               ent.y = nextY;
               applyMiniTransform(ent, snapCoord(nextPx, true), snapCoord(nextY, true), "39", ent.rot);
             } else {
               const { minAx, maxAx } = actorBoundsX(cachedA);
-              ent.x = clamp2(startX + dxTotal, minAx, maxAx);
+              ent.x = clamp3(startX + dxTotal, minAx, maxAx);
               ent.y = nextY;
               applyActorTransform(ent, now);
             }
@@ -4264,7 +4264,6 @@ var require_dual_mascot_rig = __commonJS({
           }
           mains.forEach((a) => hop(a, "jiggle"));
         };
-        let lastVialWarnAt = 0;
         const SLASH_HANDLERS = {
           plan(workers, partners, fP) {
             for (const w of workers) startClip(w, "slashPlan", 2600);
@@ -4366,24 +4365,6 @@ var require_dual_mascot_rig = __commonJS({
             }
             recordInteraction("effort-tier:" + tier, workers[0].id, nowMs());
           },
-          "vial-high"() {
-            const wallNow = Date.now(), mains = activeMainActors();
-            if (wallNow - lastVialWarnAt < 6e5 || !mains.length) return;
-            lastVialWarnAt = wallNow;
-            const leftPet = mains.reduce((best, cur) => cur.x < best.x ? cur : best, mains[0]);
-            if (leftPet.dragging || leftPet.stackedOn) return;
-            const origX = leftPet.x;
-            if (!reducedMotion) leftPet.x = clampActorX(16);
-            startClip(leftPet, "worry", 2200, { face: "left", mirror: true, sym: "sweat" });
-            recordInteraction("vial-high", leftPet.id, nowMs());
-            later(2300, () => {
-              if (!disposed && actors[leftPet.id] === leftPet && !leftPet.dragging && !leftPet.stackedOn) {
-                leftPet.x = clampActorX(origX);
-                resetHomePositions(true);
-                renderAllFrames();
-              }
-            });
-          },
           "aura-complete"() {
             const now = nowMs(), mains = activeMainActors();
             if (!mains.length) {
@@ -4408,10 +4389,6 @@ var require_dual_mascot_rig = __commonJS({
           "model-shift"() {
             chromaGates.tuned = true;
             for (const w of workingActors()) gaze(w, "left", 800, true, "spark");
-          },
-          "vial-opened"() {
-            chromaGates.tuned = true;
-            activeMainActors().forEach((a) => gaze(a, "left", 820, false, "spark"));
           },
           "code-copied"() {
             chromaGates.forged = true;
@@ -4770,10 +4747,6 @@ var require_dual_mascot_rig = __commonJS({
               },
               feedCoffee: () => {
                 if (leader) feedActor(leader, "coffee");
-              },
-              vialHigh: () => {
-                lastVialWarnAt = 0;
-                NOTIFY["vial-high"]({});
               },
               auraComplete: () => NOTIFY["aura-complete"]({}),
               effortHigh: () => NOTIFY["effort-tier"]({ tier: "xhigh" })
@@ -8183,20 +8156,9 @@ var COPY = {
     "facet-charcoal": "暖炭",
     "facet-crystal": "晶石",
     "facet-alabaster": "雪石",
-    "vial.setting": "上下文水波试管",
-    "vial.label": "上下文已用",
-    "vial.title": "上下文明细",
-    "vial.used": "上下文已用",
-    "vial.system": "系统提示",
-    "vial.tools": "工具",
-    "vial.messages": "对话",
-    "vial.input": "输入",
-    "vial.cacheRead": "缓存读",
-    "vial.cacheWrite": "缓存写",
-    "vial.output": "输出",
-    "vial.cacheHit": "缓存命中",
-    "vial.total": "总用量",
-    "effort.label": "推理",
+    "effort.label": "推理等级",
+    "effort.default": "提供商默认",
+    "effort.error": "推理等级切换失败",
     "pet.label": "像素伙伴",
     "pet.roster": "伙伴阵容",
     "pet.roster.quad": "四宠同台",
@@ -8263,20 +8225,9 @@ var COPY = {
     "facet-charcoal": "Charcoal",
     "facet-crystal": "Crystal",
     "facet-alabaster": "Alabaster",
-    "vial.setting": "Context wave vial",
-    "vial.label": "Context used",
-    "vial.title": "Context details",
-    "vial.used": "Context used",
-    "vial.system": "System prompt",
-    "vial.tools": "Tools",
-    "vial.messages": "Conversation",
-    "vial.input": "Input",
-    "vial.cacheRead": "Cache read",
-    "vial.cacheWrite": "Cache write",
-    "vial.output": "Output",
-    "vial.cacheHit": "Cache hit",
-    "vial.total": "Total",
-    "effort.label": "Effort",
+    "effort.label": "Reasoning level",
+    "effort.default": "Provider default",
+    "effort.error": "Could not change the reasoning level",
     "pet.label": "Pixel companions",
     "pet.roster": "Pet roster",
     "pet.roster.quad": "Quad squad",
@@ -8336,7 +8287,7 @@ var ROW_CSS = [
   ".facet-seg button[aria-pressed=true]{background:var(--dsw-alias-bg-module-platform)}",
   ".facet-seg button:hover:not(:disabled):not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}",
   ".facet-seg button:disabled{cursor:default;opacity:.5}",
-  ".facet-dock-switches{column-gap:20px}",
+  ".facet-switches{column-gap:20px}",
   ".facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}",
   ".facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}",
   '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
@@ -8352,7 +8303,6 @@ function readPrefs() {
     accent: "auto",
     radius: "soft",
     glass: "standard",
-    vialEnabled: true,
     showPet: true,
     petRoster: "quad",
     heroSweep: true,
@@ -8369,7 +8319,6 @@ function readPrefs() {
       accent: typeof parsed.accent === "string" ? parsed.accent : fallback.accent,
       radius: typeof parsed.radius === "string" ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
-      vialEnabled: typeof parsed.vialEnabled === "boolean" ? parsed.vialEnabled : fallback.vialEnabled,
       showPet: typeof parsed.showPet === "boolean" ? parsed.showPet : fallback.showPet,
       petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
       heroSweep: typeof parsed.heroSweep === "boolean" ? parsed.heroSweep : fallback.heroSweep,
@@ -8700,11 +8649,6 @@ function createController(ctx) {
       prefs.glass = id;
       commit();
     },
-    setVialEnabled(enabled) {
-      if (prefs.vialEnabled === enabled) return;
-      prefs.vialEnabled = enabled;
-      commit({ syncTheme: false });
-    },
     setPetVisible(visible) {
       if (prefs.showPet === visible) return;
       prefs.showPet = visible;
@@ -8768,7 +8712,7 @@ function createFacetRow(React2) {
       { id: "soft", title: t("soft") },
       RADII.find((item) => item.id === "round")
     ].filter(Boolean).map((item) => ({ id: item.id, title: item.title || t(item.id) }));
-    const dockSwitch = (label, checked, onClick) => React2.createElement(
+    const featureSwitch = (label, checked, onClick) => React2.createElement(
       "button",
       { type: "button", className: "facet-switch", role: "switch", "aria-checked": checked, onClick },
       t(label),
@@ -8920,11 +8864,10 @@ function createFacetRow(React2) {
         ),
         React2.createElement(
           "div",
-          { className: "facet-row facet-dock-switches" },
-          dockSwitch("vial.setting", prefs.vialEnabled, () => controller.setVialEnabled(!controller.get().vialEnabled)),
-          dockSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
-          dockSwitch("heroSweep.label", prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
-          dockSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap))
+          { className: "facet-row facet-switches" },
+          featureSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
+          featureSwitch("heroSweep.label", prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
+          featureSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap))
         )
       )
     );
@@ -8956,480 +8899,432 @@ function onFacetEvent(name, listener) {
   };
 }
 
-// src/vial.js
-var VIAL_CSS = `
-.facet-vial{display:inline-flex;align-items:center;gap:5px;padding:1px 4px;border:0;border-radius:var(--dsw-radius-xs,4px);background:transparent;font:inherit;color:var(--dsw-alias-label-tertiary);cursor:pointer}
-.facet-vial:hover,.facet-vial[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
-.facet-vial:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.facet-vial-tube{display:block;flex:none;width:18px;height:29px;--facet-vial-edge:color-mix(in oklab,var(--dsw-alias-label-secondary,#64748b) 65%,#87b2ca)}
-.facet-vial-level{transition:transform .38s cubic-bezier(.2,.75,.25,1),opacity .22s ease}
-.facet-vial-dye stop{transition:stop-color .38s ease}
-.facet-vial-front-wave{animation:facet-vial-current 3.4s linear infinite}
-.facet-vial-back-wave{transform:translateX(-7px);transition:fill .38s ease;animation:facet-vial-current 5.8s linear infinite reverse;animation-delay:-1.15s}
-@keyframes facet-vial-current{from{transform:translateX(0)}to{transform:translateX(-20px)}}
-.facet-vial-bubble{animation:facet-vial-rise 4.6s ease-in-out infinite}
-.facet-vial-bubble+ .facet-vial-bubble{animation-duration:5.7s;animation-delay:-2.6s}
-@keyframes facet-vial-rise{0%{transform:translateY(0);opacity:0}35%{opacity:.65}75%{opacity:.25}100%{transform:translateY(-6px);opacity:0}}
-@media(prefers-reduced-motion:reduce){
-  .facet-vial-front-wave,.facet-vial-back-wave,.facet-vial-bubble{animation:none}
-  .facet-vial-level,.facet-vial-dye stop,.facet-vial-back-wave{transition:none}
-}
-.facet-vial-label,.facet-vial-fallback{font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
-.facet-vial-fallback{padding:2px 5px}
-.facet-vial-panel{position:fixed;z-index:2147483000;width:min(248px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay));backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent,0 10px 28px rgba(0,0,0,.24));font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
-.facet-vial-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.facet-vial-pct{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
-.facet-vial-fig{font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;margin-top:2px}
-.facet-vial-rows{margin-top:8px}
-.facet-vial-band{display:flex;overflow:hidden;height:3px;margin:7px 0 4px;border-radius:999px}
-.facet-vial-band span{flex-basis:0}
-.facet-vial-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
-.facet-vial-k{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary)}
-.facet-vial-v{font-variant-numeric:tabular-nums}
-.facet-vial-swatch{display:inline-block;width:8px;height:8px;border-radius:2px}
-.facet-vial-rule{height:.5px;background:var(--dsw-alias-border-l2);margin:7px 0}
-`;
-var SHELL = "M7 1.5H15.5Q19.5 1.5 19.5 5.4V28.6C19.5 33.6 16.4 36.6 11.3 36.6S3 33.6 3 28.6V5.4Q3 1.5 7 1.5Z";
-var CHAMBER = "M7 3.4H15.5Q17.7 3.4 17.7 5.8V28.5C17.7 32.6 15.1 34.9 11.3 34.9S4.8 32.6 4.8 28.5V5.8Q4.8 3.4 7 3.4Z";
-var COOL = "color-mix(in oklab,#11bddd 70%,var(--dsw-alias-brand-primary,#3187e8))";
-var PRESSURE_COLORS = [
-  [0, COOL],
-  [0.5, "#8656e5"],
-  [0.74, "#e7a12d"],
-  [1, "#ef635f"]
+// src/reasoning.js
+var THUMB_INSET = 15;
+var PALETTE = [
+  ["#3bcce8", "#075776", "#88dafa"],
+  ["#5199fa", "#214ca4", "#a0c8ff"],
+  ["#8264fa", "#5433ad", "#cabbff"],
+  ["#f491f4", "#82287f", "#f8c2ff"]
 ];
-function liquidColor(ratio) {
-  const upperIndex = PRESSURE_COLORS.findIndex(([level]) => ratio <= level);
-  if (upperIndex === 0) return COOL;
-  const [lowerLevel, lowerColor] = PRESSURE_COLORS[upperIndex - 1];
-  const [upperLevel, upperColor] = PRESSURE_COLORS[upperIndex];
-  const share = (100 * (ratio - lowerLevel) / (upperLevel - lowerLevel)).toFixed(2);
-  return `color-mix(in oklab,${upperColor} ${share}%,${lowerColor})`;
-}
-function waveCurve(amplitude) {
-  const tangent = (amplitude * Math.PI / 6).toFixed(2);
-  let curve = "M-20 0";
-  for (let x = -20; x < 40; x += 20) {
-    curve += `C${x + 5 / 3} -${tangent} ${x + 10 / 3} -${amplitude} ${x + 5} -${amplitude}`;
-    curve += `S${x + 25 / 3} -${tangent} ${x + 10} 0`;
-    curve += `S${x + 40 / 3} ${amplitude} ${x + 15} ${amplitude}`;
-    curve += `S${x + 55 / 3} ${tangent} ${x + 20} 0`;
-  }
-  return curve;
-}
-var FRONT_WAVE = waveCurve(1.35);
-var BACK_WAVE = waveCurve(2.05);
-function compactTokens(value) {
-  if (value >= 1e6) return Math.round(value / 1e5) / 10 + "M";
-  if (value >= 1e3) return Math.round(value / 100) / 10 + "K";
-  return String(value);
-}
-function createVialCell(React2, createPortal2) {
-  const h = React2.createElement;
-  function VialTube({ ratio }) {
-    const id = React2.useId();
-    const glass = id + "-glass";
-    const coating = id + "-coating";
-    const lens = id + "-lens";
-    const dye = id + "-dye";
-    const clip = id + "-chamber";
-    const url = (key) => `url("#${key}")`;
-    const stop = (offset, stopColor, stopOpacity) => h("stop", { offset, stopColor, stopOpacity });
-    const surface = 35 - ratio * 29.7;
-    return h(
-      "svg",
-      {
-        className: "facet-vial-tube",
-        viewBox: "0 0 23 38",
-        "aria-hidden": true,
-        style: { "--facet-vial-liquid": liquidColor(ratio) }
-      },
-      h(
-        "defs",
-        null,
-        h("clipPath", { id: clip }, h("path", { d: CHAMBER })),
-        h(
-          "linearGradient",
-          { id: glass },
-          stop(0, "#a3c0d4", 0.54),
-          stop(0.14, "#e6f8ff", 0.61),
-          stop(0.28, "#a7cfe3", 0.22),
-          stop(0.57, "#a6c5d7", 0.07),
-          stop(0.78, "#9ab7ca", 0.16),
-          stop(0.93, "#e0f5ff", 0.48),
-          stop(1, "var(--facet-vial-edge)", 0.45)
-        ),
-        h(
-          "linearGradient",
-          { id: coating },
-          stop(0, "var(--facet-vial-edge)", 0.53),
-          stop(0.18, "#27374e", 0.15),
-          stop(0.44, "#27374e", 0),
-          stop(0.74, "#27374e", 0.05),
-          stop(1, "var(--facet-vial-edge)", 0.44)
-        ),
-        h(
-          "linearGradient",
-          { id: lens, x2: "0%", y2: "100%" },
-          stop(0, "#fff", 0.95),
-          stop(0.34, "#e9faff", 0.7),
-          stop(0.75, "#c9e9ff", 0.22),
-          stop(1, "#eafaff", 0.54)
-        ),
-        h(
-          "linearGradient",
-          {
-            id: dye,
-            className: "facet-vial-dye",
-            gradientUnits: "userSpaceOnUse",
-            x1: 0,
-            x2: 0,
-            y1: -2,
-            y2: 31
-          },
-          stop(0, "color-mix(in oklab,var(--facet-vial-liquid),#fff 22%)"),
-          stop(0.19, "var(--facet-vial-liquid)"),
-          stop(1, "color-mix(in oklab,var(--facet-vial-liquid),#12233f 46%)")
-        )
-      ),
-      h("path", { d: SHELL, fill: url(glass), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.68, strokeWidth: 0.66 }),
-      h(
-        "g",
-        { clipPath: url(clip) },
-        h("path", { d: CHAMBER, fill: "var(--dsw-alias-bg-layer-2,#a8b6c8)", opacity: 0.52 }),
-        h(
-          "g",
-          {
-            className: "facet-vial-level",
-            style: { transform: `translateY(${surface}px)`, opacity: Math.min(1, ratio * 38) }
-          },
-          h("path", {
-            className: "facet-vial-back-wave",
-            d: BACK_WAVE + "V38H-20Z",
-            fill: "var(--facet-vial-liquid)",
-            opacity: 0.47
-          }),
-          h(
-            "g",
-            { className: "facet-vial-front-wave" },
-            h("path", { d: FRONT_WAVE + "V38H-20Z", fill: url(dye) }),
-            h("path", { d: FRONT_WAVE, fill: "none", stroke: "#f0fbff", strokeOpacity: 0.76, strokeWidth: 0.58 })
-          )
-        ),
-        ratio > 0.76 ? h(
-          "g",
-          {
-            opacity: Math.min(1, (ratio - 0.76) / 0.16) * 0.64,
-            fill: "none",
-            stroke: "#f3faff",
-            strokeWidth: 0.45
-          },
-          h("circle", { className: "facet-vial-bubble", cx: 9, cy: 29, r: 0.8, opacity: 0.42 }),
-          h("circle", { className: "facet-vial-bubble", cx: 13, cy: 23, r: 0.56, opacity: 0.32 })
-        ) : null,
-        h("path", { d: CHAMBER, fill: url(coating), stroke: "var(--facet-vial-edge)", strokeOpacity: 0.48, strokeWidth: 0.64 })
-      ),
-      h("path", {
-        d: "M6.7 2.55C5.15 2.72 4.02 4.05 4.02 5.76V28.4Q4.02 32.4 6.75 34.35M18.52 6.2V28.8Q18.52 31.3 17.01 33.3",
-        fill: "none",
-        stroke: url(lens),
-        strokeWidth: 0.72,
-        strokeLinecap: "round"
-      }),
-      h("path", {
-        d: "M5.9 7.5V26.8M6.9 33.9Q11.25 36.7 15.6 33.9M8 2.48H14.6",
-        fill: "none",
-        stroke: url(lens),
-        strokeOpacity: 0.68,
-        strokeWidth: 0.57,
-        strokeLinecap: "round"
-      }),
-      h("path", {
-        d: "M14.05 8.9H16.9M15.35 14.4H16.9M14.05 19.9H16.9M15.35 25.4H16.9M14.05 29.8H16.55",
-        fill: "none",
-        stroke: "var(--facet-vial-edge)",
-        strokeOpacity: 0.86,
-        strokeWidth: 0.6,
-        strokeLinecap: "round"
-      })
-    );
-  }
-  function VialReading({ hasPressure, used, capacity, ratio, breakdown, usage, total, cacheHit, t }) {
-    const percent = hasPressure ? Math.round(ratio * 100) + "%" : null;
-    const fallbackText = compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%");
-    const panelId = React2.useId();
-    const [open, setOpen] = React2.useState(false);
-    const [anchorPos, setAnchorPos] = React2.useState(null);
-    const rootRef = React2.useRef(null);
-    const panelRef = React2.useRef(null);
-    const highAlertedRef = React2.useRef(false);
-    React2.useEffect(() => {
-      if (hasPressure && ratio > 0.76) {
-        if (!highAlertedRef.current) {
-          highAlertedRef.current = true;
-          emitFacetEvent("vial-high", { ratio });
-        }
-      } else {
-        highAlertedRef.current = false;
-      }
-    }, [hasPressure, ratio]);
-    React2.useEffect(() => {
-      if (!open) return void 0;
-      emitFacetEvent("vial-opened", { ratio });
-      const root = rootRef.current;
-      const position = () => {
-        const rect = root.getBoundingClientRect();
-        const width = Math.min(248, window.innerWidth - 16);
-        const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + (rect.width - width) / 2));
-        setAnchorPos({ bottom: window.innerHeight - rect.top + 6, left });
-      };
-      const onPointerDown = (event) => {
-        if (root.contains(event.target) || panelRef.current?.contains(event.target)) return;
-        setOpen(false);
-      };
-      const onKeyDown = (event) => {
-        if (event.key !== "Escape") return;
-        setOpen(false);
-        root.focus();
-      };
-      position();
-      document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("keydown", onKeyDown);
-      window.addEventListener("resize", position);
-      return () => {
-        document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("keydown", onKeyDown);
-        window.removeEventListener("resize", position);
-      };
-    }, [open]);
-    const parts = breakdown == null ? [] : [
-      { key: "system", value: breakdown.systemTokens, color: "var(--dsw-alias-chart-system)" },
-      { key: "tools", value: breakdown.toolsTokens, color: "var(--dsw-alias-chart-tools)" },
-      { key: "messages", value: breakdown.messageTokens, color: "var(--dsw-alias-chart-messages)" }
-    ];
-    const showParts = parts.length > 0 && (hasPressure || parts.some((part) => part.value > 0));
-    const row = (label, color, value) => h(
-      "div",
-      { className: "facet-vial-row", key: label },
-      h(
-        "span",
-        { className: "facet-vial-k" },
-        color && h("span", { className: "facet-vial-swatch", style: { background: color } }),
-        label
-      ),
-      h("span", { className: "facet-vial-v" }, value)
-    );
-    const panel = open && h(
-      "div",
-      {
-        id: panelId,
-        ref: panelRef,
-        className: "facet-vial-panel",
-        role: "dialog",
-        "aria-label": t("vial.title"),
-        style: anchorPos ?? { visibility: "hidden" }
-      },
-      hasPressure ? h(
-        React2.Fragment,
-        null,
-        h(
-          "div",
-          { className: "facet-vial-head" },
-          h("span", null, t("vial.used")),
-          h("span", { className: "facet-vial-pct" }, percent)
-        ),
-        h(
-          "div",
-          { className: "facet-vial-fig" },
-          "~" + compactTokens(used) + " / " + compactTokens(capacity)
-        )
-      ) : h(
-        React2.Fragment,
-        null,
-        h(
-          "div",
-          { className: "facet-vial-head" },
-          h("span", null, t("vial.total")),
-          h("span", { className: "facet-vial-pct" }, compactTokens(total))
-        ),
-        cacheHit === null ? null : h(
-          "div",
-          { className: "facet-vial-fig" },
-          t("vial.cacheHit") + " " + cacheHit + "%"
-        )
-      ),
-      showParts && h(
-        "div",
-        { className: "facet-vial-rows" },
-        parts.some((part) => part.value > 0) && h(
-          "div",
-          { className: "facet-vial-band", "aria-hidden": true },
-          parts.map((part) => h("span", { key: part.key, style: { flexGrow: part.value, background: part.color } }))
-        ),
-        parts.map((part) => row(t("vial." + part.key), part.color, "~" + compactTokens(part.value)))
-      ),
-      usage == null ? null : h(
-        "div",
-        null,
-        h("div", { className: "facet-vial-rule" }),
-        row(t("vial.input"), null, compactTokens(usage.uncachedInputTokens)),
-        usage.cacheReadTokens === 0 ? null : row(t("vial.cacheRead"), null, compactTokens(usage.cacheReadTokens)),
-        usage.cacheWriteTokens === 0 ? null : row(t("vial.cacheWrite"), null, compactTokens(usage.cacheWriteTokens)),
-        row(t("vial.output"), null, compactTokens(usage.outputTokens)),
-        h("div", { className: "facet-vial-rule" }),
-        h(
-          "div",
-          { className: "facet-vial-fig" },
-          t("vial.total") + " " + compactTokens(total) + (cacheHit === null ? "" : " · " + t("vial.cacheHit") + " " + cacheHit + "%")
-        )
-      )
-    );
-    return h(
-      React2.Fragment,
-      null,
-      h(
-        "button",
-        {
-          ref: rootRef,
-          type: "button",
-          className: hasPressure ? "facet-vial" : "facet-vial facet-vial-fallback",
-          "aria-haspopup": "dialog",
-          "aria-expanded": open,
-          "aria-controls": open ? panelId : void 0,
-          "aria-label": hasPressure ? t("vial.label") + " " + percent : fallbackText,
-          onClick: () => setOpen((value) => !value)
-        },
-        hasPressure ? h(
-          React2.Fragment,
-          null,
-          h(VialTube, { ratio }),
-          h("span", { className: "facet-vial-label" }, percent)
-        ) : fallbackText
-      ),
-      panel ? createPortal2(panel, document.body) : null
-    );
-  }
-  return function VialCell2(props) {
-    const view = typeof props.useProjection === "function" ? props.useProjection : () => void 0;
-    const t = typeof props.t === "function" ? props.t : (key) => key;
-    const pressure = view("contextPressure");
-    const breakdown = view("contextBreakdown");
-    const usage = view("tokenUsage");
-    const used = pressure?.projectedTokens ?? pressure?.pressureTokens;
-    const capacity = pressure?.contextWindow;
-    const hasPressure = Number.isFinite(used) && Number.isFinite(capacity) && capacity > 0;
-    const billed = usage == null ? 0 : usage.uncachedInputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
-    const total = billed + (usage?.outputTokens ?? 0);
-    const cacheHit = billed > 0 ? Math.round(usage.cacheReadTokens / billed * 100) : null;
-    if (!hasPressure && total === 0) return null;
-    const reading = h(VialReading, {
-      hasPressure,
-      used,
-      capacity,
-      ratio: hasPressure ? Math.min(1, Math.max(0, used / capacity)) : 0,
-      breakdown,
-      usage,
-      total,
-      cacheHit,
-      t
-    });
-    return h(React2.Fragment, null, h("style", null, VIAL_CSS), reading);
-  };
+var STARS = [
+  [7, 40, 1.5],
+  [12, 71, 1],
+  [17, 24, 2],
+  [23, 57, 1],
+  [29, 32, 5],
+  [37, 70, 1.5],
+  [44, 47, 2],
+  [51, 20, 1],
+  [59, 64, 1],
+  [64, 39, 1.5],
+  [72, 23, 2],
+  [77, 64, 6],
+  [85, 35, 1.5],
+  [92, 57, 2]
+];
+var EFFORT_CSS = `
+.facet-effort {
+  --facet-effort-ink: var(--facet-effort-light-ink);
+  --facet-effort-travel: calc(100% - 2 * var(--facet-effort-inset));
+  --facet-effort-edge: calc(var(--facet-effort-inset) + var(--facet-effort-travel) * var(--facet-effort-position));
+  --facet-effort-line: color-mix(in oklab, var(--dsw-alias-border-l3) 70%, var(--facet-effort-ink));
+  --facet-effort-highlight: rgb(255 255 255 / 72%);
+  --facet-effort-rail-bg: color-mix(in oklab, var(--dsw-alias-bg-layer-2) 83%, var(--dsw-alias-label-secondary));
+  --facet-effort-halo: calc(13px + 8px * var(--facet-effort-energy));
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 3px 4px 4px;
+  padding: 8px 10px 7px;
+  border: 1px solid var(--facet-effort-line);
+  border-radius: var(--dsw-radius-md, 12px);
+  corner-shape: squircle;
+  background: linear-gradient(145deg,
+    color-mix(in oklab, var(--dsw-alias-bg-layer-2) 94%, var(--facet-effort-glow)),
+    var(--dsw-alias-bg-layer-1) 80%);
+  box-shadow: inset 0 1px 0 var(--facet-effort-highlight),
+    0 0 var(--facet-effort-halo) -7px color-mix(in srgb, var(--facet-effort-glow) 55%, transparent);
+  color: var(--dsw-alias-label-primary);
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-// src/reasoning.js
-var EFFORT_CSS = [
-  ".facet-effort{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:.5px solid var(--dsw-alias-border-l2)}",
-  ".facet-effort-key{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
-  ".facet-effort-chips{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-end;gap:6px}",
-  ".facet-effort-chip{box-sizing:border-box;padding:2px 10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:999px;background:transparent;font:inherit;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);cursor:pointer}",
-  '.facet-effort-chip:hover:not([aria-pressed="true"]):not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
-  '.facet-effort-chip[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,#fff)}',
-  ".facet-effort-chip:disabled{opacity:.45;cursor:default}"
-].join("");
+body[data-ds-dark-theme] .facet-effort {
+  --facet-effort-ink: var(--facet-effort-dark-ink);
+  --facet-effort-highlight: rgb(255 255 255 / 10%);
+  --facet-effort-rail-bg: color-mix(in oklab, var(--dsw-alias-bg-base) 62%, var(--dsw-alias-bg-layer-3));
+}
+
+.facet-effort-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.facet-effort-title {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs, 4px);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+}
+.facet-effort-title:enabled { cursor: pointer; }
+.facet-effort-title:enabled:hover { text-decoration: underline; }
+.facet-effort-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--facet-effort-ink);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--facet-effort-glow) 48%, transparent);
+  transition: color .18s ease;
+}
+
+.facet-effort-slider {
+  position: relative;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+.facet-effort-slider[aria-disabled="true"] { cursor: default; }
+.facet-effort-slider[data-dragging] { cursor: grabbing; }
+.facet-effort-title:focus-visible, .facet-effort-slider:focus-visible {
+  outline: 2px solid var(--facet-effort-ink);
+  outline-offset: 2px;
+}
+
+.facet-effort-rail {
+  position: absolute;
+  inset: 2px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round !important;
+  background-color: var(--facet-effort-rail-bg);
+  box-shadow: inset 0 0 0 1px var(--facet-effort-line), inset 0 2px 4px rgb(10 14 25 / 15%);
+  pointer-events: none;
+}
+
+.facet-effort-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--facet-effort-edge);
+  background-image: linear-gradient(105deg, rgb(15 28 88 / 86%) 4%, transparent 91%),
+    linear-gradient(180deg, rgb(255 255 255 / 19%), transparent 45%, rgb(17 7 49 / 23%));
+  background-color: var(--facet-effort-glow);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 0 9px var(--facet-effort-glow);
+  transition: width .19s cubic-bezier(.2,.75,.25,1), background-color .18s ease;
+}
+
+.facet-effort-stars {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--facet-effort-edge)) 0 0);
+  opacity: calc(.53 + .32 * var(--facet-effort-energy));
+  transition: clip-path .19s cubic-bezier(.2,.75,.25,1), opacity .18s ease;
+}
+.facet-effort-star, .facet-effort-detent {
+  position: absolute;
+  border-radius: 50%;
+  corner-shape: round !important;
+  transform: translate(-50%, -50%);
+}
+.facet-effort-star {
+  aspect-ratio: 1;
+  background: #fff;
+  box-shadow: 0 0 4px #e8ddff;
+  opacity: .64;
+  animation: facet-effort-twinkle var(--facet-star-duration) var(--facet-star-delay) ease-in-out infinite;
+}
+.facet-effort-star.is-flare {
+  clip-path: polygon(50% 0, 62% 39%, 100% 50%, 62% 61%, 50% 100%, 38% 61%, 0 50%, 38% 39%);
+}
+@keyframes facet-effort-twinkle {
+  0%, 100% { opacity: .38; }
+  53% { opacity: .9; }
+}
+
+.facet-effort-detent {
+  top: 50%;
+  left: calc(var(--facet-effort-inset) + var(--facet-effort-travel) * var(--facet-effort-stop));
+  width: 3px;
+  height: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 66%, transparent);
+}
+.facet-effort-detent[data-filled] { background: rgb(255 255 255 / 52%); }
+
+.facet-effort-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--facet-effort-edge);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  corner-shape: round !important;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(22 20 46 / 22%), 0 1px 3px rgb(13 16 34 / 38%),
+    0 0 var(--facet-effort-halo) -2px var(--facet-effort-glow);
+  pointer-events: none;
+  transition: left .19s cubic-bezier(.2,.75,.25,1), box-shadow .18s ease;
+}
+.facet-effort-slider[data-dragging] :is(.facet-effort-fill, .facet-effort-stars, .facet-effort-thumb) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .facet-effort-star { animation: none; }
+  .facet-effort, .facet-effort :is(.facet-effort-value, .facet-effort-fill, .facet-effort-stars, .facet-effort-thumb) {
+    transition: none;
+  }
+}
+`;
+function clamp(value, max = 1) {
+  return Math.max(0, Math.min(max, value));
+}
+function paletteAt(energy) {
+  const scaled = energy * (PALETTE.length - 1);
+  const start = Math.floor(scaled);
+  const mix2 = Math.round((scaled - start) * 100);
+  if (mix2 === 0) return PALETTE[start];
+  return PALETTE[start].map((color, i) => `color-mix(in oklab, ${color}, ${PALETTE[start + 1][i]} ${mix2}%)`);
+}
+function pointerPosition(event) {
+  const { left, width } = event.currentTarget.getBoundingClientRect();
+  const travel = Math.max(1, width - 2 * THUMB_INSET);
+  return clamp((event.clientX - left - THUMB_INSET) / travel);
+}
 function createEffortSlider(React2) {
-  return function EffortSlider2(props) {
-    const t = typeof props.t === "function" ? props.t : (key) => key;
-    const ctx = props.ctx;
-    const sessionId = props.sessionId;
-    const [state, setState] = React2.useState(null);
+  const h = React2.createElement;
+  const stars = STARS.map(([x, y, size], index) => h("span", {
+    key: x,
+    className: size > 3 ? "facet-effort-star is-flare" : "facet-effort-star",
+    style: {
+      left: x + "%",
+      top: y + "%",
+      width: size,
+      "--facet-star-duration": 3.6 + index % 5 * 0.63 + "s",
+      "--facet-star-delay": -index * 0.73 + "s"
+    }
+  }));
+  function ReasoningControl({ directory, locked, reportFailure, t }) {
+    const store = directory.store;
+    const subscribe = React2.useCallback((listener) => store.subscribe(listener), [store]);
+    const getSnapshot = React2.useCallback(() => store.getSnapshot(), [store]);
+    const { current, groups, retainedEffort } = React2.useSyncExternalStore(subscribe, getSnapshot);
     const [draft, setDraft] = React2.useState(null);
-    const directoryRef = React2.useRef(null);
-    React2.useEffect(() => {
-      const service = ctx.get("modelDirectories");
-      if (service === void 0 || sessionId === void 0) return void 0;
-      let directory;
-      try {
-        directory = service.directoryFor(sessionId);
-      } catch {
-        return void 0;
+    const pointer = React2.useRef(null);
+    const pending = React2.useRef(null);
+    const slider = React2.useRef(null);
+    const labelId = React2.useId();
+    const sliderId = React2.useId();
+    const group = groups.find((item) => item.id === current?.provider);
+    const reasoning = group?.models.find((model) => model.id === current?.model)?.reasoning;
+    const efforts = reasoning?.efforts ?? [];
+    const saved = current?.reasoningEffort ?? reasoning?.defaultEffort;
+    const selectionKey = JSON.stringify([
+      current?.provider,
+      current?.model,
+      current?.reasoningEffort,
+      reasoning?.defaultEffort,
+      efforts.map((effort) => effort.id)
+    ]);
+    const levels = efforts.length > 0 && reasoning.defaultEffort === void 0 ? [{ id: void 0, name: t("effort.default") }, ...efforts] : efforts;
+    const lastIndex = Math.max(0, levels.length - 1);
+    const disabled = locked || lastIndex === 0;
+    const releasePointer = React2.useCallback(() => {
+      const captured = pointer.current;
+      pointer.current = null;
+      if (captured?.element.hasPointerCapture(captured.id)) {
+        captured.element.releasePointerCapture(captured.id);
       }
-      directoryRef.current = directory;
-      const read = () => setState(directory.store.getSnapshot());
-      read();
-      void directory.load().catch(() => {
-      });
-      const unsubscribe = directory.store.subscribe(read);
-      return () => {
-        directoryRef.current = null;
-        if (typeof unsubscribe === "function") unsubscribe();
-      };
-    }, [ctx, sessionId]);
-    const currentProvider = state?.current?.provider;
-    const currentModel = state?.current?.model;
-    const currentEffort = state?.current?.reasoningEffort;
-    React2.useEffect(() => {
+    }, []);
+    React2.useLayoutEffect(() => {
       setDraft(null);
-    }, [sessionId, currentProvider, currentModel, currentEffort]);
-    if (state === null || state.current === null) return null;
-    const current = state.current;
-    const group = state.groups.find((item) => item.id === current.provider);
-    const model = group === void 0 ? void 0 : group.models.find((item) => item.id === current.model);
-    const reasoning = model === void 0 ? void 0 : model.reasoning;
-    const efforts = reasoning === void 0 ? [] : reasoning.efforts;
-    if (efforts.length < 2) return null;
-    const saved = current.reasoningEffort !== void 0 ? current.reasoningEffort : reasoning.defaultEffort;
-    const activeId = draft !== null ? draft : saved;
-    const index = Math.max(0, efforts.findIndex((level) => level.id === activeId));
-    const commit = (nextIndex) => {
-      const effort = efforts[nextIndex];
-      const directory = directoryRef.current;
-      if (effort === void 0 || directory === null) return;
-      setDraft(effort.id);
-      const norm = String(effort.id || "").trim().toLowerCase();
-      if (/^(xhigh|extra|max|ultra|deep)$/.test(norm)) emitFacetEvent("effort-tier", { tier: "xhigh" });
-      else if (norm === "high") emitFacetEvent("effort-tier", { tier: "high" });
-      directory.select({ provider: current.provider, model: current.model, reasoningEffort: effort.id }).then((result) => {
+      return releasePointer;
+    }, [directory, selectionKey, releasePointer]);
+    React2.useLayoutEffect(() => {
+      if (disabled && pointer.current !== null) {
+        releasePointer();
         setDraft(null);
-        if (!result?.ok && typeof props.reportFailure === "function") {
-          props.reportFailure(result?.error?.message || String(result?.error || "Failed to update reasoning effort"));
-        }
-      }).catch(() => {
-        setDraft(null);
-      });
+      }
+    }, [disabled, releasePointer]);
+    React2.useLayoutEffect(() => () => {
+      pending.current = null;
+    }, [directory]);
+    if (!current || levels.length === 0) return null;
+    const savedIndex = levels.findIndex((effort) => effort.id === saved);
+    const steps = lastIndex || 1;
+    const savedPosition = Math.max(0, savedIndex) / steps;
+    const position = draft?.position ?? savedPosition;
+    const index = Math.round(position * lastIndex);
+    const energy = index / steps;
+    const value = draft === null && savedIndex === -1 ? retainedEffort ?? saved : levels[index].name;
+    const [glow, lightInk, darkInk] = paletteAt(energy);
+    async function commit(nextIndex) {
+      const { current: live, pending: selecting } = getSnapshot();
+      const { id } = levels[nextIndex];
+      if (disabled || pending.current || selecting !== null || id === saved || live?.provider !== current.provider || live?.model !== current.model || live?.reasoningEffort !== current.reasoningEffort) {
+        if (!pending.current) setDraft(null);
+        return;
+      }
+      const operation = {};
+      pending.current = operation;
+      setDraft({ position: nextIndex / lastIndex, dragging: false });
+      let failure;
+      try {
+        const result = await directory.select({ provider: live.provider, model: live.model, reasoningEffort: id });
+        if (!result?.ok) failure = result?.error?.message || t("effort.error");
+      } catch (error) {
+        failure = error?.message || t("effort.error");
+      }
+      if (pending.current !== operation) return;
+      pending.current = null;
+      setDraft(null);
+      if (failure) {
+        reportFailure?.(failure);
+        return;
+      }
+      const tier = id?.trim().toLowerCase();
+      if (/^(xhigh|extra|max|ultra|deep)$/.test(tier)) emitFacetEvent("effort-tier", { tier: "xhigh" });
+      else if (tier === "high") emitFacetEvent("effort-tier", { tier });
+    }
+    const preview = (event) => setDraft({ position: pointerPosition(event), dragging: true });
+    const finishDrag = (event, confirm) => {
+      if (pointer.current?.id !== event.pointerId) return;
+      releasePointer();
+      if (confirm) void commit(Math.round(pointerPosition(event) * lastIndex));
+      else setDraft(null);
     };
-    return React2.createElement(
+    const onKeyDown = (event) => {
+      let next;
+      switch (event.key) {
+        case "ArrowLeft":
+        case "ArrowDown":
+          next = index - 1;
+          break;
+        case "ArrowRight":
+        case "ArrowUp":
+          next = index + 1;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = lastIndex;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (pointer.current === null) void commit(clamp(next, lastIndex));
+    };
+    return h(
       React2.Fragment,
       null,
-      React2.createElement("style", null, EFFORT_CSS),
-      React2.createElement(
+      h("style", { "data-facet-effort": "" }, EFFORT_CSS),
+      h(
         "div",
-        { className: "facet-effort" },
-        React2.createElement("span", { className: "facet-effort-key" }, t("effort.label")),
-        React2.createElement(
+        {
+          className: "facet-effort",
+          style: {
+            "--facet-effort-inset": THUMB_INSET + "px",
+            "--facet-effort-position": position,
+            "--facet-effort-energy": energy,
+            "--facet-effort-glow": glow,
+            "--facet-effort-light-ink": lightInk,
+            "--facet-effort-dark-ink": darkInk
+          }
+        },
+        h(
           "div",
-          { className: "facet-effort-chips", role: "group", "aria-label": t("effort.label") },
-          efforts.map((level, levelIndex) => React2.createElement("button", {
-            key: level.id,
+          { className: "facet-effort-head" },
+          // The header participates in DSH's menu navigation and hands focus to the slider.
+          h("button", {
+            id: labelId,
             type: "button",
-            className: "facet-effort-chip",
-            "aria-pressed": levelIndex === index,
-            disabled: props.locked === true,
-            onClick: () => commit(levelIndex)
-          }, level.name !== void 0 ? level.name : level.id))
+            role: "menuitem",
+            className: "facet-effort-title",
+            "aria-controls": sliderId,
+            disabled,
+            onClick: () => slider.current?.focus({ preventScroll: true })
+          }, t("effort.label")),
+          h("span", { className: "facet-effort-value" }, value)
+        ),
+        h(
+          "div",
+          {
+            id: sliderId,
+            ref: slider,
+            className: "facet-effort-slider",
+            role: "slider",
+            tabIndex: lastIndex > 0 ? 0 : -1,
+            "aria-labelledby": labelId,
+            "aria-valuemin": 0,
+            "aria-valuemax": lastIndex,
+            "aria-valuenow": index,
+            "aria-valuetext": value,
+            "aria-disabled": disabled,
+            "data-dragging": draft?.dragging ? "" : void 0,
+            onKeyDown,
+            onPointerDown: (event) => {
+              if (disabled || pending.current || event.button !== 0 || pointer.current !== null) return;
+              event.preventDefault();
+              const element = event.currentTarget;
+              element.setPointerCapture(event.pointerId);
+              pointer.current = { element, id: event.pointerId };
+              element.focus({ preventScroll: true });
+              preview(event);
+            },
+            onPointerMove: (event) => {
+              if (pointer.current?.id === event.pointerId) preview(event);
+            },
+            onPointerUp: (event) => finishDrag(event, true),
+            onPointerCancel: (event) => finishDrag(event, false),
+            onLostPointerCapture: (event) => finishDrag(event, false)
+          },
+          h(
+            "span",
+            { className: "facet-effort-rail", "aria-hidden": true },
+            h("span", { className: "facet-effort-fill" }),
+            h("span", { className: "facet-effort-stars" }, stars),
+            levels.map((level, stop) => h("span", {
+              key: level.id === void 0 ? "default" : `effort:${level.id}`,
+              className: "facet-effort-detent",
+              style: { "--facet-effort-stop": stop / steps },
+              "data-filled": stop <= index ? "" : void 0
+            }))
+          ),
+          h("span", { className: "facet-effort-thumb", "aria-hidden": true })
         )
       )
     );
+  }
+  return function EffortSlider2({ ctx, sessionId, ...props }) {
+    const [binding, setBinding] = React2.useState(null);
+    React2.useEffect(() => {
+      if (sessionId === void 0) return;
+      let directory;
+      try {
+        directory = ctx.get("modelDirectories")?.directoryFor(sessionId);
+      } catch {
+        return;
+      }
+      if (!directory) return;
+      setBinding({ ctx, sessionId, directory });
+      void directory.load().catch(() => {
+      });
+    }, [ctx, sessionId]);
+    if (binding?.ctx !== ctx || binding.sessionId !== sessionId) return null;
+    return h(ReasoningControl, { ...props, directory: binding.directory });
   };
 }
 
@@ -10162,8 +10057,6 @@ function createComposerMascotOverlay(React2) {
         onFacetEvent("composer-rim", (payload) => {
           rigRef.current?.setRimLight?.(payload || null);
         }),
-        onFacetEvent("vial-opened", () => rigRef.current?.notify?.("vial-opened")),
-        onFacetEvent("vial-high", () => rigRef.current?.notify?.("vial-high")),
         onFacetEvent("effort-tier", (payload) => rigRef.current?.notify?.("effort-tier", payload)),
         onFacetEvent("model-shift", () => rigRef.current?.notify?.("model-shift"))
       ];
@@ -10305,7 +10198,7 @@ var STAGE_CSS2 = [
   ".facet-hero-canvas{position:relative;display:block;pointer-events:none;z-index:1}",
   "@media (prefers-reduced-transparency:reduce){.facet-hero-bg{opacity:.72}}"
 ].join("");
-var clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+var clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function resolveSpectrum(paletteId, accentId) {
   if (accentId === "cobalt" || accentId === "iris" || accentId === "amber" || accentId === "mono") {
     return accentId;
@@ -10544,12 +10437,12 @@ function attachHeroRipple(stage, initialOptions) {
   }
   function drawOneFrame(now, still = false) {
     if (disposed || doc.hidden || width <= 0 || height <= 0) return false;
-    const dtMs = still ? 0 : wasSleeping ? Math.min(16, Math.max(0, now - lastFrameNow)) : clamp(now - lastFrameNow, 0, 50);
+    const dtMs = still ? 0 : wasSleeping ? Math.min(16, Math.max(0, now - lastFrameNow)) : clamp2(now - lastFrameNow, 0, 50);
     lastFrameNow = now;
     wasSleeping = false;
     animTime += dtMs;
     if (waves && !still) {
-      waves.advance(clamp(dtMs / 1e3, 0, 0.05), 12);
+      waves.advance(clamp2(dtMs / 1e3, 0, 0.05), 12);
     }
     const tideElapsed = tideAt > 0 ? now - tideAt : -1;
     const inTide = !still && tideElapsed >= 0 && tideElapsed < TIDE_MS;
@@ -10559,7 +10452,7 @@ function attachHeroRipple(stage, initialOptions) {
       horizonState.strength = 1;
       forceDraw = true;
     } else if (inTide) {
-      const ease = 1 - Math.pow(1 - clamp(tideElapsed / TIDE_MS, 0, 1), 2.2);
+      const ease = 1 - Math.pow(1 - clamp2(tideElapsed / TIDE_MS, 0, 1), 2.2);
       horizonState.reach = +(0.2 + 0.27 * ease).toFixed(4);
       horizonState.strength = +(0.32 + 0.68 * ease).toFixed(4);
     }
@@ -10572,7 +10465,7 @@ function attachHeroRipple(stage, initialOptions) {
       } else {
         const u = age <= 750 ? 1 : (AURA_IDLE_MS - age) / 450;
         const fadeOut = u * u * (3 - 2 * u);
-        const fadeIn = auraWakeAt && now - auraWakeAt < 180 ? clamp((now - auraWakeAt) / 180, 0.12, 1) : 1;
+        const fadeIn = auraWakeAt && now - auraWakeAt < 180 ? clamp2((now - auraWakeAt) / 180, 0.12, 1) : 1;
         auraState.f = fadeOut * fadeIn;
       }
     } else if (still) {
@@ -10710,7 +10603,7 @@ function attachHeroRipple(stage, initialOptions) {
         moveCarry += dist;
         if (moveCarry >= 42) {
           moveCarry = Math.min(20, moveCarry - 42);
-          const speedNorm = clamp((spd - 220) / 1800, 0.05, 1);
+          const speedNorm = clamp2((spd - 220) / 1800, 0.05, 1);
           waves.skimmer(Math.floor(x / CW), Math.floor(y / CH), speedNorm);
         }
       } else {
@@ -12960,11 +12853,10 @@ function createHeroHeatmap(React2) {
 
 // src/index.js
 var React = require("react");
-var { createPortal } = require("react-dom");
 var LOCALE_NS = "facet-theme";
-var DOCK_SLOT = "conversation.composer.dock";
 var INPUT_DOCK_SLOT = "conversation.input.dock";
 var MODEL_LABEL_SLOT = "conversation.input.model.label";
+var MODEL_OPTIONS_SLOT = "conversation.input.model.options";
 var HERO_FRAME_SLOT = "conversation.hero.frame";
 var SHELL_OVERLAY_SLOT = "shell.overlay";
 var INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay';
@@ -12980,7 +12872,6 @@ var SQUIRCLE_CSS = `
 }
 `;
 var FacetRow = createFacetRow(React);
-var VialCell = createVialCell(React, createPortal);
 var EffortSlider = createEffortSlider(React);
 var CrystalModelLabel = createCrystalModelLabel(React);
 var ComposerMascotOverlay = createComposerMascotOverlay(React);
@@ -13100,31 +12991,8 @@ var plugin = {
         disposeSquircle();
       };
     });
-    ctx.slots.inject(DOCK_SLOT, () => {
-      let unregister;
-      const syncVial = () => {
-        if (controller.get().vialEnabled) {
-          unregister ??= ctx.slots.register({
-            name: DOCK_SLOT,
-            id: "usage",
-            order: 1,
-            priority: -1,
-            locale: LOCALE_NS
-          }, (props) => React.createElement(VialCell, { ...props, t: typeof props.t === "function" ? props.t : t }));
-        } else {
-          unregister?.();
-          unregister = void 0;
-        }
-      };
-      syncVial();
-      const unsubscribe = controller.subscribe(syncVial);
-      return () => {
-        unsubscribe();
-        unregister?.();
-      };
-    });
-    ctx.slots.inject("conversation.input.model.options", () => ctx.slots.register({
-      name: "conversation.input.model.options",
+    ctx.slots.inject(MODEL_OPTIONS_SLOT, () => ctx.slots.register({
+      name: MODEL_OPTIONS_SLOT,
       id: "facet-effort",
       order: 50,
       locale: LOCALE_NS
