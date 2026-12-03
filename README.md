@@ -1,0 +1,249 @@
+<div align="center">
+
+<img src="./facet-theme/icon.svg" width="88" height="88" alt="Obsidian Prism for DSH Logo" />
+
+# Obsidian Prism for DSH · 黑曜棱镜
+
+**为 DeepSeek Harness (DSH) 打造的原生光学界面与像素伙伴 Cordis 插件**
+
+四套深浅配色与自动配对 · 全局 Squircle 连续圆角 · 三档光学磨砂与近场追光边框 · 切工水晶模型胶囊 · 星空推理滑轨 · 首页 2D 流体色散与活跃热力图 · 五层叠塔像素伙伴
+
+[**功能说明 (DETAIL)**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记 (NOTES)**](./facet-theme/docs/NOTES.md) · [**效果审计报告 (EFFECT_AUDIT)**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目 (Obsidian Prism)**](https://github.com/RMvdesi/obsidian-prism)
+
+<p>
+  <img src="https://img.shields.io/badge/Version-v0.4.1-3186ff?style=flat-square" alt="Version v0.4.1" />
+  <img src="https://img.shields.io/badge/Package-%40local%2Ffacet--theme-0f172a?style=flat-square" alt="Package @local/facet-theme" />
+  <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
+  <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
+</p>
+<p><sub>✨ <strong>v0.4.1 稳定可用</strong> — 已集成模型菜单星空推理滑轨、回归原生用量药丸、DeepSeek 蓝鲸领衔五层叠塔像素伙伴与 2D 浅水流体色散 · 零 CDP 注入、热停用零残留</sub></p>
+
+<img src="./facet-theme/docs/preview.svg" width="100%" alt="Obsidian Prism for DSH 四套配色、强调色与圆角预览" />
+
+<sub>上图为内置四套配色、强调色与圆角预设预览；运行期界面另含 2D 浅水流体色散、近场追光边框、切工水晶胶囊与可交互像素伙伴舞台。</sub>
+
+</div>
+
+> **非官方社区项目与商标免责声明 (Non-Affiliation Disclaimer)**
+>
+> **Obsidian Prism for DSH (`@local/facet-theme`) is an independent open-source community plugin and is not affiliated with or endorsed by DeepSeek.**
+> 本项目为独立的开源社区插件，与 DeepSeek 无任何隶属、赞助或官方背书关系；文中提及的 “DeepSeek” 与 “DeepSeek Harness (DSH)” 仅作兼容性说明用途。视觉语言、2D 流体色散引擎与像素伙伴系统借鉴并适配自 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)。
+
+---
+
+## 亮点
+
+- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 41 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
+- **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式样式在支持 `corner-shape: squircle` 的环境中将全站输入框、按钮、菜单、弹窗与滚动条统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
+- **三档光学磨砂与近场光标追光边框**：激活任意 Facet 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
+- **切工水晶模型胶囊**：激活 Facet 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
+- **模型菜单星空推理滑轨**：挂入官方 `conversation.input.model.options` 槽位，按当前模型提供的 `reasoning.efforts` 绘制从冷蓝、青色过渡到靛紫与亮紫粉的星空变色滑轨；支持点按定位、拖动实时预览与松手提交，同时完整支持键盘焦点进入与左右方向键逐档调节；会话底栏 Token 用量回归 DSH 原生 `UsagePill` 展示。
+- **首页 2D 流体色散与三段式 Studio 活跃热力图**：空白主页采用三段式呼吸构图——顶部左对齐标题、上方 520px 烟熏玻璃活跃概览卡（支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI、近 26 周热力图与镜面幽灵光标倒影）、中段宽阔留白承载 2D 浅水波方程 + 分形云雾字符矩阵（滑过拉出流体色散尾迹，点击触发全屏棱镜冲击波；静息 30fps，20 秒无操作自动 `0fps` 停帧，离开主页释放 GPU 上下文）。
+- **DeepSeek 蓝鲸领衔的五层叠塔像素伙伴**：由 **DeepSeek 蓝鲸**带着 **Clawd 螃蟹**、**银龙**与**紫猫**固定栖息在输入框右上角（跨首页与会话持久保持状态），身旁环绕 11 款昼夜像素摆件与 3 层纯 GPU 氛围光；支持拖拽、抛掷回弹与磁吸叠塔，开启「四宠 + 迷你蟹」阵容可搭出 **5 层图腾塔**，叠至四层后轻点塔上蓝鲸 4 次可切换彩虹极光彩蛋；静置自动打盹并停止动画，指针移回即唤醒。
+- **纯正 Cordis 宿主契约，零 CDP、热停用零残留**：不引入 CDP 调试劫持、常驻守护进程或 DOM 暴力注入，全部能力基于 DSH 官方主题 API、声明式插槽与可逆 `ctx.effect` 实现；产物为独立单文件闭包 `facet-theme/client.js`，切回「跟随宿主」或热停用/卸载时彻底清除自身样式、插槽与根属性。
+
+---
+
+## 功能与视觉一览
+
+### 1. 四套配色、强调色与圆角
+
+<p align="center">
+  <img src="./facet-theme/docs/preview.svg" width="100%" alt="四套深浅配色、强调色与圆角预设" />
+</p>
+
+| 主题预设 | 主题 ID | 明暗模式 | 侧栏底色 | 主画布 | 默认品牌色 | 说明 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **黑曜 (Obsidian)** | `facet-obsidian` | `dark` | `#09090B` | `#0E0E11` | `#3186FF` | 冷调深灰底色，高对比度代码阅读配色 |
+| **暖炭 (Charcoal)** | `facet-charcoal` | `dark` | `#10100F` | `#141413` | `#D08A44` | 暖炭褐底色，低蓝光夜间配色 |
+| **晶石 (Crystal)** | `facet-crystal` | `light` | `#E8EEF6` | `#F4F7FB` | `#256CE0` | 冷调浅灰蓝侧栏与高明度工作区 |
+| **雪石 (Alabaster)** | `facet-alabaster` | `light` | `#EBE6DC` | `#F6F4EE` | `#A9631F` | 暖白纸色背景，柔和对比度浅色配色 |
+
+- **自动配对**：支持 `关闭`、`冷色 · 黑曜/晶石`、`暖色 · 暖炭/雪石`，自动响应系统 `prefers-color-scheme` 与宿主原生外观切换。
+- **四套强调色**：`钴蓝 (cobalt)`、`鸢紫 (iris)`、`琥珀 (amber)`、`石墨 (mono)`，同步覆盖品牌主色、反色前景、发送按钮与活跃会话标签色。
+- **三档圆角 + 连续曲率**：`紧凑 (crisp)`、`标准 (soft)`、`圆润 (round)` 控制宿主 6 档半径 token，同时全局应用 `corner-shape: squircle`。
+
+### 2. 光学细节：切工水晶胶囊 · 星空推理滑轨 · 近场追光边框
+
+- **切工水晶模型胶囊**：激活 Facet 配色后，输入框内的模型选择触发按钮自动切换为切面水晶质感，随当前推理档位呈现微光反馈；展开后的下拉菜单项仍保持 DSH 原生干净排布。
+- **星空推理滑轨**：位于模型菜单底部，按当前模型支持的 `reasoning.efforts` 动态分段，填充色随档位从冷蓝、青色渐变至靛紫与亮紫粉；支持点击直达、拖动预览、松手提交及键盘左右方向键逐档调节。
+- **近场追光边框与光学磨砂**：输入框外缘 1px 四色光谱追光边随鼠标近场滑移并向像素伙伴投射轮廓光，强化档位叠加底部微点阵与流光聚焦反馈，并尊重系统「减少动态效果」与「减少透明度」偏好。
+
+### 3. 首页舞台：2D 流体色散与三段式活跃热力图
+
+空白主页采用三段式呼吸构图，兼顾信息概览与视觉留白：
+
+- **上方烟熏玻璃 Studio 概览卡**：基于 DSH 官方根级 `useSessions` 与 `useWorkspaces` 本地聚合，提供工作区筛选、`全部 / 30 天 / 7 天` 时间范围切换、4 项本地 KPI（会话活跃/归档数、活跃与连续天数、总 Token 明细、缓存命中率）以及近 26 周热力图（支持悬浮气泡、方向键导航、矮窗自动折叠与镜面幽灵光标倒影）。
+- **中段 2D 浅水流体色散画布**：融合多频地平线极光辉光、真实 2D 浅水波方程（鼠标滑过拉出速度门控滑水尾迹，点击空白处激起全屏湍流棱镜冲击波）与分形噪声云雾字符矩阵；静息降频至 `30fps`，鼠标与键盘连续 20 秒无操作自动 `0fps` 停帧，WebGL2 不可用时无缝回退至静态 Canvas 2D。
+- **底部交互区**：锚定工作区栏、像素伙伴舞台与输入框。两项首页功能均可在设置中独立开关。
+
+### 4. 像素伙伴：DeepSeek 蓝鲸与五层叠塔
+
+- **固定栖息与持久状态**：像素伙伴由根级 `conversation.hero.frame` 持久挂载并贴合输入框右上角，在首页与活跃会话之间切换时保留当前叠塔与互动状态；在活跃对话中经由 `conversation.input.dock` 同步会话运行态（思考 / 流式输出 / 工具调用 / 报错）与当前模型阵营。
+- **三档伙伴阵容**：可在设置中切换 `四宠同台`（DeepSeek 蓝鲸、Clawd 螃蟹、银龙、紫猫）、`双宠经典`（蓝鲸 + 螃蟹）与 `四宠 + 迷你蟹`（额外加入巡逻迷你蟹，可拖拽搭出 **5 层图腾塔**）。
+- **互动物理与彩虹彩蛋**：支持拖拽悬空挣扎、抛掷重力回弹、磁吸叠塔与 11 款昼夜像素摆件；叠至 4 层或满足会话联动条件后，2.6 秒内连续轻点塔上的蓝鲸 4 次可切换彩虹极光模式（偏好持久化于 `facet-theme:chroma-whale`）。无操作时伙伴自动打盹并停止帧循环，指针移回即唤醒。
+
+### 5. 外观设置面板（设置 → 通用 → 皮肤）
+
+安装后打开 DSH **设置 (Settings) → 通用 (General)**，在 **「皮肤」** 分组中可一站式调整：
+
+- **配色**：跟随宿主 / 黑曜 / 暖炭 / 晶石 / 雪石
+- **自动配对**：关闭 / 冷色 · 黑曜/晶石 / 暖色 · 暖炭/雪石
+- **强调色**：跟随宿主 / 钴蓝 / 鸢紫 / 琥珀 / 石墨
+- **圆角**：紧凑 / 标准 / 圆润
+- **光学磨砂**：关闭 / 标准 / 强化（仅对 Facet 配色生效）
+- **像素伙伴**：开关 + 伙伴阵容（四宠同台 / 双宠经典 / 四宠 + 迷你蟹）
+- **首页视觉**：首页流体色散开关 + 首页活跃热力图开关
+
+<details>
+<summary><strong>技术细节：DSH 宿主契约、插槽拓扑、性能与零残留机制（点击展开）</strong></summary>
+
+**Obsidian Prism for DSH（`v0.4.1`，包名 `@local/facet-theme`）** 严格遵守 DeepSeek Harness（Cordis）客户端运行契约，Host 半为空（`facet-theme/index.js`），全部能力在客户端以声明式插槽与可逆副作用注册：
+
+- **声明式插槽拓扑（`src/index.js`）**：
+  - `ctx.theme.register` / `ctx.theme.overrideTokens`：注册四套明暗主题与强调色/圆角/磨砂覆盖层；通过 `document.body` 的 `--dsw-*` token 通道下发，卸载自动还原。
+  - `shell.overlay`：挂载全局 Squircle 样式与切工水晶样式表（仅 Facet 配色激活时存在）。
+  - `conversation.hero.frame`（`kind: 'hoc'`，`order: 10`）：挂载 2D 流体色散画布、三段式 Studio 活跃热力图、输入框近场追光边框及跨态持久像素伙伴舞台，保持宿主子树固定位置与空白点击语义。
+  - `conversation.input.dock`（`order: 50`）：挂载零 DOM 的 `PetSessionBridge`，桥接 `useSession` / `useChat` / `modelDirectories` 状态至像素伙伴舞台。
+  - `conversation.input.model.label`（`kind: 'single'`）：Facet 配色激活时动态注册切工水晶模型胶囊，严格仅美化 `placement === 'trigger'`，`menu` / `option` 保持宿主纯净渲染。
+  - `conversation.input.model.options`（`order: 50`）：挂载星空推理滑轨，订阅 `modelDirectories.directoryFor(sessionId)`，拖动期间仅更新草稿态，释放或键盘切档时以完整路由调用 `directory.select(...)`。
+  - `settings.general.item`（`order: 13`）：挂载设置 → 通用 → 皮肤控制区，提供中英双语词表（`ctx.locale.register`）。
+- **状态同步防抖与回声防护（`src/settings.js`）**：
+  - 全部主题写入（`setTheme`、`overrideTokens`、`layerDisposer`）包裹在重入计数器 `withOwnWrite` 内，杜绝同步 `theme/change` 触发的启动微任务死循环。
+  - 针对第三方主题不落盘导致无关设置变更触发 `ThemeRuntime.adopt()` 重播内置偏好的宿主特性，通过捕获阶段显式手势识别与短窗口 `pendingHostEcho` 消费机制精准区分外部切主题与宿主回声。
+- **GPU 与低功耗治理**：
+  - 首页 2D 流体色散交互期满帧、平息后 `~30fps` 轻呼吸，20 秒无键鼠操作自动停帧为 `0fps`，页面隐藏或离开首页即时调用 `WEBGL_lose_context` 释放显存。
+  - 近场追光边框空闲 1.8 秒自动缩回 `0×0`；像素伙伴日间 45 秒 / 深夜 30 秒无操作进入打盹并暂停动画循环；全模块响应 `prefers-reduced-motion` 与 `prefers-reduced-transparency`。
+- **单文件独立闭包与验证**：
+  - 通过 `esbuild`（`build.mjs`）将 `src/` 编译打包为独立客户端闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`），无运行时外部依赖；已通过 `node --check`、6 项 `check-plugin-closure.mjs` 检查及隔离 DSH `0.2.2-rc.5` Web 实机回归（控制台 0 报错/0 警告，热停用与卸载零残留）。
+
+</details>
+
+---
+
+## 快速安装指南 (Quick Start)
+
+本项目以标准 DeepSeek Harness 本地插件包形式交付（位于 `facet-theme/` 目录），无需修改宿主安装包、无需开启 CDP 调试端口、无需后台守护进程。
+
+### 环境要求
+
+- **DeepSeek Harness (DSH)** 桌面端或 Web 端（已在 `DSH 0.2.2-rc.5` 实测通过）
+- **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
+
+### 方式一：源码构建并链接到 DSH Profile（推荐开发者）
+
+```bash
+# 1. 获取源码并进入仓库目录
+cd /path/to/ObsidianPrismDSH
+
+# 2. 安装构建依赖并生成独立客户端闭包 facet-theme/client.js
+npm install
+npm run build
+
+# 3. 执行语法与 DSH 插件交付闭包自检（6 项全部通过）
+node --check facet-theme/client.js
+node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme
+```
+
+构建完成后，将 `facet-theme/` 目录以本地链接方式接入你的 DSH Profile（例如桌面端 `~/.dsh/profiles/desktop/package.json` 中的 `link:/绝对路径/ObsidianPrismDSH/facet-theme` 并在插件 bundles 中启用 `@local/facet-theme`），或通过 DSH 插件管理器加载本地目录，重启/刷新 DSH 即可生效。
+
+### 方式二：打包离线 `.tgz` 安装（适合独立 Profile 部署）
+
+```bash
+cd /path/to/ObsidianPrismDSH/facet-theme
+npm pack
+```
+
+将生成的 `local-facet-theme-*.tgz` 安装到目标 DSH Profile（脱离源码仓库 `node_modules` 亦可独立运行），随后打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)** 即可开始定制。
+
+### 卸载与无损还原
+
+- **临时还原外观**：在 **设置 → 通用 → 皮肤** 中点击 **「跟随宿主」**，即可立即还原切换前记住的宿主原生明暗设置，无需刷新。
+- **彻底停用 / 卸载**：在 DSH 插件管理器中停用或卸载 `@local/facet-theme`，所有注册的主题、样式表、插槽与 DOM 属性都会随 Cordis 作用域自动清理，零残留。
+
+---
+
+## 常见问题与宿主行为说明 (FAQ)
+
+- **为什么激活 Facet 配色时，宿主原生「外观」行的三个方块（浅色 / 深色 / 跟随系统）全都不高亮？**
+  这是 DSH 内置 `AppearanceRow` 的固有行为：宿主外观行仅匹配内置的 `light` / `dark` / `system` 三个 ID，第三方主题 ID 不会落盘到宿主原生设置 schema，因此偏好由本插件存储在浏览器的 `localStorage['facet-theme:prefs']` 并在启动时自动重放。点击「跟随宿主」即可完整还原原生高亮与持久化设置。
+- **在 DSH 里切换模型、调整字号或其他设置时，皮肤会被意外重置吗？**
+  不会。插件内部已针对 DSH `ThemeRuntime.adopt()` 的同值偏好重播做了回声识别与保护，只有你在原生「外观」行显式切换主题时才会切回宿主主题。
+- **首页流体波纹和像素伙伴会拖慢性能或持续耗电吗？**
+  不会。流体波纹在无键鼠操作 20 秒后自动进入 `0fps` 停帧，离开首页立刻释放 WebGL 上下文；输入框追光空闲 1.8 秒自动释放显存；像素伙伴静置后会自动打盹并停帧；如果系统开启了「减少动态效果」，所有高动态画布与闪烁动效均会遵循系统偏好降级。
+- **为什么没有上下文水波试管？**
+  自 `v0.4.1` 起，为避免与 DSH 内置的 `ContextMeter` 重复并保持底栏信息清晰，插件移除了上下文水波试管，会话底栏 Token 用量由 DSH 原生 `UsagePill` 展示。
+- **更换浏览器或清空站点数据后，自定义皮肤恢复默认了怎么办？**
+  由于宿主设置 schema 不保存第三方主题 ID，偏好存放在当前浏览器站点的 `localStorage['facet-theme:prefs']`（蓝鲸彩虹极光状态存放在 `facet-theme:chroma-whale`）。清空站点数据或切换浏览器后会回到默认状态，重新在「设置 → 通用 → 皮肤」选择即可。
+
+<details>
+<summary><strong>常用开发命令与仓库目录结构（点击展开）</strong></summary>
+
+#### 常用开发与校验命令
+
+```bash
+npm run build                                                                           # 打包 src/ 为独立闭包 facet-theme/client.js
+node --check facet-theme/client.js                                                      # 校验客户端产物语法
+node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme # 校验 DSH 插件 6 项交付闭包
+```
+
+#### 仓库核心目录结构
+
+```text
+ObsidianPrismDSH/
+├── README.md                            # 项目总览与使用文档
+├── AGENTS.md                            # Agent 协作与宿主契约硬性约束
+├── package.json / build.mjs             # esbuild 构建配置（产出独立闭包 client.js）
+├── facet-theme/                         # 可直接安装/打包的 DSH 插件交付目录 (@local/facet-theme)
+│   ├── package.json                     # 插件清单（dsh.bundle / dsh.client 声明）
+│   ├── cordis.patch.yml                 # Cordis bundle 挂载补丁
+│   ├── index.js                         # Host 半（空壳入口，供客户端加载器归属）
+│   ├── client.js                        # 构建产物：独立客户端闭包
+│   ├── icon.svg                         # 插件棱镜菱形图标
+│   ├── locale/{zh,en}.json              # 插件管理器中英文元信息
+│   └── docs/                            # DETAIL.md / NOTES.md / EFFECT_AUDIT.md / preview.svg
+├── src/                                 # 插件客户端模块化源码
+│   ├── index.js                         # Cordis 插件入口与官方插槽编排
+│   ├── themes.js                        # 四套配色（41 token）、光学参数、四套强调色、三档圆角与自动配对
+│   ├── glass.js                         # 三档光学磨砂、底部弥散光与侧栏选中会话亮条
+│   ├── crystal.js                       # 切工水晶模型触发胶囊（conversation.input.model.label）
+│   ├── reasoning.js                     # 模型菜单星空推理滑轨（conversation.input.model.options）
+│   ├── hero-gl.js                       # 首页 2D 浅水流体色散 + 地平线极光 + 20s 停帧与 2D 降级
+│   ├── heatmap.js                       # 首页三段式 Studio 活跃概览与 26 周热力图
+│   ├── rim.js                           # 输入框近场追光边框与 Studio 卡片镜面幽灵光标反射
+│   ├── pet.js                           # 像素伙伴持久舞台、DeepSeek 蓝鲸叠塔与会话状态桥接
+│   ├── settings.js                      # 设置 → 通用 → 皮肤 UI、偏好持久化与防回声主题控制器
+│   ├── bus.js                           # 模块间轻量事件总线（ripple / composer-rim / effort-tier / model-shift）
+│   └── vendor/                          # 适配自上游 Obsidian Prism 的核心引擎
+│       ├── ripple-core.cjs              # 2D 浅水流体方程、棱镜色散与分形字符矩阵引擎
+│       └── dual-mascot-rig.cjs          # 五层叠塔物理、多宠像素帧表（含 DeepSeek 蓝鲸）与 11 款栖息地摆件
+└── .agents/skills/dsh-plugin-development/ # DSH 插件开发规范与交付闭包校验脚本
+```
+
+</details>
+
+---
+
+## 开源协议与上游致谢 (License & Upstream Credits)
+
+### 1. 开源协议与衍生署名声明
+
+> Built upon [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi), licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
+
+本项目中的 2D 浅水流体色散引擎（`src/vendor/ripple-core.cjs`）与像素伙伴物理/多宠美术引擎（`src/vendor/dual-mascot-rig.cjs`）直接复用并按 DeepSeek Harness（Cordis）客户端契约适配自 **[RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)**（`GPL-3.0-only` + `NOTICE`）。
+
+若基于本仓库进行二次开发、打包或公开发布衍生插件，须遵守 **[GNU General Public License v3.0 (`GPL-3.0`)](https://www.gnu.org/licenses/gpl-3.0.html)** 的同源开源义务，并保留对上游原作者 `RMvdesi`、原仓库 `RMvdesi/obsidian-prism` 以及下方上游开源项目的完整署名与致谢链。
+
+### 2. 上游开源项目与设计致谢
+
+衷心感谢以下开源项目与作者提供的视觉体系、物理交互引擎与设计灵感：
+
+1. **[RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)** — `GPL-3.0-only`（Smoked Obsidian 四套配色视觉语言、2D 浅水流体色散字符波纹、近场追光边框、切工水晶胶囊及五层叠塔多宠舞台核心源码与美术资产来源）。
+2. **[0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style)** — `MIT License`（基础配色框架、WebGL2 地平线/字符波纹矩阵与像素宠物底座灵感）。
+3. **[LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider](https://github.com/LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider)** — `MIT License`（模型菜单内嵌推理等级滑块交互设计参考）。
+4. **[wp3171216237/dsh-TUI](https://github.com/wp3171216237/dsh-TUI)** — `MIT License`（**Deepy** DeepSeek 蓝鲸像素桌宠轮廓配色与喷水动画设计参考）。
+5. **[Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style)** — Studio 极简排版、输入框边框结构与暖白浅色配色参考。
+6. **[Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)** — 星空能量轨道、刻度分档与阻尼滑动手感参考。
+7. **[mobius/dsh-performance-slider](https://github.com/mobius/dsh-performance-slider)** — 档位滑块交互与实时反馈设计参考。
+8. **[claudenoshujin/claude-web](https://github.com/claudenoshujin/claude-web)** (by `lulu`) — 桌面宠物叠塔微生态交互灵感。
