@@ -48,6 +48,8 @@ export const COPY = {
     'pet.roster.quad-minis': '四宠 + 迷你蟹',
     'heroSweep.label': '首页流体色散',
     'heatmap.setting': '首页活跃热力图',
+    'sessionManager.setting': '会话管理',
+    'sessionManager.facetOnly': '选择一套 Facet 配色后可启用会话管理',
     'heatmap.title': '活跃概览',
     'heatmap.sessions': '次会话',
     'heatmap.sessionOne': '次会话',
@@ -117,6 +119,8 @@ export const COPY = {
     'pet.roster.quad-minis': 'Quad + Minis',
     'heroSweep.label': 'Fluid prism backdrop',
     'heatmap.setting': 'Home activity heatmap',
+    'sessionManager.setting': 'Session management',
+    'sessionManager.facetOnly': 'Choose a Facet palette to enable session management',
     'heatmap.title': 'Overview',
     'heatmap.sessions': 'sessions',
     'heatmap.sessionOne': 'session',
@@ -196,6 +200,7 @@ function readPrefs() {
     heroSweep: true,
     showHeatmap: true,
     heatmapCollapsed: null,
+    sessionManagerEnabled: true,
   }
   try {
     const raw = window.localStorage.getItem(PREF_KEY)
@@ -213,6 +218,8 @@ function readPrefs() {
       heroSweep: typeof parsed.heroSweep === 'boolean' ? parsed.heroSweep : fallback.heroSweep,
       showHeatmap: typeof parsed.showHeatmap === 'boolean' ? parsed.showHeatmap : fallback.showHeatmap,
       heatmapCollapsed: typeof parsed.heatmapCollapsed === 'boolean' ? parsed.heatmapCollapsed : fallback.heatmapCollapsed,
+      sessionManagerEnabled: typeof parsed.sessionManagerEnabled === 'boolean'
+        ? parsed.sessionManagerEnabled : fallback.sessionManagerEnabled,
     }
   } catch {
     return fallback
@@ -651,6 +658,11 @@ export function createController(ctx) {
       prefs.heatmapCollapsed = collapsed
       commit({ syncTheme: false })
     },
+    setSessionManagerEnabled(enabled) {
+      if (prefs.sessionManagerEnabled === enabled) return
+      prefs.sessionManagerEnabled = enabled
+      commit({ syncTheme: false })
+    },
     sync,
     dispose() {
       disposed = true
@@ -697,9 +709,12 @@ export function createFacetRow(React) {
       RADII.find(item => item.id === 'round'),
     ].filter(Boolean).map(item => ({ id: item.id, title: item.title || t(item.id) }))
 
-    const featureSwitch = (label, checked, onClick) => React.createElement(
+    const featureSwitch = (label, checked, onClick, unavailable) => React.createElement(
       'button',
-      { type: 'button', className: 'facet-switch', role: 'switch', 'aria-checked': checked, onClick },
+      {
+        type: 'button', className: 'facet-switch', role: 'switch', 'aria-checked': checked, onClick,
+        disabled: Boolean(unavailable), title: unavailable, 'aria-description': unavailable,
+      },
       t(label),
       React.createElement('span', { className: 'facet-switch-track', 'aria-hidden': true }),
     )
@@ -858,6 +873,9 @@ export function createFacetRow(React) {
           featureSwitch('pet.label', prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
           featureSwitch('heroSweep.label', prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
           featureSwitch('heatmap.setting', prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
+          featureSwitch('sessionManager.setting', !followsHost && prefs.sessionManagerEnabled,
+            () => controller.setSessionManagerEnabled(!controller.get().sessionManagerEnabled),
+            followsHost ? t('sessionManager.facetOnly') : undefined),
         ),
       ),
     )

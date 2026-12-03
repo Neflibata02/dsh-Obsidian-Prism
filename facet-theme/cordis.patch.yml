@@ -1,3 +1,4 @@
+# The Facet entry owns both Client slots and Host session routes.
 - insert:
     - id: facet-theme
       name: '@local/facet-theme'

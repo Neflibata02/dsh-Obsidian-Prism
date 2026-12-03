@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Four dark/light palettes, switchable accents and rounded corners, and a starfield reasoning slider for the DeepSeek Harness Web GUI.",
+  "description": "Four dark/light palettes, switchable accents, squircle corners, a starfield reasoning slider, and session management for the DeepSeek Harness Web GUI.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -12,6 +12,7 @@
   },
   "files": [
     "index.js",
+    "session-manager.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
@@ -27,7 +28,9 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-theme",
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
   }

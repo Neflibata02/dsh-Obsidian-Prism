@@ -6,6 +6,7 @@ import { createComposerMascotOverlay, createPetSessionBridge } from './pet.js'
 import { createHeroSweep } from './hero-gl.js'
 import { createHeroHeatmap } from './heatmap.js'
 import { createComposerRim } from './rim.js'
+import { mountSessionManager } from './session-manager.js'
 
 const React = require('react')
 
@@ -138,6 +139,7 @@ const plugin = {
     const t = translator(ctx)
 
     ctx.effect(() => ctx.locale.register(LOCALE_NS, COPY))
+    mountSessionManager(ctx, controller)
     // The frame-wide slot keeps the stylesheet mounted across panels and portals.
     ctx.slots.inject(SHELL_OVERLAY_SLOT, () => {
       const disposeSquircle = ctx.slots.register(

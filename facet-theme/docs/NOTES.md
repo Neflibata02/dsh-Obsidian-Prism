@@ -6,7 +6,7 @@
 
 ## 一、交付物
 
-`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 半为空（`index.js` 只有空 `apply`），全部逻辑在客户端。
+`facet-theme/`（包名 `@local/facet-theme`，版本 **0.2.0**），客户端源码拆分在 `src/` 下，通过 `npm run build`（`build.mjs` + `esbuild`）打包为独立闭包 `facet-theme/client.js`（`window.__ModuleLoader__.load({ id: '@local/facet-theme', factory(require) { ... } })`）。Host 由 `facet-theme/index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
 
 - v0.1 内容：4 套明暗配色（`ctx.theme.register`）+ 4 套强调色层 + 3 档圆角层 + 设置 → 通用里一行「皮肤」。
 - 当前功能包括：
@@ -16,6 +16,7 @@
   - **切工水晶模型胶囊**（`src/crystal.js`、`src/index.js`）：激活任意 Facet 配色时动态挂载官方单槽 `conversation.input.model.label` 与 `shell.overlay` 样式表（`style[data-facet-crystal="1"]`），严格仅定制 `placement === 'trigger'` 触发胶囊（切面微高光、自适应圆角/Squircle、`data-effort-tier` 推理档位微光与原创几何晶石徽标），`menu` / `option` 保持宿主原生干净文本；切回「跟随宿主」或热卸载时立即卸载槽位与样式，零残留。
   - **侧栏选中会话亮条 & 系统深/浅自动配对**（`src/glass.js`、`src/themes.js`、`src/settings.js`）：独立 `<style data-facet-sidebar="1">` 通过标准无障碍选择器 `[role="tree"] [role="treeitem"][aria-selected="true"]::before` 绘制品牌色垂直亮条（Facet 配色激活即生效，不强依赖开启光学磨砂；切回「跟随宿主」或热卸载时随 `clearGlassStyle()` 彻底清除）；设置页提供「自动配对：关闭 / 冷色 · 黑曜/晶石 / 暖色 · 暖炭/雪石」，同时监听 `prefers-color-scheme` 与宿主原生外观切换，并与 `withOwnWrite`、`pendingHostEcho` 及 `ThemeRuntime.adopt()` 同值重播保护完全兼容。
   - **星空推理滑轨**（`src/reasoning.js`）。挂在 `conversation.input.model.options`，按当前模型的可选推理档位绘制星空变色滑轨，支持点按、拖动预览和键盘切档。状态与生命周期见第十六节。
+  - **会话管理**。提供侧栏删除、已归档会话管理和待删除标记。Host 路由、设置开关与卸载行为见第十七节。
   - **首页 WebGL2 3D 扫光与流动极光（可一键开关，含 20s 静息停帧）**（`src/hero-gl.js`）：通过官方 `conversation.hero.frame` 根级 HOC（`id: 'facet-hero-stage'`）仅在空白主页挂载；单画布双 Pass GLSL ES 3.00（细密等宽字符矩阵 + 顶部淡出无缝衔接 + 多频流动地平线极光/焦散光带 + 2.1s 对角棱镜扫光 + 宽幅光标柔光晕 + 140×44 透视 3D 点阵波面），交互期满帧、平息后降频至 ~24fps 轻量极光呼吸，鼠标与键盘连续 20 秒无操作后自动暂停为 0fps 停帧（`data-running="false"` / `data-phase="idle"`），指针移入画布或点击时立即恢复，页面不可见/`prefers-reduced-motion` 亦自动 0fps 停帧，离开主页或关闭开关即时释放 GL 上下文（`WEBGL_lose_context`），WebGL2 不可用时静态 Canvas 2D 无报错降级。
   - **首页轻量 Studio 活跃概览与热力图（可一键开关与折叠）**（`src/heatmap.js`）：同挂于 `conversation.hero.frame`，直接消费官方根级标准属性 `useSessions` 与 `useWorkspaces`，支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI 汇总（会话活跃/归档数、活跃与连续天数、总 Token 用量明细、缓存命中率）及近 26 周热力图（带月/周坐标、格子上方暗色悬浮气泡、方向键导航与矮窗自动折叠）。
 - 偏好存 `localStorage['facet-theme:prefs']`，启动时重放，切回「跟随宿主」与卸载均无残留。
@@ -308,3 +309,12 @@ tool      = running && live !== null && live.hasRunningTool
 - `src/reasoning.js` 通过 `ctx.get('modelDirectories').directoryFor(sessionId)` 订阅当前会话的模型目录。档位按 `model.reasoning.efforts` 的顺序排列，模型未声明缺省档位时沿用宿主的「提供商默认」选项。空档位列表返回 `null`，只有一个可选值时显示为只读。
 - 拖动期间只更新 `draft`；点按释放和键盘切档通过 `directory.select({ provider, model, reasoningEffort })` 提交。当前 Web 宿主要求完整的模型路由。取消拖动、提交结束和外部切档时清除预览，失败交由 `reportFailure` 显示。高档位的伙伴事件在宿主确认选档后派发。
 - 卡片沿用宿主 `--dsw-radius-md`，明暗标签使用各自对比度足够的星光色。星点用 CSS 闪烁，减少动态效果时保持静态。菜单标题可从宿主的键盘菜单导航进入，再将焦点交给 `role="slider"`。滑轨样式、Store 订阅和指针捕获随槽位卸载一起清理。
+
+## 十七、本地会话管理
+
+- 源插件为桌面配置所链接的 `@local/session-manager` 1.0.0（`~/Documents/deepseek-harness/default-workspace/session-manager`）。未来在桌面启用整合版前，**先从桌面插件配置移除独立的 `@local/session-manager`**。两者使用同一对会话管理路由。
+- Client 入口为 `src/session-manager.js`，样式在 `src/session-manager/styles.js`，英中文案随 `facet-theme/locale/` 打进客户端包。工作区的会话菜单、尾部徽标和悬浮说明使用原有扩展插槽，归档页使用 `settings.section`，删除对话框及唯一的样式标签使用 `shell.overlay`。按钮和面板由宿主的颜色与半径 token 驱动，浏览器支持时使用 `corner-shape: squircle`。
+- 「会话管理」开关默认开启，保存在 `facet-theme:prefs`。只有 Facet 配色生效时挂载会话管理界面。关闭开关、切回「跟随宿主」、停用整个插件时，会撤销插槽注册、清除界面与样式、取消客户端待处理请求并解除会话管理的订阅。切回 Facet 配色时沿用原来的开关偏好。
+- Host 入口通过 Cordis 在 `connection`、`sessionPersistence` 和 `workspaceRegistry` 就绪后挂载 `facet-theme/session-manager.js`，由 Connection 将 `POST /api/session-manager/delete` 与 `GET /api/session-manager/state` 交给已认证的所有者。运行文件随同一条 `facet-theme` bundle 入口安装。Client 另外声明工作区和通用设置注入，Host 只使用 Node 内置模块。
+- 冷会话删除在持有 JSONL 写入权时移出其存储目录，再清理归档、置顶记录并通知已连接客户端。已打开的会话先归档并停止活动，待删除 ID 沿用原插件的 `$DSH_HOME/session-manager/pending.json`，下次启动且仍归档时完成删除。取消归档会撤销待删除记录。皮肤开关只控制客户端，Host 仍会处理已确认的待删除项。共享附件由宿主管理。
+- 隔离实机回归（2026-12-03）：由 `npm pack` 产物装入临时 DSH Web 配置并跑通 9 项 Host 单测及浏览器全链路——侧栏菜单冷删与 Esc 取消、已归档页行内确认/Esc 取消/冷删/取消归档、活跃会话延迟删除（落盘 `pending.json`、侧栏待删徽标、`取消删除` 撤销与重启 Host 自动清理）、四套明暗配色（标题/按钮/危险按钮对比度全项 `>= 5.39:1`）及三档圆角与 `squircle` 适配、关闭「会话管理」开关、切回「跟随宿主」及插件热卸载/重启用均无样式/DOM/路由残留，控制台 0 报错。
