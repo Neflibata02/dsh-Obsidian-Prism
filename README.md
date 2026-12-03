@@ -11,13 +11,13 @@
 [**English**](./README.en.md) · [**功能说明**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记**](./facet-theme/docs/NOTES.md) · [**历史效果审计**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.5.1-3186ff?style=flat-square" alt="Version v0.5.1" />
+  <img src="https://img.shields.io/badge/Version-v0.5.2-3186ff?style=flat-square" alt="Version v0.5.2" />
   <img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" />
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.5.1</strong> 使用新包名 <code>dsh-obsidian-prism</code>，包含侧栏会话删除和归档管理。</sub></p>
+<p><sub><strong>v0.5.2</strong> 修复像素伙伴遮挡排队消息的问题。<strong>v0.5.1</strong> 起使用包名 <code>dsh-obsidian-prism</code>。</sub></p>
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -156,15 +156,15 @@
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.5.1&path:facet-theme
+github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme
 ```
 
-`path:facet-theme` 将 DSH 指向插件清单和已构建的客户端。完整地址直接从 GitHub 取包。裸包名会查询 npm registry，目前 npm 官方源和 npmmirror 均返回 404。
+`path:facet-theme` 将 DSH 指向插件清单和已构建的客户端。
 
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.5.1&path:facet-theme'
+dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme'
 ```
 
 ### 方式二：源码构建并链接到 DSH Profile
@@ -188,7 +188,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs face
 
 ```bash
 npm pack ./facet-theme
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.5.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.5.2.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
