@@ -60,6 +60,16 @@ In v0.5.0, use the sidebar menu to delete a session, or go to **Settings → Arc
 
 The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.2.2-rc.5**. Building from source requires Node.js 20 or later.
 
+### Install and update from npm
+
+In the DSH sidebar, open **Plugins → Add plugin** and enter `dsh-obsidian-prism`. Use **Update** on the plugin details page for later releases. If you installed from GitHub, remove the existing plugin and install it by package name once to switch to npm updates.
+
+To install into a Web Profile from the command line, run this command.
+
+```bash
+dsh plugin --profile web add dsh-obsidian-prism
+```
+
 ### Install from GitHub
 
 In the DSH sidebar, open **Plugins → Add plugin** and paste this address.

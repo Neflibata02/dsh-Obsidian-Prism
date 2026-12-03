@@ -151,7 +151,17 @@
 - **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.2.2-rc.5` Web）
 - **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
 
-### 方式一：从 GitHub 安装
+### 方式一：从 npm 安装和更新
+
+在 DSH 侧栏打开 **插件 → 添加插件**，输入 `dsh-obsidian-prism`。安装后，可在插件详情页选择 **更新**。此前从 GitHub 安装的用户可以卸载已有插件，再按包名安装一次，以便后续通过 npm 更新。
+
+Web Profile 也可以用命令行安装。
+
+```bash
+dsh plugin --profile web add dsh-obsidian-prism
+```
+
+### 方式二：从 GitHub 安装
 
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
@@ -167,7 +177,7 @@ Web Profile 也可以用命令行安装。
 dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme'
 ```
 
-### 方式二：源码构建并链接到 DSH Profile
+### 方式三：源码构建并链接到 DSH Profile
 
 ```bash
 git clone https://github.com/Neflibata02/dsh-Obsidian-Prism.git
@@ -182,7 +192,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs face
 
 构建完成后，将 `facet-theme/` 目录以本地链接方式接入你的 DSH Profile（例如在桌面端 `~/.dsh/profiles/desktop/package.json` 加入 `dsh-obsidian-prism` 的 `link:/绝对路径/dsh-Obsidian-Prism/facet-theme` 依赖，并将 `dsh-obsidian-prism` 加入 `dsh.profile.bundles`），重启或刷新 DSH。
 
-### 方式三：打包离线 `.tgz` 安装
+### 方式四：打包离线 `.tgz` 安装
 
 在仓库根目录打包，并安装到 Web Profile。
 
