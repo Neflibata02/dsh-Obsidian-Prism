@@ -2,7 +2,6 @@ import { ACCENTS, RADII, THEMES, resolvePairedTheme } from './themes.js'
 import { GLASS_LEVELS, clearGlassStyle, glassTokens, syncGlassStyle } from './glass.js'
 
 export const AUTO_PAIR_MODES = ['off', 'cool', 'warm']
-export const PET_POSITIONS = ['composer', 'dock']
 export const PET_ROSTERS = ['quad', 'crab', 'quad-minis']
 
 /** 浏览器侧偏好键；主题 id 进不了宿主内置 schema，所以选择由本插件自己保存。 */
@@ -54,9 +53,6 @@ export const COPY = {
     'vial.total': '总用量',
     'effort.label': '推理',
     'pet.label': '像素伙伴',
-    'pet.position': '像素伙伴位置',
-    'pet.pos.composer': '输入框右上角',
-    'pet.pos.dock': '底栏',
     'pet.roster': '伙伴阵容',
     'pet.roster.quad': '四宠同台',
     'pet.roster.crab': '双宠经典',
@@ -137,9 +133,6 @@ export const COPY = {
     'vial.total': 'Total',
     'effort.label': 'Effort',
     'pet.label': 'Pixel companions',
-    'pet.position': 'Pet position',
-    'pet.pos.composer': 'Composer rim',
-    'pet.pos.dock': 'Bottom dock',
     'pet.roster': 'Pet roster',
     'pet.roster.quad': 'Quad squad',
     'pet.roster.crab': 'Classic duo',
@@ -222,7 +215,6 @@ function readPrefs() {
     glass: 'standard',
     vialEnabled: true,
     showPet: true,
-    petPosition: 'composer',
     petRoster: 'quad',
     heroSweep: true,
     showHeatmap: true,
@@ -240,7 +232,6 @@ function readPrefs() {
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       vialEnabled: typeof parsed.vialEnabled === 'boolean' ? parsed.vialEnabled : fallback.vialEnabled,
       showPet: typeof parsed.showPet === 'boolean' ? parsed.showPet : fallback.showPet,
-      petPosition: PET_POSITIONS.includes(parsed.petPosition) ? parsed.petPosition : fallback.petPosition,
       petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
       heroSweep: typeof parsed.heroSweep === 'boolean' ? parsed.heroSweep : fallback.heroSweep,
       showHeatmap: typeof parsed.showHeatmap === 'boolean' ? parsed.showHeatmap : fallback.showHeatmap,
@@ -668,11 +659,6 @@ export function createController(ctx) {
       prefs.showPet = visible
       commit({ syncTheme: false })
     },
-    setPetPosition(position) {
-      if (!PET_POSITIONS.includes(position) || prefs.petPosition === position) return
-      prefs.petPosition = position
-      commit({ syncTheme: false })
-    },
     setPetRoster(roster) {
       if (!PET_ROSTERS.includes(roster) || prefs.petRoster === roster) return
       prefs.petRoster = roster
@@ -875,28 +861,6 @@ export function createFacetRow(React) {
         React.createElement(
           'div',
           { className: 'facet-row' },
-          React.createElement('span', { className: 'facet-key' }, t('pet.position')),
-          React.createElement(
-            'div',
-            { className: 'facet-seg', role: 'group', 'aria-label': t('pet.position') },
-            PET_POSITIONS.map(pos =>
-              React.createElement(
-                'button',
-                {
-                  key: pos,
-                  type: 'button',
-                  disabled: !prefs.showPet,
-                  'aria-pressed': prefs.petPosition === pos,
-                  onClick: () => controller.setPetPosition(pos),
-                },
-                t(`pet.pos.${pos}`),
-              ),
-            ),
-          ),
-        ),
-        React.createElement(
-          'div',
-          { className: 'facet-row' },
           React.createElement('span', { className: 'facet-key' }, t('pet.roster')),
           React.createElement(
             'div',
@@ -907,7 +871,7 @@ export function createFacetRow(React) {
                 {
                   key: roster,
                   type: 'button',
-                  disabled: !prefs.showPet || prefs.petPosition !== 'composer',
+                  disabled: !prefs.showPet,
                   'aria-pressed': prefs.petRoster === roster,
                   onClick: () => controller.setPetRoster(roster),
                 },
