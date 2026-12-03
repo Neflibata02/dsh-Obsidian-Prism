@@ -60,6 +60,22 @@ In v0.5.0, use the sidebar menu to delete a session, or go to **Settings → Arc
 
 The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.2.2-rc.5**. Building from source requires Node.js 20 or later.
 
+### Install from GitHub
+
+In the DSH sidebar, open **Plugins → Add plugin** and paste this address.
+
+```text
+github:Neflibata02/dsh-Obsidian-Prism#v0.5.1&path:facet-theme
+```
+
+`path:facet-theme` selects the plugin manifest and prebuilt client inside the repository. The full address fetches the package from GitHub. Entering the bare package name queries the npm registry, where both npm and npmmirror currently return 404.
+
+For a Web Profile, you can also install from the command line.
+
+```bash
+dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.5.1&path:facet-theme'
+```
+
 ### Build and link the local plugin
 
 ```bash
