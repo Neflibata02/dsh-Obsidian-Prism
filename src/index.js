@@ -3,7 +3,7 @@ import { COPY, createController, createFacetRow, translator } from './settings.j
 import { createVialCell } from './vial.js'
 import { createEffortSlider } from './reasoning.js'
 import { CRYSTAL_CSS, createCrystalModelLabel } from './crystal.js'
-import { createComposerMascotOverlay, createPet, createPetSessionBridge } from './pet.js'
+import { createComposerMascotOverlay, createPetSessionBridge } from './pet.js'
 import { createHeroSweep } from './hero-gl.js'
 import { createHeroHeatmap } from './heatmap.js'
 import { createComposerRim } from './rim.js'
@@ -35,7 +35,6 @@ const FacetRow = createFacetRow(React)
 const VialCell = createVialCell(React, createPortal)
 const EffortSlider = createEffortSlider(React)
 const CrystalModelLabel = createCrystalModelLabel(React)
-const Pet = createPet(React)
 const ComposerMascotOverlay = createComposerMascotOverlay(React)
 const PetSessionBridge = createPetSessionBridge(React)
 const HeroSweep = createHeroSweep(React)
@@ -224,13 +223,11 @@ const plugin = {
       }
     })
 
-    // ---- 像素伙伴会话桥接：在已选工作区或活跃对话时将 useSession/useChat/模型阵营实时同步至四宠舞台，
-    // 零 DOM 占位，不影响 .composerStack 间距；底栏模式切换时仍动态挂载于 conversation.composer.dock。
+    // 在已选工作区或活跃对话时，将会话与模型状态同步到输入框右上角的舞台。
     ctx.slots.inject(INPUT_DOCK_SLOT, () => {
       let unregister
       const syncPetBridge = () => {
-        const current = controller.get()
-        if (current.showPet && current.petPosition === 'composer') {
+        if (controller.get().showPet) {
           unregister ??= ctx.slots.register(
             { name: INPUT_DOCK_SLOT, id: 'facet-pixel-pet', order: 50, locale: LOCALE_NS },
             props => React.createElement(PetSessionBridge, { ...props, ctx, controller }),
@@ -242,30 +239,6 @@ const plugin = {
       }
       syncPetBridge()
       const unsubscribe = controller.subscribe(syncPetBridge)
-      return () => {
-        unsubscribe()
-        unregister?.()
-      }
-    })
-
-    ctx.slots.inject(DOCK_SLOT, () => {
-      let unregister
-      const syncDockPet = () => {
-        const current = controller.get()
-        if (current.showPet && current.petPosition === 'dock') {
-          unregister ??= ctx.slots.register(
-            { name: DOCK_SLOT, id: 'facet-pixel-pet', order: 2, locale: LOCALE_NS },
-            props => React.createElement(Pet, {
-              ...props, controller, placement: 'dock', t: typeof props.t === 'function' ? props.t : t,
-            }),
-          )
-        } else {
-          unregister?.()
-          unregister = undefined
-        }
-      }
-      syncDockPet()
-      const unsubscribe = controller.subscribe(syncDockPet)
       return () => {
         unsubscribe()
         unregister?.()
