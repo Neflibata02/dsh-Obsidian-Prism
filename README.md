@@ -11,13 +11,13 @@
 [**English**](./README.en.md) · [**功能说明**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记**](./facet-theme/docs/NOTES.md) · [**历史效果审计**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.5.2-3186ff?style=flat-square" alt="Version v0.5.2" />
+  <img src="https://img.shields.io/badge/Version-v0.6.0-3186ff?style=flat-square" alt="Version v0.6.0" />
   <img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" />
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.5.2</strong> 修复像素伙伴遮挡排队消息的问题。<strong>v0.5.1</strong> 起使用包名 <code>dsh-obsidian-prism</code>。</sub></p>
+<p><sub><strong>v0.6.0</strong> 适配 DeepSeek Harness <code>0.3.0-rc.1</code>（清单 v1、原生上下文菜单、设置分组图标、连续圆角与新主题 Token 等，并向下兼容旧版侧栏菜单）。<strong>v0.5.1</strong> 起使用包名 <code>dsh-obsidian-prism</code>。</sub></p>
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -34,8 +34,8 @@
 
 ## 亮点
 
-- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 41 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
-- **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式样式在支持 `corner-shape: squircle` 的环境中将全站输入框、按钮、菜单、弹窗与滚动条统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
+- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 45～47 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
+- **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式覆盖宿主 `--dsw-corner-shape: squircle`（并保留宿主圆形/开关/药丸的 `corner-shape: round` 例外），在支持连续圆角的环境中将输入框、按钮、菜单、弹窗统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
 - **三档光学磨砂与近场光标追光边框**：激活任意 Facet 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
 - **切工水晶模型胶囊**：激活 Facet 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
 - **模型菜单星空推理滑轨**：挂入官方 `conversation.input.model.options` 槽位，按当前模型提供的 `reasoning.efforts` 绘制从冷蓝、青色过渡到靛紫与亮紫粉的星空变色滑轨；支持点按定位、拖动实时预览与松手提交，同时完整支持键盘焦点进入与左右方向键逐档调节；会话底栏 Token 用量回归 DSH 原生 `UsagePill` 展示。
@@ -122,13 +122,13 @@
 
 - **声明式插槽拓扑（`src/index.js`）**：
   - `ctx.theme.register` / `ctx.theme.overrideTokens`：注册四套明暗主题与强调色/圆角/磨砂覆盖层；通过 `document.body` 的 `--dsw-*` token 通道下发，卸载自动还原。
-  - `shell.overlay`：挂载全局 Squircle 样式与切工水晶样式表（仅 Facet 配色激活时存在）。
-  - `conversation.hero.frame`（`kind: 'hoc'`，`order: 10`）：挂载 2D 流体色散画布、三段式 Studio 活跃热力图、输入框近场追光边框及跨态持久像素伙伴舞台，保持宿主子树固定位置与空白点击语义。
-  - `conversation.input.dock`（`order: 50`）：挂载零 DOM 的 `PetSessionBridge`，桥接 `useSession` / `useChat` / `modelDirectories` 状态至像素伙伴舞台。
+  - `shell.overlay`：通过 `:root { --dsw-corner-shape: squircle; }` 与零权重 `:where(...)` 回退声明式启用全局 Squircle（完整保留 DSH `0.3.0-rc.1` 圆形/开关/药丸的原生 `corner-shape: round` 例外），并挂载切工水晶样式表（仅 Facet 配色激活时存在）。
+  - `conversation.hero.frame`（`kind: 'hoc'`，`order: 10`）：穿透 `0.3.0-rc.1` 的 `[data-slot-children]` 包裹层挂载 2D 流体色散画布、三段式 Studio 活跃热力图（自动排除 `side` 与 `subagent` 派生会话）、输入框近场追光边框及跨态持久像素伙伴舞台，跳过 `variant="embedded"` 嵌入式会话，保持宿主子树固定位置与空白点击语义。
+  - `conversation.input.dock`（`order: 50`）：挂载零 DOM 的 `PetSessionBridge`，按 `sessionId` 隔离桥接 `useSession` / `useChat` / `modelDirectories` 状态（含独立 `tool-call` 节点与 `chat.legacy.runningCalls` 运行态）至像素伙伴舞台。
   - `conversation.input.model.label`（`kind: 'single'`）：Facet 配色激活时动态注册切工水晶模型胶囊，严格仅美化 `placement === 'trigger'`，`menu` / `option` 保持宿主纯净渲染。
-  - `conversation.input.model.options`（`order: 50`）：挂载星空推理滑轨，订阅 `modelDirectories.directoryFor(sessionId)`，拖动期间仅更新草稿态，释放或键盘切档时以完整路由调用 `directory.select(...)`。
+  - `conversation.input.model.options`（`order: 50`）：挂载星空推理滑轨，订阅 `modelDirectories.directoryFor(sessionId)`，同步宿主 `OFF_HIDDEN_PROVIDERS`（`deepseek-account` / `deepseek-official`）隐藏 `off` 档规则，拖动期间仅更新草稿态，释放或键盘切档时以完整路由调用 `directory.select(...)`。
   - `settings.general.item`（`order: 13`）：挂载设置 → 通用 → 皮肤控制区，提供中英双语词表（`ctx.locale.register`）。
-- **会话管理**。`facet-theme/index.js` 在 Host 服务就绪后注册 `/api/session-manager/state` 和 `/api/session-manager/delete`，仅向已认证的所有者提供。`src/session-manager.js` 使用 Cordis 插槽挂载侧栏操作、待删除标记、归档页和确认弹窗。关闭界面开关后，Host 仍会处理已经确认的待删除项。停用或卸载插件时，界面与 Host 路由随 Cordis 作用域清理。
+- **会话管理**。`facet-theme/index.js` 在 Host 服务就绪后注册 `/api/session-manager/state` 和 `/api/session-manager/delete`，仅向已认证的所有者提供，并拦截启用了 SQLite 持久化后端（`SqliteSessionPersistence`）时的文件直删路径以避免误迁移。`src/session-manager.js` 优先通过 DSH `0.3.0-rc.1` 的 `ctx.contextMenus` 注册侧栏删除菜单与图标（旧版自动回退 `sidebar.workspaces.session.menu.item`），并通过 `settings.section.icon` 为「已归档会话」提供分组图标，同时挂载待删除标记、归档页、确认弹窗与非所有者 `403` 提示。关闭界面开关后，Host 仍会处理已经确认的待删除项。停用或卸载插件时，界面与 Host 路由随 Cordis 作用域清理。
 - **状态同步防抖与回声防护（`src/settings.js`）**：
   - 全部主题写入（`setTheme`、`overrideTokens`、`layerDisposer`）包裹在重入计数器 `withOwnWrite` 内，杜绝同步 `theme/change` 触发的启动微任务死循环。
   - 针对第三方主题不落盘导致无关设置变更触发 `ThemeRuntime.adopt()` 重播内置偏好的宿主特性，通过捕获阶段显式手势识别与短窗口 `pendingHostEcho` 消费机制精准区分外部切主题与宿主回声。
@@ -148,7 +148,7 @@
 
 ### 环境要求
 
-- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.2.2-rc.5` Web）
+- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.3.0-rc.1` Web）
 - **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
 
 ### 方式一：从 npm 安装和更新
@@ -166,7 +166,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme
+github:Neflibata02/dsh-Obsidian-Prism#v0.6.0&path:facet-theme
 ```
 
 `path:facet-theme` 将 DSH 指向插件清单和已构建的客户端。
@@ -174,7 +174,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.5.2&path:facet-theme'
+dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.0&path:facet-theme'
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -198,7 +198,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs face
 
 ```bash
 npm pack ./facet-theme
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.5.2.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.0.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
@@ -249,7 +249,7 @@ ObsidianPrismDSH/
 ├── assets/screenshots/                  # 实机展示素材（hero-dark / palettes / slider / stage / companions.webp）
 ├── package.json / build.mjs             # esbuild 构建配置（产出独立闭包 client.js）
 ├── facet-theme/                         # DSH 插件包 dsh-obsidian-prism
-│   ├── package.json                     # 插件清单（dsh.bundle / dsh.client 声明）
+│   ├── package.json                     # 插件清单（dsh.manifestVersion / dsh.bundle / dsh.client 声明）
 │   ├── cordis.patch.yml                 # Cordis bundle 挂载补丁
 │   ├── index.js                         # Host 入口，注入服务并挂载会话管理
 │   ├── session-manager.js               # 删除路由、待删除记录与重启清理
@@ -259,7 +259,7 @@ ObsidianPrismDSH/
 │   └── docs/                            # DETAIL.md / NOTES.md / EFFECT_AUDIT.md / preview.svg
 ├── src/                                 # 插件客户端模块化源码
 │   ├── index.js                         # Cordis 插件入口与官方插槽编排
-│   ├── themes.js                        # 四套配色（41 token）、光学参数、四套强调色、三档圆角与自动配对
+│   ├── themes.js                        # 四套配色（45～47 项 token）、光学参数、四套强调色、三档圆角与自动配对
 │   ├── glass.js                         # 三档光学磨砂、底部弥散光与侧栏选中会话亮条
 │   ├── crystal.js                       # 切工水晶模型触发胶囊（conversation.input.model.label）
 │   ├── reasoning.js                     # 模型菜单星空推理滑轨（conversation.input.model.options）
