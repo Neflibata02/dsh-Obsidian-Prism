@@ -166,38 +166,150 @@ function inferCampFromSnapshot(snapshot) {
   return 'deepseek'
 }
 
-/** 测量 Hero 首页紧邻输入框上方的工作区行左侧占据宽度与右侧选项（如 conversation.hero.options），避免像素伙伴重叠。 */
-function measureHeroWorkspaceRow(chatEl, cardRect) {
-  if (!chatEl || !cardRect || cardRect.width < 220) return { leftReserve: 0, rightOptionsTop: null }
-  if (chatEl.getAttribute('data-content-phase') !== 'hero') return { leftReserve: 0, rightOptionsTop: null }
-  const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]')
-  const stack = bar?.parentElement
-  if (!stack) return { leftReserve: 0, rightOptionsTop: null }
+const HERO_ROW_CONTROLS_SELECTOR = 'button, [role="button"], a, label, input:not([type="hidden"]), select, [role="checkbox"], [role="switch"]'
+const SELF_MUTATION_SELECTOR = '.facet-pet-overlay, .facet-rim-frame, .facet-hero-bg, .facet-heatmap-dock'
+// Each main actor box is 96px wide with a ~44px body centered inside (+26px transparent margin per side).
+const ACTOR_EDGE_PAD = 28
 
-  let rightMost = cardRect.left
-  let rightOptionsTop = null
-  for (const child of Array.from(stack.children)) {
-    if (child === bar) continue
-    if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue
+/** 穿透 display:contents 插槽包裹层，收集实际有布局盒体的可见元素。 */
+function collectVisibleBoxes(root, out = [], depth = 0) {
+  if (!root || depth > 5) return out
+  for (const child of Array.from(root.children)) {
+    if (!(child instanceof Element)) continue
     const r = child.getBoundingClientRect()
-    if (r.width <= 0 || r.height <= 0 || r.height > 72) continue
-    const verticalGap = cardRect.top - r.bottom
-    if (verticalGap < -16 || verticalGap > 56) continue
-    const controls = child.querySelectorAll('button, [role="button"], a')
-    if (!controls.length) continue
-    for (const ctrl of controls) {
-      const cr = ctrl.getBoundingClientRect()
-      if (cr.width <= 0 || cr.height <= 0) continue
-      if (cr.left - cardRect.left > cardRect.width * 0.62) {
-        rightOptionsTop = rightOptionsTop === null ? r.top : Math.min(rightOptionsTop, r.top)
-        continue
+    if (r.width > 0 && r.height > 0) {
+      out.push({ el: child, rect: r })
+      continue
+    }
+    if (child.childElementCount > 0) {
+      const style = window.getComputedStyle(child)
+      if (style.display === 'contents' || child.hasAttribute('data-slot') || child.hasAttribute('data-slot-item')) {
+        collectVisibleBoxes(child, out, depth + 1)
       }
-      if (cr.right > rightMost) rightMost = cr.right
     }
   }
-  const raw = rightMost > cardRect.left ? Math.ceil(rightMost - cardRect.left + 16) : 0
-  const maxAllowed = Math.max(0, Math.floor(cardRect.width - 230))
-  return { leftReserve: Math.max(0, Math.min(raw, maxAllowed)), rightOptionsTop }
+  return out
+}
+
+/**
+ * 测量紧邻 `[data-composer-card]` 上方的全部 Dock / 提示面板（排队消息、待办面板、目标栏、
+ * 工作树进度卡、Timeline TaskDock、InputBar notice 及任意第三方 `conversation.input.dock` 面板）。
+ */
+function measureAboveCardDocks(seat, card, cardRect) {
+  if (!seat || !card || !cardRect) return { top: null, elements: [] }
+  const seen = new Set()
+  const boxes = []
+  const addBox = (el, rect) => {
+    if (!el || seen.has(el) || !rect || rect.width <= 0 || rect.height <= 0) return
+    if (rect.bottom > cardRect.top + 12) return
+    if (el.closest(SELF_MUTATION_SELECTOR)) return
+    seen.add(el)
+    boxes.push({ el, rect })
+  }
+
+  // 1. DSH 0.3+ 官方 conversation.input.dock 槽位（覆盖 QueueDock / TodoPanel / GoalBar / WorktreeProgress / TaskDock 等）。
+  for (const slotHost of Array.from(seat.querySelectorAll('[data-slot="conversation.input.dock"]'))) {
+    for (const item of collectVisibleBoxes(slotHost)) {
+      addBox(item.el, item.rect)
+    }
+  }
+
+  // 2. InputBar 内位于 [data-composer-card] 之前的同级提示条（如 .notice[role="status"]）。
+  const cardParent = card.parentElement
+  if (cardParent) {
+    for (const sibling of Array.from(cardParent.children)) {
+      if (sibling === card) break
+      if (!(sibling instanceof Element)) continue
+      const r = sibling.getBoundingClientRect()
+      addBox(sibling, r)
+    }
+  }
+
+  // 3. 兼容旧版未包裹 data-slot="conversation.input.dock" 的宿主。
+  for (const fallback of Array.from(seat.querySelectorAll('[data-queue-dock], [data-testid="todo-panel"]'))) {
+    addBox(fallback, fallback.getBoundingClientRect())
+  }
+
+  let top = null
+  const elements = []
+  for (const { el, rect } of boxes) {
+    top = top === null ? rect.top : Math.min(top, rect.top)
+    elements.push(el)
+  }
+  return { top, elements }
+}
+
+/**
+ * 测量 Hero 首页紧邻输入框（或上方 Dock）的工作区行左右控件占据范围：
+ * - 优先直接识别 DSH 0.3+ `[data-slot="conversation.hero.options"]`（如新建工作树、分支按钮、远程执行主机等）；
+ * - 同步覆盖 checkbox / label / switch / button 等全部可交互控件，避免透明点击区或视觉重叠。
+ */
+function measureHeroWorkspaceRow(chatEl, cardRect, baseTop) {
+  const empty = { rowEl: null, rowTop: null, leftReserve: 0, rightReserve: 0, hasRightOptions: false }
+  if (!chatEl || !cardRect || cardRect.width < 220) return empty
+  if (chatEl.getAttribute('data-content-phase') !== 'hero') return empty
+  const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]')
+  const stack = bar?.parentElement
+  if (!stack) return empty
+
+  let rowEl = null
+  let rowRect = null
+  for (const child of Array.from(stack.children)) {
+    if (child === bar) continue
+    if (child.getAttribute?.('data-slot') === 'conversation.input.dock') continue
+    if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue
+    const r = child.getBoundingClientRect()
+    if (r.width <= 0 || r.height <= 0 || r.height > 96) continue
+    const verticalGap = baseTop - r.bottom
+    if (verticalGap < -16 || verticalGap > 56) continue
+    rowEl = child
+    rowRect = r
+    break
+  }
+  if (!rowEl || !rowRect) return empty
+
+  const inRowBand = rect => rect.width > 0 && rect.height > 0 && rect.top >= rowRect.top - 10 && rect.bottom <= rowRect.bottom + 10
+  let leftRightMost = cardRect.left
+  let rightLeftMost = null
+  let rightOptionsTop = null
+
+  // 1. 直接读取右侧官方插槽 conversation.hero.options（兼容 checkbox/label/button/自定义组件）。
+  const optionsSlot = rowEl.querySelector('[data-slot="conversation.hero.options"]')
+  if (optionsSlot) {
+    for (const { rect } of collectVisibleBoxes(optionsSlot)) {
+      if (!inRowBand(rect)) continue
+      rightLeftMost = rightLeftMost === null ? rect.left : Math.min(rightLeftMost, rect.left)
+      rightOptionsTop = rightOptionsTop === null ? rect.top : Math.min(rightOptionsTop, rect.top)
+    }
+  }
+
+  // 2. 扫描行内其余交互控件（左侧工作区/模式选择，以及旧版宿主可能不在 hero.options 内的右侧控件）。
+  for (const ctrl of Array.from(rowEl.querySelectorAll(HERO_ROW_CONTROLS_SELECTOR))) {
+    if (optionsSlot && optionsSlot.contains(ctrl)) continue
+    const cr = ctrl.getBoundingClientRect()
+    if (!inRowBand(cr)) continue
+    if (cr.left - cardRect.left > cardRect.width * 0.62) {
+      rightLeftMost = rightLeftMost === null ? cr.left : Math.min(rightLeftMost, cr.left)
+      rightOptionsTop = rightOptionsTop === null ? cr.top : Math.min(rightOptionsTop, cr.top)
+      continue
+    }
+    if (cr.right > leftRightMost) leftRightMost = cr.right
+  }
+
+  const leftReserve = leftRightMost > cardRect.left
+    ? Math.max(0, Math.ceil(leftRightMost - cardRect.left + ACTOR_EDGE_PAD))
+    : 0
+  const rightReserve = rightLeftMost !== null && rightLeftMost < cardRect.right
+    ? Math.max(0, Math.ceil(cardRect.right - rightLeftMost + ACTOR_EDGE_PAD))
+    : 0
+
+  return {
+    rowEl,
+    rowTop: rightOptionsTop !== null ? Math.min(rowRect.top, rightOptionsTop) : rowRect.top,
+    leftReserve,
+    rightReserve,
+    hasRightOptions: rightLeftMost !== null,
+  }
 }
 
 /**
@@ -231,6 +343,7 @@ export function createComposerMascotOverlay(React) {
     const overlayRef = React.useRef(null)
     const stageRef = React.useRef(null)
     const rigRef = React.useRef(null)
+    const alignRef = React.useRef(null)
     const prevRunningRef = React.useRef(false)
     const initialRef = React.useRef({ roster, camp: 'deepseek' })
     initialRef.current.roster = roster
@@ -273,39 +386,51 @@ export function createComposerMascotOverlay(React) {
 
       const alignToCard = () => {
         syncRaf = 0
-        if (disposed || !overlayEl.isConnected) return 0
+        if (disposed || !overlayEl.isConnected) return { leftReserve: 0, rightReserve: 0 }
         const card = chatEl?.querySelector('[data-composer-card]')
         const seat = card?.closest('[data-composer-seat]')
-        const queue = seat?.querySelector('[data-queue-dock]')
-        const todo = queue && seat.querySelector('[data-testid="todo-panel"]')
-        observeLayout(seat, card, queue, todo)
 
         const parent = overlayEl.offsetParent
         if (!card || !parent) {
+          observeLayout(seat, card)
           overlayEl.style.visibility = 'hidden'
-          return 0
+          return { leftReserve: 0, rightReserve: 0 }
         }
         const cr = card.getBoundingClientRect()
         if (cr.width < 120 || cr.height < 24) {
+          observeLayout(seat, card)
           overlayEl.style.visibility = 'hidden'
-          return 0
+          return { leftReserve: 0, rightReserve: 0 }
         }
         const pr = parent.getBoundingClientRect()
-        const qr = queue?.getBoundingClientRect()
-        const aboveQueue = !!qr && qr.width > 0 && qr.height > 0
-        const heroRow = measureHeroWorkspaceRow(chatEl, cr)
-        const aboveRightOptions = heroRow.rightOptionsTop !== null
-        const lifted = aboveQueue || aboveRightOptions
-        let anchorTop = cr.top
-        if (aboveQueue) {
-          anchorTop = Math.min(anchorTop, qr.top)
-          const tr = todo?.getBoundingClientRect()
-          if (tr && tr.width > 0 && tr.height > 0) anchorTop = Math.min(anchorTop, tr.top)
+        const dockInfo = measureAboveCardDocks(seat, card, cr)
+        const aboveDock = dockInfo.top !== null
+        const baseTop = aboveDock ? Math.min(cr.top, dockInfo.top) : cr.top
+        const heroRow = measureHeroWorkspaceRow(chatEl, cr, baseTop)
+        observeLayout(seat, card, heroRow.rowEl, ...dockInfo.elements)
+
+        const minFreeSpan = initialRef.current.roster === 'crab' ? 176 : 248
+        const freeSpan = cr.width - heroRow.leftReserve - heroRow.rightReserve
+        let anchorTop = baseTop
+        let lifted = aboveDock
+        let leftReserve = 0
+        let rightReserve = 0
+
+        if (heroRow.rowEl) {
+          if (aboveDock && heroRow.rowTop !== null && baseTop - heroRow.rowTop < 64 && freeSpan < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop)
+            lifted = true
+          } else if (heroRow.hasRightOptions && freeSpan < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop)
+            lifted = true
+          } else if (!heroRow.hasRightOptions && heroRow.leftReserve > 0 && cr.width - heroRow.leftReserve < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop)
+            lifted = true
+          } else {
+            leftReserve = heroRow.leftReserve
+            rightReserve = heroRow.rightReserve
+          }
         }
-        if (aboveRightOptions) {
-          anchorTop = Math.min(anchorTop, heroRow.rightOptionsTop)
-        }
-        const nextReserve = aboveRightOptions ? 0 : heroRow.leftReserve
 
         overlayEl.style.visibility = 'visible'
         overlayEl.style.left = `${(cr.left - pr.left).toFixed(1)}px`
@@ -313,8 +438,8 @@ export function createComposerMascotOverlay(React) {
         overlayEl.style.width = `${cr.width.toFixed(1)}px`
         overlayEl.toggleAttribute('data-facet-above-queue', lifted)
 
-        rigRef.current?.setState?.({ leftReserveWidth: nextReserve })
-        return nextReserve
+        rigRef.current?.setState?.({ leftReserveWidth: leftReserve, rightReserveWidth: rightReserve })
+        return { leftReserve, rightReserve }
       }
 
       const scheduleAlign = () => {
@@ -322,18 +447,20 @@ export function createComposerMascotOverlay(React) {
           syncRaf = window.requestAnimationFrame(alignToCard)
         }
       }
+      alignRef.current = scheduleAlign
 
       const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleAlign) : null
       if (chatEl) ro?.observe(chatEl)
 
-      // 先做一次几何对齐，让 dual-mascot-rig 初始化时就能读到真实舞台宽度与 leftReserveWidth。
-      const initialReserve = alignToCard()
+      // 先做一次几何对齐，让 dual-mascot-rig 初始化时就能读到真实舞台宽度与左右避让宽度。
+      const initialLayout = alignToCard()
       const rig = mascotRig.mountDualMascotStage(hostEl, {
         mascot: initialRef.current.roster || 'quad',
         camp: initialRef.current.camp || 'deepseek',
         streaming: false,
         hasError: false,
-        leftReserveWidth: initialReserve,
+        leftReserveWidth: initialLayout.leftReserve,
+        rightReserveWidth: initialLayout.rightReserve,
       })
       rigRef.current = rig
       scheduleAlign()
@@ -351,13 +478,18 @@ export function createComposerMascotOverlay(React) {
 
       let mo = null
       if (chatEl && typeof MutationObserver === 'function') {
-        mo = new MutationObserver(() => {
+        mo = new MutationObserver(records => {
+          const relevant = records.some(rec => {
+            const target = rec.target instanceof Element ? rec.target : rec.target?.parentElement
+            return !target || !target.closest(SELF_MUTATION_SELECTOR)
+          })
+          if (!relevant) return
           bindScroller()
           scheduleAlign()
         })
         mo.observe(chatEl, {
           attributes: true,
-          attributeFilter: ['data-content-phase'],
+          attributeFilter: ['data-content-phase', 'hidden', 'style'],
           childList: true,
           subtree: true,
         })
@@ -435,6 +567,7 @@ export function createComposerMascotOverlay(React) {
         chatEl?.removeEventListener('transitionend', scheduleAlign, true)
         window.removeEventListener('resize', scheduleAlign)
         unsubs.forEach(off => off())
+        alignRef.current = null
         rigRef.current = null
         rig?.dispose?.()
       }
@@ -450,6 +583,7 @@ export function createComposerMascotOverlay(React) {
         streamTier,
         hasError: isError,
       })
+      alignRef.current?.()
       if (prevRunningRef.current && !isRunning) {
         rig.notify('streamDone', { error: isError })
       }

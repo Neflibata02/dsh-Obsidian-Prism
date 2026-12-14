@@ -1653,6 +1653,11 @@
     habitatEl.className = 'ag-v2-habitat-prop';
     habitatEl.setAttribute('aria-hidden', 'true');
     if (habitatEl.style) Object.assign(habitatEl.style, { position: 'absolute', right: '28px', bottom: '2px', width: '24px', height: '30px', pointerEvents: 'none', overflow: 'visible', zIndex: '14', imageRendering: 'pixelated', backgroundRepeat: 'no-repeat', backgroundSize: '24px 30px' });
+    const habitatRightPx = () => max(28, rightReserveWidth > 0 ? rightReserveWidth + 10 : 28);
+    const syncHabitatPos = () => {
+      if (habitatEl.style) habitatEl.style.right = `${habitatRightPx()}px`;
+    };
+    syncHabitatPos();
     hostEl.appendChild(habitatEl);
     let habitatPreview = 'auto', scheduleWatchUntil = 0, lastHabitatKey = '', habModeC = '', habModeAt = -1, habCheckTick = -10;
     const habitatSeed = isFin(options.habitatSeed) ? floor(Number(options.habitatSeed)) : floor(random() * 60);
@@ -1682,9 +1687,10 @@
       const lk = HABITAT_LIGHT_KIND[mode] || null;
       if (!a || !lk) return { lv: 0, dir: 0, tone: 'amber', dark: true, strength: 0 };
       const sw = readStageWidth(), cx = entCx(a), fy = a.stackedOn ? footYOf(a) : (a.y || 0), dk = !isLightTheme();
-      const tn = resolveHabitatToneKey(lk, dk), k = `${mode}|${sw}|${round(cx)}|${round(fy)}|${tn}|${dk ? 1 : 0}`;
+      const habR = habitatRightPx();
+      const tn = resolveHabitatToneKey(lk, dk), k = `${mode}|${sw}|${habR}|${round(cx)}|${round(fy)}|${tn}|${dk ? 1 : 0}`;
       if (save && a._habK === k && a._habL) return a._habL;
-      const dxH = cx - max(24, sw - 40), dist = max(0, 1 - abs(dxH) / 240), vert = max(0, 1 - abs(fy) / 56);
+      const dxH = cx - max(24, sw - (habR + 12)), dist = max(0, 1 - abs(dxH) / 240), vert = max(0, 1 - abs(fy) / 56);
       const str = dist * (0.45 + 0.55 * dist) * vert * (dk ? 1 : 0.55), lv = round(str * 10);
       const res = { lv, dir: lv > 0 ? clamp(round(-dxH / 42), -2, 2) : 0, tone: tn, dark: dk, strength: round(str * 100) / 100 };
       if (save) { a._habK = k; a._habL = res; }
@@ -4261,13 +4267,18 @@
           syncMiniDom(true);
           syncPeekInteractivity();
         }
-        const rChg = leftReserveWidth !== prev[12] || rightReserveWidth !== prev[13];
+        const leftChg = leftReserveWidth !== prev[12], rightChg = rightReserveWidth !== prev[13];
+        const rChg = leftChg || rightChg;
+        if (rightChg) syncHabitatPos();
         if (camp !== prev[1]) {
           markActivity(); campHandoff(prev[1]);
           if (nowMs() - lastHandoffAt > 50) resetHomePositions(popoverRightWidth !== prev[0] || rChg);
-        } else if (popoverRightWidth !== prev[0] || miniPileEnabled !== prev[7]) {
-          resetHomePositions(popoverRightWidth !== prev[0]);
-        } else if (rChg) {
+        } else if (popoverRightWidth !== prev[0] || miniPileEnabled !== prev[7] || rightChg) {
+          resetHomePositions(popoverRightWidth !== prev[0] || rightChg);
+          const { minAx, maxAx } = actorBoundsX();
+          for (const a of activeMainActors()) if (!a.dragging && !a.stackedOn && (a.x < minAx || a.x > maxAx)) { a.x = clampActorX(a.x); a.sideEdgeSnap = false; a.sidePushOriginX = null; }
+          syncStack();
+        } else if (leftChg) {
           const { minAx, maxAx } = actorBoundsX();
           for (const a of activeMainActors()) if (!a.dragging && !a.stackedOn && (a.x < minAx || a.x > maxAx)) { a.x = clampActorX(a.x); a.sideEdgeSnap = false; a.sidePushOriginX = null; }
           clampMinis();

@@ -16,7 +16,7 @@ const MODEL_LABEL_SLOT = 'conversation.input.model.label'
 const MODEL_OPTIONS_SLOT = 'conversation.input.model.options'
 const HERO_FRAME_SLOT = 'conversation.hero.frame'
 const SHELL_OVERLAY_SLOT = 'shell.overlay'
-const INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay'
+const INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="checkbox"],[role="switch"],[role="tab"],[role="combobox"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay'
 
 const SQUIRCLE_CSS = `
 @supports (corner-shape: squircle) {
@@ -50,6 +50,14 @@ function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }
   const radius = React.useSyncExternalStore(controller.subscribe, () => controller.get().radius)
   const scheme = React.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme())
   const stageHandleRef = React.useRef(null)
+
+  React.useEffect(() => {
+    if (!hero || !heroSweep) return undefined
+    const id = window.requestAnimationFrame(() => {
+      stageHandleRef.current?.refreshCalmZones?.()
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [hero, heroSweep, showHeatmap, heatmapCollapsed])
 
   const onPointerEnter = React.useCallback(event => {
     if (!hero || !heroSweep) return

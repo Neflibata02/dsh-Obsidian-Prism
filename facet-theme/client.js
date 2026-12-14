@@ -1609,6 +1609,11 @@ var require_dual_mascot_rig = __commonJS({
         habitatEl.className = "ag-v2-habitat-prop";
         habitatEl.setAttribute("aria-hidden", "true");
         if (habitatEl.style) Object.assign(habitatEl.style, { position: "absolute", right: "28px", bottom: "2px", width: "24px", height: "30px", pointerEvents: "none", overflow: "visible", zIndex: "14", imageRendering: "pixelated", backgroundRepeat: "no-repeat", backgroundSize: "24px 30px" });
+        const habitatRightPx = () => max(28, rightReserveWidth > 0 ? rightReserveWidth + 10 : 28);
+        const syncHabitatPos = () => {
+          if (habitatEl.style) habitatEl.style.right = `${habitatRightPx()}px`;
+        };
+        syncHabitatPos();
         hostEl.appendChild(habitatEl);
         let habitatPreview = "auto", scheduleWatchUntil = 0, lastHabitatKey = "", habModeC = "", habModeAt = -1, habCheckTick = -10;
         const habitatSeed = isFin(options.habitatSeed) ? floor(Number(options.habitatSeed)) : floor(random() * 60);
@@ -1638,9 +1643,10 @@ var require_dual_mascot_rig = __commonJS({
           const lk = HABITAT_LIGHT_KIND[mode] || null;
           if (!a || !lk) return { lv: 0, dir: 0, tone: "amber", dark: true, strength: 0 };
           const sw = readStageWidth(), cx = entCx(a), fy = a.stackedOn ? footYOf(a) : a.y || 0, dk = !isLightTheme();
-          const tn = resolveHabitatToneKey(lk, dk), k = `${mode}|${sw}|${round(cx)}|${round(fy)}|${tn}|${dk ? 1 : 0}`;
+          const habR = habitatRightPx();
+          const tn = resolveHabitatToneKey(lk, dk), k = `${mode}|${sw}|${habR}|${round(cx)}|${round(fy)}|${tn}|${dk ? 1 : 0}`;
           if (save && a._habK === k && a._habL) return a._habL;
-          const dxH = cx - max(24, sw - 40), dist = max(0, 1 - abs(dxH) / 240), vert = max(0, 1 - abs(fy) / 56);
+          const dxH = cx - max(24, sw - (habR + 12)), dist = max(0, 1 - abs(dxH) / 240), vert = max(0, 1 - abs(fy) / 56);
           const str = dist * (0.45 + 0.55 * dist) * vert * (dk ? 1 : 0.55), lv = round(str * 10);
           const res = { lv, dir: lv > 0 ? clamp3(round(-dxH / 42), -2, 2) : 0, tone: tn, dark: dk, strength: round(str * 100) / 100 };
           if (save) {
@@ -4615,14 +4621,23 @@ var require_dual_mascot_rig = __commonJS({
               syncMiniDom(true);
               syncPeekInteractivity();
             }
-            const rChg = leftReserveWidth !== prev[12] || rightReserveWidth !== prev[13];
+            const leftChg = leftReserveWidth !== prev[12], rightChg = rightReserveWidth !== prev[13];
+            const rChg = leftChg || rightChg;
+            if (rightChg) syncHabitatPos();
             if (camp !== prev[1]) {
               markActivity();
               campHandoff(prev[1]);
               if (nowMs() - lastHandoffAt > 50) resetHomePositions(popoverRightWidth !== prev[0] || rChg);
-            } else if (popoverRightWidth !== prev[0] || miniPileEnabled !== prev[7]) {
-              resetHomePositions(popoverRightWidth !== prev[0]);
-            } else if (rChg) {
+            } else if (popoverRightWidth !== prev[0] || miniPileEnabled !== prev[7] || rightChg) {
+              resetHomePositions(popoverRightWidth !== prev[0] || rightChg);
+              const { minAx, maxAx } = actorBoundsX();
+              for (const a of activeMainActors()) if (!a.dragging && !a.stackedOn && (a.x < minAx || a.x > maxAx)) {
+                a.x = clampActorX(a.x);
+                a.sideEdgeSnap = false;
+                a.sidePushOriginX = null;
+              }
+              syncStack();
+            } else if (leftChg) {
               const { minAx, maxAx } = actorBoundsX();
               for (const a of activeMainActors()) if (!a.dragging && !a.stackedOn && (a.x < minAx || a.x > maxAx)) {
                 a.x = clampActorX(a.x);
@@ -9944,36 +9959,117 @@ function inferCampFromSnapshot(snapshot) {
   if (/gpt|openai|\bo1\b|\bo3\b|\bo4\b|codex/.test(haystack)) return "gpt";
   return "deepseek";
 }
-function measureHeroWorkspaceRow(chatEl, cardRect) {
-  if (!chatEl || !cardRect || cardRect.width < 220) return { leftReserve: 0, rightOptionsTop: null };
-  if (chatEl.getAttribute("data-content-phase") !== "hero") return { leftReserve: 0, rightOptionsTop: null };
-  const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]');
-  const stack = bar?.parentElement;
-  if (!stack) return { leftReserve: 0, rightOptionsTop: null };
-  let rightMost = cardRect.left;
-  let rightOptionsTop = null;
-  for (const child of Array.from(stack.children)) {
-    if (child === bar) continue;
-    if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue;
+var HERO_ROW_CONTROLS_SELECTOR = 'button, [role="button"], a, label, input:not([type="hidden"]), select, [role="checkbox"], [role="switch"]';
+var SELF_MUTATION_SELECTOR = ".facet-pet-overlay, .facet-rim-frame, .facet-hero-bg, .facet-heatmap-dock";
+var ACTOR_EDGE_PAD = 28;
+function collectVisibleBoxes(root, out = [], depth = 0) {
+  if (!root || depth > 5) return out;
+  for (const child of Array.from(root.children)) {
+    if (!(child instanceof Element)) continue;
     const r = child.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0 || r.height > 72) continue;
-    const verticalGap = cardRect.top - r.bottom;
-    if (verticalGap < -16 || verticalGap > 56) continue;
-    const controls = child.querySelectorAll('button, [role="button"], a');
-    if (!controls.length) continue;
-    for (const ctrl of controls) {
-      const cr = ctrl.getBoundingClientRect();
-      if (cr.width <= 0 || cr.height <= 0) continue;
-      if (cr.left - cardRect.left > cardRect.width * 0.62) {
-        rightOptionsTop = rightOptionsTop === null ? r.top : Math.min(rightOptionsTop, r.top);
-        continue;
+    if (r.width > 0 && r.height > 0) {
+      out.push({ el: child, rect: r });
+      continue;
+    }
+    if (child.childElementCount > 0) {
+      const style = window.getComputedStyle(child);
+      if (style.display === "contents" || child.hasAttribute("data-slot") || child.hasAttribute("data-slot-item")) {
+        collectVisibleBoxes(child, out, depth + 1);
       }
-      if (cr.right > rightMost) rightMost = cr.right;
     }
   }
-  const raw = rightMost > cardRect.left ? Math.ceil(rightMost - cardRect.left + 16) : 0;
-  const maxAllowed = Math.max(0, Math.floor(cardRect.width - 230));
-  return { leftReserve: Math.max(0, Math.min(raw, maxAllowed)), rightOptionsTop };
+  return out;
+}
+function measureAboveCardDocks(seat, card, cardRect) {
+  if (!seat || !card || !cardRect) return { top: null, elements: [] };
+  const seen = /* @__PURE__ */ new Set();
+  const boxes = [];
+  const addBox = (el, rect) => {
+    if (!el || seen.has(el) || !rect || rect.width <= 0 || rect.height <= 0) return;
+    if (rect.bottom > cardRect.top + 12) return;
+    if (el.closest(SELF_MUTATION_SELECTOR)) return;
+    seen.add(el);
+    boxes.push({ el, rect });
+  };
+  for (const slotHost of Array.from(seat.querySelectorAll('[data-slot="conversation.input.dock"]'))) {
+    for (const item of collectVisibleBoxes(slotHost)) {
+      addBox(item.el, item.rect);
+    }
+  }
+  const cardParent = card.parentElement;
+  if (cardParent) {
+    for (const sibling of Array.from(cardParent.children)) {
+      if (sibling === card) break;
+      if (!(sibling instanceof Element)) continue;
+      const r = sibling.getBoundingClientRect();
+      addBox(sibling, r);
+    }
+  }
+  for (const fallback of Array.from(seat.querySelectorAll('[data-queue-dock], [data-testid="todo-panel"]'))) {
+    addBox(fallback, fallback.getBoundingClientRect());
+  }
+  let top = null;
+  const elements = [];
+  for (const { el, rect } of boxes) {
+    top = top === null ? rect.top : Math.min(top, rect.top);
+    elements.push(el);
+  }
+  return { top, elements };
+}
+function measureHeroWorkspaceRow(chatEl, cardRect, baseTop) {
+  const empty = { rowEl: null, rowTop: null, leftReserve: 0, rightReserve: 0, hasRightOptions: false };
+  if (!chatEl || !cardRect || cardRect.width < 220) return empty;
+  if (chatEl.getAttribute("data-content-phase") !== "hero") return empty;
+  const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]');
+  const stack = bar?.parentElement;
+  if (!stack) return empty;
+  let rowEl = null;
+  let rowRect = null;
+  for (const child of Array.from(stack.children)) {
+    if (child === bar) continue;
+    if (child.getAttribute?.("data-slot") === "conversation.input.dock") continue;
+    if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue;
+    const r = child.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0 || r.height > 96) continue;
+    const verticalGap = baseTop - r.bottom;
+    if (verticalGap < -16 || verticalGap > 56) continue;
+    rowEl = child;
+    rowRect = r;
+    break;
+  }
+  if (!rowEl || !rowRect) return empty;
+  const inRowBand = (rect) => rect.width > 0 && rect.height > 0 && rect.top >= rowRect.top - 10 && rect.bottom <= rowRect.bottom + 10;
+  let leftRightMost = cardRect.left;
+  let rightLeftMost = null;
+  let rightOptionsTop = null;
+  const optionsSlot = rowEl.querySelector('[data-slot="conversation.hero.options"]');
+  if (optionsSlot) {
+    for (const { rect } of collectVisibleBoxes(optionsSlot)) {
+      if (!inRowBand(rect)) continue;
+      rightLeftMost = rightLeftMost === null ? rect.left : Math.min(rightLeftMost, rect.left);
+      rightOptionsTop = rightOptionsTop === null ? rect.top : Math.min(rightOptionsTop, rect.top);
+    }
+  }
+  for (const ctrl of Array.from(rowEl.querySelectorAll(HERO_ROW_CONTROLS_SELECTOR))) {
+    if (optionsSlot && optionsSlot.contains(ctrl)) continue;
+    const cr = ctrl.getBoundingClientRect();
+    if (!inRowBand(cr)) continue;
+    if (cr.left - cardRect.left > cardRect.width * 0.62) {
+      rightLeftMost = rightLeftMost === null ? cr.left : Math.min(rightLeftMost, cr.left);
+      rightOptionsTop = rightOptionsTop === null ? cr.top : Math.min(rightOptionsTop, cr.top);
+      continue;
+    }
+    if (cr.right > leftRightMost) leftRightMost = cr.right;
+  }
+  const leftReserve = leftRightMost > cardRect.left ? Math.max(0, Math.ceil(leftRightMost - cardRect.left + ACTOR_EDGE_PAD)) : 0;
+  const rightReserve = rightLeftMost !== null && rightLeftMost < cardRect.right ? Math.max(0, Math.ceil(cardRect.right - rightLeftMost + ACTOR_EDGE_PAD)) : 0;
+  return {
+    rowEl,
+    rowTop: rightOptionsTop !== null ? Math.min(rowRect.top, rightOptionsTop) : rowRect.top,
+    leftReserve,
+    rightReserve,
+    hasRightOptions: rightLeftMost !== null
+  };
 }
 function createComposerMascotOverlay(React3) {
   const h2 = React3.createElement;
@@ -9996,6 +10092,7 @@ function createComposerMascotOverlay(React3) {
     const overlayRef = React3.useRef(null);
     const stageRef = React3.useRef(null);
     const rigRef = React3.useRef(null);
+    const alignRef = React3.useRef(null);
     const prevRunningRef = React3.useRef(false);
     const initialRef = React3.useRef({ roster, camp: "deepseek" });
     initialRef.current.roster = roster;
@@ -10029,60 +10126,72 @@ function createComposerMascotOverlay(React3) {
       };
       const alignToCard = () => {
         syncRaf = 0;
-        if (disposed || !overlayEl.isConnected) return 0;
+        if (disposed || !overlayEl.isConnected) return { leftReserve: 0, rightReserve: 0 };
         const card = chatEl?.querySelector("[data-composer-card]");
         const seat = card?.closest("[data-composer-seat]");
-        const queue = seat?.querySelector("[data-queue-dock]");
-        const todo = queue && seat.querySelector('[data-testid="todo-panel"]');
-        observeLayout(seat, card, queue, todo);
         const parent = overlayEl.offsetParent;
         if (!card || !parent) {
+          observeLayout(seat, card);
           overlayEl.style.visibility = "hidden";
-          return 0;
+          return { leftReserve: 0, rightReserve: 0 };
         }
         const cr = card.getBoundingClientRect();
         if (cr.width < 120 || cr.height < 24) {
+          observeLayout(seat, card);
           overlayEl.style.visibility = "hidden";
-          return 0;
+          return { leftReserve: 0, rightReserve: 0 };
         }
         const pr = parent.getBoundingClientRect();
-        const qr = queue?.getBoundingClientRect();
-        const aboveQueue = !!qr && qr.width > 0 && qr.height > 0;
-        const heroRow = measureHeroWorkspaceRow(chatEl, cr);
-        const aboveRightOptions = heroRow.rightOptionsTop !== null;
-        const lifted = aboveQueue || aboveRightOptions;
-        let anchorTop = cr.top;
-        if (aboveQueue) {
-          anchorTop = Math.min(anchorTop, qr.top);
-          const tr = todo?.getBoundingClientRect();
-          if (tr && tr.width > 0 && tr.height > 0) anchorTop = Math.min(anchorTop, tr.top);
+        const dockInfo = measureAboveCardDocks(seat, card, cr);
+        const aboveDock = dockInfo.top !== null;
+        const baseTop = aboveDock ? Math.min(cr.top, dockInfo.top) : cr.top;
+        const heroRow = measureHeroWorkspaceRow(chatEl, cr, baseTop);
+        observeLayout(seat, card, heroRow.rowEl, ...dockInfo.elements);
+        const minFreeSpan = initialRef.current.roster === "crab" ? 176 : 248;
+        const freeSpan = cr.width - heroRow.leftReserve - heroRow.rightReserve;
+        let anchorTop = baseTop;
+        let lifted = aboveDock;
+        let leftReserve = 0;
+        let rightReserve = 0;
+        if (heroRow.rowEl) {
+          if (aboveDock && heroRow.rowTop !== null && baseTop - heroRow.rowTop < 64 && freeSpan < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop);
+            lifted = true;
+          } else if (heroRow.hasRightOptions && freeSpan < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop);
+            lifted = true;
+          } else if (!heroRow.hasRightOptions && heroRow.leftReserve > 0 && cr.width - heroRow.leftReserve < minFreeSpan) {
+            anchorTop = Math.min(anchorTop, heroRow.rowTop);
+            lifted = true;
+          } else {
+            leftReserve = heroRow.leftReserve;
+            rightReserve = heroRow.rightReserve;
+          }
         }
-        if (aboveRightOptions) {
-          anchorTop = Math.min(anchorTop, heroRow.rightOptionsTop);
-        }
-        const nextReserve = aboveRightOptions ? 0 : heroRow.leftReserve;
         overlayEl.style.visibility = "visible";
         overlayEl.style.left = `${(cr.left - pr.left).toFixed(1)}px`;
         overlayEl.style.top = `${(anchorTop - pr.top).toFixed(1)}px`;
         overlayEl.style.width = `${cr.width.toFixed(1)}px`;
         overlayEl.toggleAttribute("data-facet-above-queue", lifted);
-        rigRef.current?.setState?.({ leftReserveWidth: nextReserve });
-        return nextReserve;
+        rigRef.current?.setState?.({ leftReserveWidth: leftReserve, rightReserveWidth: rightReserve });
+        return { leftReserve, rightReserve };
       };
       const scheduleAlign = () => {
         if (!disposed && !syncRaf) {
           syncRaf = window.requestAnimationFrame(alignToCard);
         }
       };
+      alignRef.current = scheduleAlign;
       const ro = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleAlign) : null;
       if (chatEl) ro?.observe(chatEl);
-      const initialReserve = alignToCard();
+      const initialLayout = alignToCard();
       const rig = import_dual_mascot_rig.default.mountDualMascotStage(hostEl, {
         mascot: initialRef.current.roster || "quad",
         camp: initialRef.current.camp || "deepseek",
         streaming: false,
         hasError: false,
-        leftReserveWidth: initialReserve
+        leftReserveWidth: initialLayout.leftReserve,
+        rightReserveWidth: initialLayout.rightReserve
       });
       rigRef.current = rig;
       scheduleAlign();
@@ -10098,13 +10207,18 @@ function createComposerMascotOverlay(React3) {
       bindScroller();
       let mo = null;
       if (chatEl && typeof MutationObserver === "function") {
-        mo = new MutationObserver(() => {
+        mo = new MutationObserver((records) => {
+          const relevant = records.some((rec) => {
+            const target = rec.target instanceof Element ? rec.target : rec.target?.parentElement;
+            return !target || !target.closest(SELF_MUTATION_SELECTOR);
+          });
+          if (!relevant) return;
           bindScroller();
           scheduleAlign();
         });
         mo.observe(chatEl, {
           attributes: true,
-          attributeFilter: ["data-content-phase"],
+          attributeFilter: ["data-content-phase", "hidden", "style"],
           childList: true,
           subtree: true
         });
@@ -10174,6 +10288,7 @@ function createComposerMascotOverlay(React3) {
         chatEl?.removeEventListener("transitionend", scheduleAlign, true);
         window.removeEventListener("resize", scheduleAlign);
         unsubs.forEach((off) => off());
+        alignRef.current = null;
         rigRef.current = null;
         rig?.dispose?.();
       };
@@ -10188,6 +10303,7 @@ function createComposerMascotOverlay(React3) {
         streamTier,
         hasError: isError
       });
+      alignRef.current?.();
       if (prevRunningRef.current && !isRunning) {
         rig.notify("streamDone", { error: isError });
       }
@@ -10430,9 +10546,10 @@ function attachHeroRipple(stage, initialOptions) {
       const composerHero = root.querySelector(
         '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])'
       );
-      if (composerHero && !composerHero.hasAttribute("data-composer-card")) {
-        const r = composerHero.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && r.height < 120) {
+      const headlineBox = composerHero?.firstElementChild || composerHero;
+      if (headlineBox && !headlineBox.hasAttribute("data-composer-card")) {
+        const r = headlineBox.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.height < 180) {
           zones.push({
             x: r.left - cRect.left - 28,
             y: r.top - cRect.top - 12,
@@ -11770,7 +11887,7 @@ var HEATMAP_CSS = `
   box-sizing: border-box;
   margin: 0 0 auto;
   padding-inline: var(--dsh-composer-side-clearance, 16px);
-  padding-bottom: calc(var(--facet-heatmap-h, 290px) + 64px);
+  padding-bottom: calc(var(--facet-heatmap-h, 290px) + 72px);
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -11794,7 +11911,7 @@ var HEATMAP_CSS = `
 
 .facet-heatmap-dock {
   position: absolute;
-  top: 72px;
+  top: var(--facet-heatmap-top, 72px);
   left: 0;
   right: 0;
   z-index: 2;
@@ -11802,6 +11919,12 @@ var HEATMAP_CSS = `
   justify-content: center;
   pointer-events: none;
   will-change: transform;
+}
+
+.facet-heatmap-dock[data-aligned="1"] {
+  left: var(--facet-col-left, 0px);
+  right: auto;
+  display: block;
 }
 
 .facet-heatmap-column {
@@ -12591,13 +12714,32 @@ function createHeroHeatmap(React3) {
       const card = cardRef.current;
       const stage = dock?.closest(".facet-hero-stage");
       if (!dock || !card || !stage) return void 0;
+      const scroller = stage.querySelector("[data-conversation-scroll]");
+      const heroRootSelector = '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])';
       const updateMetrics = () => {
         const hPx = Math.ceil(card.getBoundingClientRect().height);
         if (hPx > 0) stage.style.setProperty("--facet-heatmap-h", `${hPx}px`);
+        const stageRect = stage.getBoundingClientRect();
         const composerCard = stage.querySelector("[data-composer-card]");
-        if (composerCard) {
-          const wPx = Math.round(composerCard.getBoundingClientRect().width);
-          if (wPx >= 240) dock.style.setProperty("--facet-col-w", `${wPx}px`);
+        if (composerCard && stageRect.width > 0) {
+          const cardRect = composerCard.getBoundingClientRect();
+          const wPx = Math.round(cardRect.width);
+          if (wPx >= 240) {
+            const leftPx = Math.max(0, cardRect.left - stageRect.left);
+            dock.style.setProperty("--facet-col-w", `${wPx}px`);
+            dock.style.setProperty("--facet-col-left", `${leftPx.toFixed(1)}px`);
+            dock.setAttribute("data-aligned", "1");
+          }
+        }
+        const heroRoot = stage.querySelector(heroRootSelector);
+        const headlineBox = heroRoot?.firstElementChild;
+        if (headlineBox && stageRect.height > 0) {
+          const hr = headlineBox.getBoundingClientRect();
+          const scrollTop = scroller?.scrollTop || 0;
+          if (hr.height > 0 && hr.height < 220) {
+            const topPx = Math.max(52, Math.round(hr.bottom - stageRect.top + scrollTop + 12));
+            dock.style.setProperty("--facet-heatmap-top", `${topPx}px`);
+          }
         }
       };
       updateMetrics();
@@ -12607,10 +12749,12 @@ function createHeroHeatmap(React3) {
         ro = new ResizeObserver(updateMetrics);
         ro.observe(card);
         ro.observe(stage);
+        if (scroller) ro.observe(scroller);
         const composerCard = stage.querySelector("[data-composer-card]");
         if (composerCard) ro.observe(composerCard);
+        const headlineBox = stage.querySelector(heroRootSelector)?.firstElementChild;
+        if (headlineBox) ro.observe(headlineBox);
       }
-      const scroller = stage.querySelector("[data-conversation-scroll]");
       const onScroll = () => {
         if (!scroller) return;
         const top = scroller.scrollTop || 0;
@@ -12623,7 +12767,10 @@ function createHeroHeatmap(React3) {
         ro?.disconnect();
         scroller?.removeEventListener("scroll", onScroll);
         dock.style.transform = "";
+        dock.removeAttribute("data-aligned");
         dock.style.removeProperty("--facet-col-w");
+        dock.style.removeProperty("--facet-col-left");
+        dock.style.removeProperty("--facet-heatmap-top");
         stage.style.removeProperty("--facet-heatmap-h");
       };
     }, [sessionReady, collapsed]);
@@ -13680,7 +13827,7 @@ var MODEL_LABEL_SLOT = "conversation.input.model.label";
 var MODEL_OPTIONS_SLOT = "conversation.input.model.options";
 var HERO_FRAME_SLOT = "conversation.hero.frame";
 var SHELL_OVERLAY_SLOT = "shell.overlay";
-var INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay';
+var INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="checkbox"],[role="switch"],[role="tab"],[role="combobox"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay';
 var SQUIRCLE_CSS = `
 @supports (corner-shape: squircle) {
   /* Override the host's native --dsw-corner-shape token without !important so host corner-shape: round opt-outs stay circular. */
@@ -13711,6 +13858,13 @@ function HeroStage({ hero, children, useSessions, useWorkspaces, controller, t }
   const radius = React2.useSyncExternalStore(controller.subscribe, () => controller.get().radius);
   const scheme = React2.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
   const stageHandleRef = React2.useRef(null);
+  React2.useEffect(() => {
+    if (!hero || !heroSweep) return void 0;
+    const id = window.requestAnimationFrame(() => {
+      stageHandleRef.current?.refreshCalmZones?.();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [hero, heroSweep, showHeatmap, heatmapCollapsed]);
   const onPointerEnter = React2.useCallback((event) => {
     if (!hero || !heroSweep) return;
     stageHandleRef.current?.onPointerEnter(event.clientX, event.clientY);

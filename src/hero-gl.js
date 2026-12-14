@@ -198,9 +198,10 @@ function attachHeroRipple(stage, initialOptions) {
       const composerHero = root.querySelector(
         '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])',
       )
-      if (composerHero && !composerHero.hasAttribute('data-composer-card')) {
-        const r = composerHero.getBoundingClientRect()
-        if (r.width > 0 && r.height > 0 && r.height < 120) {
+      const headlineBox = composerHero?.firstElementChild || composerHero
+      if (headlineBox && !headlineBox.hasAttribute('data-composer-card')) {
+        const r = headlineBox.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0 && r.height < 180) {
           zones.push({
             x: r.left - cRect.left - 28,
             y: r.top - cRect.top - 12,

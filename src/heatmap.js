@@ -73,7 +73,7 @@ const HEATMAP_CSS = `
   box-sizing: border-box;
   margin: 0 0 auto;
   padding-inline: var(--dsh-composer-side-clearance, 16px);
-  padding-bottom: calc(var(--facet-heatmap-h, 290px) + 64px);
+  padding-bottom: calc(var(--facet-heatmap-h, 290px) + 72px);
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -97,7 +97,7 @@ const HEATMAP_CSS = `
 
 .facet-heatmap-dock {
   position: absolute;
-  top: 72px;
+  top: var(--facet-heatmap-top, 72px);
   left: 0;
   right: 0;
   z-index: 2;
@@ -105,6 +105,12 @@ const HEATMAP_CSS = `
   justify-content: center;
   pointer-events: none;
   will-change: transform;
+}
+
+.facet-heatmap-dock[data-aligned="1"] {
+  left: var(--facet-col-left, 0px);
+  right: auto;
+  display: block;
 }
 
 .facet-heatmap-column {
@@ -941,7 +947,7 @@ export function createHeroHeatmap(React) {
       return attachMirrorRim(card, canvas, () => rimOptsRef.current)
     }, [sessionReady])
 
-    // 2. 测量卡片实际高度与输入框列宽写入 CSS 变量，并与 [data-conversation-scroll] 同步滚动偏移
+    // 2. 测量卡片实际高度、输入框列左缘/宽度与标题底缘写入 CSS 变量，并与 [data-conversation-scroll] 同步滚动偏移
     React.useEffect(() => {
       if (!sessionReady) return undefined
       const dock = dockRef.current
@@ -949,13 +955,32 @@ export function createHeroHeatmap(React) {
       const stage = dock?.closest('.facet-hero-stage')
       if (!dock || !card || !stage) return undefined
 
+      const scroller = stage.querySelector('[data-conversation-scroll]')
+      const heroRootSelector = '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])'
       const updateMetrics = () => {
         const hPx = Math.ceil(card.getBoundingClientRect().height)
         if (hPx > 0) stage.style.setProperty('--facet-heatmap-h', `${hPx}px`)
+        const stageRect = stage.getBoundingClientRect()
         const composerCard = stage.querySelector('[data-composer-card]')
-        if (composerCard) {
-          const wPx = Math.round(composerCard.getBoundingClientRect().width)
-          if (wPx >= 240) dock.style.setProperty('--facet-col-w', `${wPx}px`)
+        if (composerCard && stageRect.width > 0) {
+          const cardRect = composerCard.getBoundingClientRect()
+          const wPx = Math.round(cardRect.width)
+          if (wPx >= 240) {
+            const leftPx = Math.max(0, cardRect.left - stageRect.left)
+            dock.style.setProperty('--facet-col-w', `${wPx}px`)
+            dock.style.setProperty('--facet-col-left', `${leftPx.toFixed(1)}px`)
+            dock.setAttribute('data-aligned', '1')
+          }
+        }
+        const heroRoot = stage.querySelector(heroRootSelector)
+        const headlineBox = heroRoot?.firstElementChild
+        if (headlineBox && stageRect.height > 0) {
+          const hr = headlineBox.getBoundingClientRect()
+          const scrollTop = scroller?.scrollTop || 0
+          if (hr.height > 0 && hr.height < 220) {
+            const topPx = Math.max(52, Math.round(hr.bottom - stageRect.top + scrollTop + 12))
+            dock.style.setProperty('--facet-heatmap-top', `${topPx}px`)
+          }
         }
       }
       updateMetrics()
@@ -966,11 +991,13 @@ export function createHeroHeatmap(React) {
         ro = new ResizeObserver(updateMetrics)
         ro.observe(card)
         ro.observe(stage)
+        if (scroller) ro.observe(scroller)
         const composerCard = stage.querySelector('[data-composer-card]')
         if (composerCard) ro.observe(composerCard)
+        const headlineBox = stage.querySelector(heroRootSelector)?.firstElementChild
+        if (headlineBox) ro.observe(headlineBox)
       }
 
-      const scroller = stage.querySelector('[data-conversation-scroll]')
       const onScroll = () => {
         if (!scroller) return
         const top = scroller.scrollTop || 0
@@ -984,7 +1011,10 @@ export function createHeroHeatmap(React) {
         ro?.disconnect()
         scroller?.removeEventListener('scroll', onScroll)
         dock.style.transform = ''
+        dock.removeAttribute('data-aligned')
         dock.style.removeProperty('--facet-col-w')
+        dock.style.removeProperty('--facet-col-left')
+        dock.style.removeProperty('--facet-heatmap-top')
         stage.style.removeProperty('--facet-heatmap-h')
       }
     }, [sessionReady, collapsed])
