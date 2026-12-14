@@ -56,6 +56,7 @@ const STAGE_CSS = `
   height: 8px;
   transform: translateX(-50%);
   border-radius: 999px;
+  corner-shape: round;
   background: radial-gradient(50% 50% at 50% 50%, #0000006B, #00000029 58%, transparent);
   pointer-events: none;
   z-index: 0;
@@ -128,10 +129,18 @@ function selectLiveState(chat) {
     if (!Array.isArray(nodes)) return null
     const step = nodes.findLast(node => node?.kind === 'assistant-step' && node.data?.status === 'running')
     const blocks = step?.data?.blocks
-    if (!Array.isArray(blocks)) return null
-    if (blocks.some(block => block?.kind === 'text')) return 'streaming'
-    if (blocks.some(block => block?.kind === 'tool-call')) return 'tool'
-    if (blocks.some(block => block?.kind === 'reasoning')) return 'thinking'
+    if (Array.isArray(blocks)) {
+      if (blocks.some(block => block?.kind === 'text')) return 'streaming'
+      if (blocks.some(block => block?.kind === 'tool-call')) return 'tool'
+      if (blocks.some(block => block?.kind === 'reasoning')) return 'thinking'
+    }
+    // DSH 0.3+ renders running tool executions as standalone tool-call nodes after assistant-step settles.
+    if (nodes.some(node => node?.kind === 'tool-call' && node.data?.root && !('kind' in node.data.root))) {
+      return 'tool'
+    }
+    if (Array.isArray(chat?.legacy?.runningCalls) && chat.legacy.runningCalls.length > 0) {
+      return 'tool'
+    }
   } catch {
     // Live node store may be unavailable while Conversation binding changes.
   }
@@ -157,15 +166,16 @@ function inferCampFromSnapshot(snapshot) {
   return 'deepseek'
 }
 
-/** 测量 Hero 首页紧邻输入框上方的左侧工作区行占据宽度，避免像素伙伴与其重叠。 */
-function measureHeroLeftReserve(chatEl, cardRect) {
-  if (!chatEl || !cardRect || cardRect.width < 220) return 0
-  if (chatEl.getAttribute('data-content-phase') !== 'hero') return 0
+/** 测量 Hero 首页紧邻输入框上方的工作区行左侧占据宽度与右侧选项（如 conversation.hero.options），避免像素伙伴重叠。 */
+function measureHeroWorkspaceRow(chatEl, cardRect) {
+  if (!chatEl || !cardRect || cardRect.width < 220) return { leftReserve: 0, rightOptionsTop: null }
+  if (chatEl.getAttribute('data-content-phase') !== 'hero') return { leftReserve: 0, rightOptionsTop: null }
   const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]')
   const stack = bar?.parentElement
-  if (!stack) return 0
+  if (!stack) return { leftReserve: 0, rightOptionsTop: null }
 
   let rightMost = cardRect.left
+  let rightOptionsTop = null
   for (const child of Array.from(stack.children)) {
     if (child === bar) continue
     if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue
@@ -178,13 +188,16 @@ function measureHeroLeftReserve(chatEl, cardRect) {
     for (const ctrl of controls) {
       const cr = ctrl.getBoundingClientRect()
       if (cr.width <= 0 || cr.height <= 0) continue
-      if (cr.left - cardRect.left > cardRect.width * 0.62) continue
+      if (cr.left - cardRect.left > cardRect.width * 0.62) {
+        rightOptionsTop = rightOptionsTop === null ? r.top : Math.min(rightOptionsTop, r.top)
+        continue
+      }
       if (cr.right > rightMost) rightMost = cr.right
     }
   }
   const raw = rightMost > cardRect.left ? Math.ceil(rightMost - cardRect.left + 16) : 0
   const maxAllowed = Math.max(0, Math.floor(cardRect.width - 230))
-  return Math.max(0, Math.min(raw, maxAllowed))
+  return { leftReserve: Math.max(0, Math.min(raw, maxAllowed)), rightOptionsTop }
 }
 
 /**
@@ -239,6 +252,8 @@ export function createComposerMascotOverlay(React) {
       if (!overlayEl || !hostEl || typeof mascotRig?.mountDualMascotStage !== 'function') return undefined
 
       const chatEl = overlayEl.closest('[data-conversation-region="chat"]')
+      // DSH 0.3+ 可在侧栏/分屏中复用 conversation.content（variant="embedded"）；像素伙伴仅挂载在主对话区。
+      if (chatEl?.getAttribute('data-conversation-variant') === 'embedded') return undefined
       let disposed = false
       let syncRaf = 0
       let observedScroller = null
@@ -278,19 +293,25 @@ export function createComposerMascotOverlay(React) {
         const pr = parent.getBoundingClientRect()
         const qr = queue?.getBoundingClientRect()
         const aboveQueue = !!qr && qr.width > 0 && qr.height > 0
+        const heroRow = measureHeroWorkspaceRow(chatEl, cr)
+        const aboveRightOptions = heroRow.rightOptionsTop !== null
+        const lifted = aboveQueue || aboveRightOptions
         let anchorTop = cr.top
         if (aboveQueue) {
           anchorTop = Math.min(anchorTop, qr.top)
           const tr = todo?.getBoundingClientRect()
           if (tr && tr.width > 0 && tr.height > 0) anchorTop = Math.min(anchorTop, tr.top)
         }
-        const nextReserve = measureHeroLeftReserve(chatEl, cr)
+        if (aboveRightOptions) {
+          anchorTop = Math.min(anchorTop, heroRow.rightOptionsTop)
+        }
+        const nextReserve = aboveRightOptions ? 0 : heroRow.leftReserve
 
         overlayEl.style.visibility = 'visible'
         overlayEl.style.left = `${(cr.left - pr.left).toFixed(1)}px`
         overlayEl.style.top = `${(anchorTop - pr.top).toFixed(1)}px`
         overlayEl.style.width = `${cr.width.toFixed(1)}px`
-        overlayEl.toggleAttribute('data-facet-above-queue', aboveQueue)
+        overlayEl.toggleAttribute('data-facet-above-queue', lifted)
 
         rigRef.current?.setState?.({ leftReserveWidth: nextReserve })
         return nextReserve
@@ -366,9 +387,16 @@ export function createComposerMascotOverlay(React) {
       window.addEventListener('resize', scheduleAlign, { passive: true })
       chatEl?.addEventListener('transitionend', scheduleAlign, true)
 
+      const matchesSession = payload => {
+        const incoming = payload?.sessionId
+        if (incoming === undefined || incoming === null || incoming === '') return true
+        const current = chatEl?.getAttribute('data-conversation-session')
+        return !current || incoming === current
+      }
+
       const unsubs = [
         onFacetEvent('pet-session', payload => {
-          if (!payload) return
+          if (!payload || !matchesSession(payload)) return
           setSessionInfo(prev => (
             prev.state === payload.state && prev.camp === payload.camp
               ? prev
@@ -386,8 +414,14 @@ export function createComposerMascotOverlay(React) {
         onFacetEvent('composer-rim', payload => {
           rigRef.current?.setRimLight?.(payload || null)
         }),
-        onFacetEvent('effort-tier', payload => rigRef.current?.notify?.('effort-tier', payload)),
-        onFacetEvent('model-shift', () => rigRef.current?.notify?.('model-shift')),
+        onFacetEvent('effort-tier', payload => {
+          if (!matchesSession(payload)) return
+          rigRef.current?.notify?.('effort-tier', payload)
+        }),
+        onFacetEvent('model-shift', payload => {
+          if (!matchesSession(payload)) return
+          rigRef.current?.notify?.('model-shift')
+        }),
       ]
 
       return () => {
@@ -510,12 +544,12 @@ export function createPetSessionBridge(React) {
     }, [ctx, sessionId])
 
     React.useEffect(() => {
-      emitFacetEvent('pet-session', { state, camp })
-    }, [state, camp])
+      emitFacetEvent('pet-session', { sessionId, state, camp })
+    }, [sessionId, state, camp])
 
     React.useEffect(() => () => {
-      emitFacetEvent('pet-session', { state: 'idle', camp: 'deepseek' })
-    }, [])
+      emitFacetEvent('pet-session', { sessionId, state: 'idle', camp: 'deepseek' })
+    }, [sessionId])
 
     return null
   }

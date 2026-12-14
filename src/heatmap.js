@@ -33,7 +33,8 @@ const HEATMAP_CSS = `
 }
 
 /* 三段式呼吸首页构图：顶部左对齐标题 → 左上 Studio 卡片 → 中段大留白流体舞台 → 底部输入框与四宠。 */
-.facet-hero-stage[data-facet-studio="1"] > [data-conversation-scroll] {
+/* DSH 0.3+ HOC 插槽会在 children 外包裹 [data-slot-children]，需用后代选择器而非直接子代。 */
+.facet-hero-stage[data-facet-studio="1"] [data-conversation-scroll] {
   flex: 1 1 0%;
   min-height: 0;
   display: flex;
@@ -82,7 +83,12 @@ const HEATMAP_CSS = `
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * {
   align-items: flex-start;
+  justify-content: flex-start;
   text-align: left;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * > * {
+  justify-content: flex-start;
 }
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) :is(button, a, [role="button"]) {
@@ -147,6 +153,7 @@ const HEATMAP_CSS = `
   max-width: min(520px, 100%);
   padding: 6px 12px;
   border-radius: 999px;
+  corner-shape: round;
 }
 
 .facet-heatmap-head {
@@ -171,6 +178,7 @@ const HEATMAP_CSS = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--dsw-alias-brand-primary);
   box-shadow: 0 0 8px color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, transparent);
   flex: none;
@@ -731,7 +739,7 @@ export function buildHeatmapModel(sessionState, workspaceState = null, options =
       if (seen.has(id)) continue
       seen.add(id)
       const row = byId[id]
-      if (!row || row.blank === true || row.origin === 'subagent') continue
+      if (!row || row.blank === true || row.origin === 'subagent' || row.origin === 'side') continue
       const updated = new Date(row.updatedAt)
       if (!Number.isFinite(updated.getTime()) || updated.getTime() <= 0) continue
 

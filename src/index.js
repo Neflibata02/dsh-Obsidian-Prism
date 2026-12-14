@@ -20,12 +20,13 @@ const INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contentedita
 
 const SQUIRCLE_CSS = `
 @supports (corner-shape: squircle) {
-  /* Enforce one shape even on controls that opt out of the host's default curve. */
-  *, *::before, *::after, ::backdrop, ::file-selector-button {
-    corner-shape: squircle !important;
+  /* Override the host's native --dsw-corner-shape token without !important so host corner-shape: round opt-outs stay circular. */
+  :root {
+    --dsw-corner-shape: squircle;
   }
-  ::-webkit-scrollbar-thumb {
-    corner-shape: squircle !important;
+  /* Fallback for older hosts that do not ship corner-shape.css; zero specificity preserves every component opt-out. */
+  :where(*, *::before, *::after, ::backdrop, ::file-selector-button) {
+    corner-shape: var(--dsw-corner-shape, squircle);
   }
 }
 `

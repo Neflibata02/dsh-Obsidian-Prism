@@ -387,10 +387,10 @@ export function createCrystalModelLabel(React) {
     React.useEffect(() => {
       const key = `${model?.id ?? ''}:${model?.name ?? ''}`
       if (prevModelKeyRef.current !== null && prevModelKeyRef.current !== key && key !== ':') {
-        emitFacetEvent('model-shift', { modelId: model?.id })
+        emitFacetEvent('model-shift', { modelId: model?.id, sessionId })
       }
       prevModelKeyRef.current = key
-    }, [model?.id, model?.name])
+    }, [model?.id, model?.name, sessionId])
 
     return h(
       'span',

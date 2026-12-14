@@ -19,6 +19,7 @@
     "error.delete-failed": "Harness could not finish deleting the session. Check the session list before retrying.",
     "error.bad-request": "The delete request was invalid.",
     "error.unknown-location": "Harness cannot delete sessions in this storage format.",
+    "error.forbidden": "Only the Harness owner can delete sessions.",
     "error.timeout": "Harness did not answer in time. Check the session list before retrying.",
     "error.unknown": "The session could not be deleted.",
     "archived.title": "Archived sessions",

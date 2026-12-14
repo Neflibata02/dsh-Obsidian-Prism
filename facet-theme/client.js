@@ -7552,12 +7552,15 @@ var THEMES = [
       "--dsw-alias-bg-layer-2": "#1C1C21",
       "--dsw-alias-bg-layer-3": "#23232A",
       "--dsw-alias-bg-overlay": "#1A1A1F",
+      "--dsw-alias-bg-module-platform": "#23232A",
       "--dsw-specific-sidebar-fill": "#09090B",
       "--dsw-specific-sidebar-tint": "#0B0B0E",
+      "--dsw-specific-sidebar-nav-item-active": "#23232A",
       "--dsw-specific-input-major": "#1B1B20",
       "--dsw-alias-border-l1": "#232329",
       "--dsw-alias-border-l2": "#2E2E36",
       "--dsw-alias-border-l3": "#3A3A44",
+      "--dsw-alias-border-l4": "#454552",
       "--dsw-alias-label-primary": "#ECECF2",
       "--dsw-alias-label-secondary": "#A6A6B2",
       "--dsw-alias-label-tertiary": "#76767F",
@@ -7579,10 +7582,14 @@ var THEMES = [
       "--dsw-alias-hovercard-bg": "#1E1E24",
       "--dsw-alias-tooltip-bg": "#23232A",
       "--dsw-menu-surface-fill": "#1B1B21",
+      "--dsw-alias-menu-group-header-fill": "rgba(27, 27, 33, 0.94)",
       "--dsw-alias-markdown-code-block": "#101014",
+      "--dsw-alias-markdown-code-block-banner": "#15151A",
       "--dsw-alias-markdown-inline-code": "#1E1E24",
       "--dsw-alias-scrollbar-bg-l1": "rgba(255, 255, 255, 0.04)",
+      "--dsw-alias-scrollbar-bg-l2": "rgba(255, 255, 255, 0.10)",
       "--dsw-alias-scrollbar-hover-l1": "rgba(255, 255, 255, 0.12)",
+      "--dsw-alias-scrollbar-hover-l2": "rgba(255, 255, 255, 0.18)",
       "--dsw-alias-chart-system": "#3186FF",
       "--dsw-alias-chart-tools": "#8B5CF6",
       "--dsw-alias-chart-messages": "#45B58A",
@@ -7599,12 +7606,15 @@ var THEMES = [
       "--dsw-alias-bg-layer-2": "#222220",
       "--dsw-alias-bg-layer-3": "#2A2A27",
       "--dsw-alias-bg-overlay": "#1E1E1C",
+      "--dsw-alias-bg-module-platform": "#2A2A27",
       "--dsw-specific-sidebar-fill": "#10100F",
       "--dsw-specific-sidebar-tint": "#111110",
+      "--dsw-specific-sidebar-nav-item-active": "#2A2A26",
       "--dsw-specific-input-major": "#20201D",
       "--dsw-alias-border-l1": "#2A2A26",
       "--dsw-alias-border-l2": "#35352F",
       "--dsw-alias-border-l3": "#43433B",
+      "--dsw-alias-border-l4": "#4F4F46",
       "--dsw-alias-label-primary": "#F0EDE6",
       "--dsw-alias-label-secondary": "#ADA79B",
       "--dsw-alias-label-tertiary": "#7C776D",
@@ -7626,10 +7636,14 @@ var THEMES = [
       "--dsw-alias-hovercard-bg": "#232320",
       "--dsw-alias-tooltip-bg": "#2A2A26",
       "--dsw-menu-surface-fill": "#232320",
+      "--dsw-alias-menu-group-header-fill": "rgba(35, 35, 32, 0.94)",
       "--dsw-alias-markdown-code-block": "#161614",
+      "--dsw-alias-markdown-code-block-banner": "#1C1C19",
       "--dsw-alias-markdown-inline-code": "#242320",
       "--dsw-alias-scrollbar-bg-l1": "rgba(255, 246, 230, 0.04)",
+      "--dsw-alias-scrollbar-bg-l2": "rgba(255, 246, 230, 0.10)",
       "--dsw-alias-scrollbar-hover-l1": "rgba(255, 246, 230, 0.12)",
+      "--dsw-alias-scrollbar-hover-l2": "rgba(255, 246, 230, 0.18)",
       "--dsw-alias-chart-system": "#D08A44",
       "--dsw-alias-chart-tools": "#B07CD8",
       "--dsw-alias-chart-messages": "#4FB08C",
@@ -7645,12 +7659,15 @@ var THEMES = [
       "--dsw-alias-bg-layer-2": "#F9FBFD",
       "--dsw-alias-bg-layer-3": "#FFFFFF",
       "--dsw-alias-bg-overlay": "#FFFFFF",
+      "--dsw-alias-bg-module-platform": "#EEF3F9",
       "--dsw-specific-sidebar-fill": "#E8EEF6",
       "--dsw-specific-sidebar-tint": "#EDF2F8",
+      "--dsw-specific-sidebar-nav-item-active": "#E3EBF5",
       "--dsw-specific-input-major": "#FFFFFF",
       "--dsw-alias-border-l1": "#DCE4EE",
       "--dsw-alias-border-l2": "#C9D4E2",
       "--dsw-alias-border-l3": "#B4C2D3",
+      "--dsw-alias-border-l4": "#A5B5C9",
       "--dsw-alias-label-primary": "#14181F",
       "--dsw-alias-label-secondary": "#4A5462",
       "--dsw-alias-label-tertiary": "#6E7887",
@@ -7671,10 +7688,14 @@ var THEMES = [
       "--dsw-alias-card-fill": "#FFFFFF",
       // 宿主浅色基座的 hovercard / tooltip 均为深色反色表面（承载白字），继承基座而非覆写为纯白。
       "--dsw-menu-surface-fill": "#FFFFFF",
+      "--dsw-alias-menu-group-header-fill": "rgba(255, 255, 255, 0.94)",
       "--dsw-alias-markdown-code-block": "#F1F5FA",
+      "--dsw-alias-markdown-code-block-banner": "#E8EFF7",
       "--dsw-alias-markdown-inline-code": "#EDF2F8",
       "--dsw-alias-scrollbar-bg-l1": "rgba(16, 24, 40, 0.08)",
+      "--dsw-alias-scrollbar-bg-l2": "rgba(16, 24, 40, 0.12)",
       "--dsw-alias-scrollbar-hover-l1": "rgba(16, 24, 40, 0.18)",
+      "--dsw-alias-scrollbar-hover-l2": "rgba(16, 24, 40, 0.24)",
       "--dsw-alias-chart-system": "#256CE0",
       "--dsw-alias-chart-tools": "#7C4DFF",
       "--dsw-alias-chart-messages": "#1F8A5B",
@@ -7690,12 +7711,15 @@ var THEMES = [
       "--dsw-alias-bg-layer-2": "#FBF9F4",
       "--dsw-alias-bg-layer-3": "#FFFFFF",
       "--dsw-alias-bg-overlay": "#FFFEFA",
+      "--dsw-alias-bg-module-platform": "#F0ECE3",
       "--dsw-specific-sidebar-fill": "#EBE6DC",
       "--dsw-specific-sidebar-tint": "#F0ECE3",
+      "--dsw-specific-sidebar-nav-item-active": "#E6E0D4",
       "--dsw-specific-input-major": "#FFFFFF",
       "--dsw-alias-border-l1": "#E0D9CC",
       "--dsw-alias-border-l2": "#CFC6B5",
       "--dsw-alias-border-l3": "#BBB09C",
+      "--dsw-alias-border-l4": "#ACA08A",
       "--dsw-alias-label-primary": "#1B1813",
       "--dsw-alias-label-secondary": "#574F42",
       "--dsw-alias-label-tertiary": "#7B7263",
@@ -7716,10 +7740,14 @@ var THEMES = [
       "--dsw-alias-card-fill": "#FFFFFF",
       // 继承宿主浅色基座深色反色 hovercard / tooltip 表面，保持白字可读。
       "--dsw-menu-surface-fill": "#FFFFFF",
+      "--dsw-alias-menu-group-header-fill": "rgba(255, 254, 250, 0.94)",
       "--dsw-alias-markdown-code-block": "#F2EFE7",
+      "--dsw-alias-markdown-code-block-banner": "#EAE5D9",
       "--dsw-alias-markdown-inline-code": "#EDE8DE",
       "--dsw-alias-scrollbar-bg-l1": "rgba(40, 33, 20, 0.08)",
+      "--dsw-alias-scrollbar-bg-l2": "rgba(40, 33, 20, 0.12)",
       "--dsw-alias-scrollbar-hover-l1": "rgba(40, 33, 20, 0.18)",
+      "--dsw-alias-scrollbar-hover-l2": "rgba(40, 33, 20, 0.24)",
       "--dsw-alias-chart-system": "#A9631F",
       "--dsw-alias-chart-tools": "#7C5CA8",
       "--dsw-alias-chart-messages": "#3F7D53",
@@ -7910,7 +7938,7 @@ var ACTIVE_CHAT_SELECTOR = [
   '.facet-pet-overlay:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"])',
   ") [data-composer-card]"
 ].join("");
-var SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending],[aria-busy="true"])';
+var SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending])';
 var MATERIALS = {
   standard: {
     menuOpacity: 93,
@@ -7996,6 +8024,7 @@ function glassTokens(theme, level) {
   const values = {
     // The specific menu value also serves as a gradient stop, which requires a color.
     "--dsw-specific-menu": menu,
+    "--dsw-alias-menu-group-header-fill": menu,
     "--dsw-menu-surface-fill": litSurface(menu, material),
     "--dsw-menu-backdrop-filter": material.menuFilter,
     // The composer consumes a background shorthand and retains its own elevation.
@@ -8080,7 +8109,7 @@ function buildSidebarCss(theme, level) {
   const tintPct = isLight ? 8 : 11;
   return [
     `[role="tree"] [role="treeitem"][aria-selected="true"]{position:relative;background-color:color-mix(in srgb,var(--dsw-alias-brand-primary) ${tintPct}%,var(--dsw-alias-interactive-bg-hover))}`,
-    `[role="tree"] [role="treeitem"][aria-selected="true"]::before{content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;background:var(--dsw-alias-brand-primary);box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);pointer-events:none}`
+    `[role="tree"] [role="treeitem"][aria-selected="true"]::before{content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;corner-shape:round;background:var(--dsw-alias-brand-primary);box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);pointer-events:none}`
   ].join("\n");
 }
 function removeStyleNodes(attr) {
@@ -8283,8 +8312,8 @@ var ROW_CSS = [
   ".facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary));background:var(--dsw-alias-bg-module-platform)}",
   ".facet-preview{display:flex;width:34px;height:22px;border-radius:var(--dsw-radius-xs,4px);overflow:hidden;border:.5px solid var(--dsw-alias-border-l3)}",
   ".facet-preview i{display:block;flex:1;height:100%}",
-  ".facet-dot{box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:.5px solid var(--dsw-alias-border-l3);cursor:pointer;padding:0}",
-  ".facet-dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--dsw-alias-bg-base),0 0 0 3.5px var(--dsw-alias-brand-primary)}",
+  ".facet-dot{box-sizing:border-box;width:22px;height:22px;border-radius:50%;corner-shape:round;border:.5px solid var(--dsw-alias-border-l3);cursor:pointer;padding:0}",
+  ".facet-dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-base)),0 0 0 3.5px var(--dsw-alias-brand-primary)}",
   ".facet-seg{display:inline-flex;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-sm);overflow:hidden}",
   ".facet-seg button{box-sizing:border-box;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}",
   ".facet-seg button+button{border-left:.5px solid var(--dsw-alias-border-l4)}",
@@ -8293,8 +8322,8 @@ var ROW_CSS = [
   ".facet-seg button:disabled{cursor:default;opacity:.5}",
   ".facet-switches{column-gap:20px}",
   ".facet-switch{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}",
-  ".facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;background:var(--dsw-alias-bg-layer-2);transition:background-color .18s,border-color .18s}",
-  '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
+  ".facet-switch-track{box-sizing:border-box;width:30px;height:17px;padding:2px;border:1px solid var(--dsw-alias-border-l3);border-radius:999px;corner-shape:round;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-layer-2));transition:background-color .18s,border-color .18s}",
+  '.facet-switch-track::before{content:"";display:block;width:11px;height:11px;border-radius:50%;corner-shape:round;background:var(--dsw-alias-label-secondary);transition:transform .18s}',
   ".facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}",
   ".facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-primary-foreground,#fff)}",
   ".facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
@@ -8927,6 +8956,7 @@ function onFacetEvent(name, listener) {
 
 // src/reasoning.js
 var THUMB_INSET = 15;
+var OFF_HIDDEN_PROVIDERS = /* @__PURE__ */ new Set(["deepseek-account", "deepseek-official"]);
 var PALETTE = [
   ["#3bcce8", "#075776", "#88dafa"],
   ["#5199fa", "#214ca4", "#a0c8ff"],
@@ -9140,7 +9170,7 @@ function createEffortSlider(React3) {
       "--facet-star-delay": -index * 0.73 + "s"
     }
   }));
-  function ReasoningControl({ directory, locked, reportFailure, t }) {
+  function ReasoningControl({ directory, sessionId, locked, reportFailure, t }) {
     const store = directory.store;
     const subscribe = React3.useCallback((listener) => store.subscribe(listener), [store]);
     const getSnapshot = React3.useCallback(() => store.getSnapshot(), [store]);
@@ -9153,7 +9183,9 @@ function createEffortSlider(React3) {
     const sliderId = React3.useId();
     const group = groups.find((item) => item.id === current?.provider);
     const reasoning = group?.models.find((model) => model.id === current?.model)?.reasoning;
-    const efforts = reasoning?.efforts ?? [];
+    const rawEfforts = reasoning?.efforts ?? [];
+    const hidesOff = current?.provider !== void 0 && OFF_HIDDEN_PROVIDERS.has(current.provider);
+    const efforts = hidesOff ? rawEfforts.filter((effort) => effort.id !== "off" || effort.id === reasoning?.defaultEffort) : rawEfforts;
     const saved = current?.reasoningEffort ?? reasoning?.defaultEffort;
     const selectionKey = JSON.stringify([
       current?.provider,
@@ -9206,7 +9238,8 @@ function createEffortSlider(React3) {
       setDraft({ position: nextIndex / lastIndex, dragging: false });
       let failure;
       try {
-        const result = await directory.select({ provider: live.provider, model: live.model, reasoningEffort: id });
+        const selection = id === void 0 ? { provider: live.provider, model: live.model } : { provider: live.provider, model: live.model, reasoningEffort: id };
+        const result = await directory.select(selection);
         if (!result?.ok) failure = result?.error?.message || t("effort.error");
       } catch (error) {
         failure = error?.message || t("effort.error");
@@ -9219,8 +9252,8 @@ function createEffortSlider(React3) {
         return;
       }
       const tier = id?.trim().toLowerCase();
-      if (/^(xhigh|extra|max|ultra|deep)$/.test(tier)) emitFacetEvent("effort-tier", { tier: "xhigh" });
-      else if (tier === "high") emitFacetEvent("effort-tier", { tier });
+      if (/^(xhigh|extra|max|ultra|deep)$/.test(tier)) emitFacetEvent("effort-tier", { tier: "xhigh", sessionId });
+      else if (tier === "high") emitFacetEvent("effort-tier", { tier, sessionId });
     }
     const preview = (event) => setDraft({ position: pointerPosition(event), dragging: true });
     const finishDrag = (event, confirm) => {
@@ -9350,7 +9383,7 @@ function createEffortSlider(React3) {
       });
     }, [ctx, sessionId]);
     if (binding?.ctx !== ctx || binding.sessionId !== sessionId) return null;
-    return h2(ReasoningControl, { ...props, directory: binding.directory });
+    return h2(ReasoningControl, { ...props, sessionId, directory: binding.directory });
   };
 }
 
@@ -9718,10 +9751,10 @@ function createCrystalModelLabel(React3) {
     React3.useEffect(() => {
       const key = `${model?.id ?? ""}:${model?.name ?? ""}`;
       if (prevModelKeyRef.current !== null && prevModelKeyRef.current !== key && key !== ":") {
-        emitFacetEvent("model-shift", { modelId: model?.id });
+        emitFacetEvent("model-shift", { modelId: model?.id, sessionId });
       }
       prevModelKeyRef.current = key;
-    }, [model?.id, model?.name]);
+    }, [model?.id, model?.name, sessionId]);
     return h2(
       "span",
       {
@@ -9813,6 +9846,7 @@ var STAGE_CSS = `
   height: 8px;
   transform: translateX(-50%);
   border-radius: 999px;
+  corner-shape: round;
   background: radial-gradient(50% 50% at 50% 50%, #0000006B, #00000029 58%, transparent);
   pointer-events: none;
   z-index: 0;
@@ -9883,10 +9917,17 @@ function selectLiveState(chat) {
     if (!Array.isArray(nodes)) return null;
     const step = nodes.findLast((node) => node?.kind === "assistant-step" && node.data?.status === "running");
     const blocks = step?.data?.blocks;
-    if (!Array.isArray(blocks)) return null;
-    if (blocks.some((block) => block?.kind === "text")) return "streaming";
-    if (blocks.some((block) => block?.kind === "tool-call")) return "tool";
-    if (blocks.some((block) => block?.kind === "reasoning")) return "thinking";
+    if (Array.isArray(blocks)) {
+      if (blocks.some((block) => block?.kind === "text")) return "streaming";
+      if (blocks.some((block) => block?.kind === "tool-call")) return "tool";
+      if (blocks.some((block) => block?.kind === "reasoning")) return "thinking";
+    }
+    if (nodes.some((node) => node?.kind === "tool-call" && node.data?.root && !("kind" in node.data.root))) {
+      return "tool";
+    }
+    if (Array.isArray(chat?.legacy?.runningCalls) && chat.legacy.runningCalls.length > 0) {
+      return "tool";
+    }
   } catch {
   }
   return null;
@@ -9903,13 +9944,14 @@ function inferCampFromSnapshot(snapshot) {
   if (/gpt|openai|\bo1\b|\bo3\b|\bo4\b|codex/.test(haystack)) return "gpt";
   return "deepseek";
 }
-function measureHeroLeftReserve(chatEl, cardRect) {
-  if (!chatEl || !cardRect || cardRect.width < 220) return 0;
-  if (chatEl.getAttribute("data-content-phase") !== "hero") return 0;
+function measureHeroWorkspaceRow(chatEl, cardRect) {
+  if (!chatEl || !cardRect || cardRect.width < 220) return { leftReserve: 0, rightOptionsTop: null };
+  if (chatEl.getAttribute("data-content-phase") !== "hero") return { leftReserve: 0, rightOptionsTop: null };
   const bar = chatEl.querySelector('[data-slot="conversation.composer.bar"]');
   const stack = bar?.parentElement;
-  if (!stack) return 0;
+  if (!stack) return { leftReserve: 0, rightOptionsTop: null };
   let rightMost = cardRect.left;
+  let rightOptionsTop = null;
   for (const child of Array.from(stack.children)) {
     if (child === bar) continue;
     if (child.querySelector?.('[data-slot="conversation.hero.brand.mark"]')) continue;
@@ -9922,13 +9964,16 @@ function measureHeroLeftReserve(chatEl, cardRect) {
     for (const ctrl of controls) {
       const cr = ctrl.getBoundingClientRect();
       if (cr.width <= 0 || cr.height <= 0) continue;
-      if (cr.left - cardRect.left > cardRect.width * 0.62) continue;
+      if (cr.left - cardRect.left > cardRect.width * 0.62) {
+        rightOptionsTop = rightOptionsTop === null ? r.top : Math.min(rightOptionsTop, r.top);
+        continue;
+      }
       if (cr.right > rightMost) rightMost = cr.right;
     }
   }
   const raw = rightMost > cardRect.left ? Math.ceil(rightMost - cardRect.left + 16) : 0;
   const maxAllowed = Math.max(0, Math.floor(cardRect.width - 230));
-  return Math.max(0, Math.min(raw, maxAllowed));
+  return { leftReserve: Math.max(0, Math.min(raw, maxAllowed)), rightOptionsTop };
 }
 function createComposerMascotOverlay(React3) {
   const h2 = React3.createElement;
@@ -9966,6 +10011,7 @@ function createComposerMascotOverlay(React3) {
       const hostEl = stageRef.current;
       if (!overlayEl || !hostEl || typeof import_dual_mascot_rig.default?.mountDualMascotStage !== "function") return void 0;
       const chatEl = overlayEl.closest('[data-conversation-region="chat"]');
+      if (chatEl?.getAttribute("data-conversation-variant") === "embedded") return void 0;
       let disposed = false;
       let syncRaf = 0;
       let observedScroller = null;
@@ -10002,18 +10048,24 @@ function createComposerMascotOverlay(React3) {
         const pr = parent.getBoundingClientRect();
         const qr = queue?.getBoundingClientRect();
         const aboveQueue = !!qr && qr.width > 0 && qr.height > 0;
+        const heroRow = measureHeroWorkspaceRow(chatEl, cr);
+        const aboveRightOptions = heroRow.rightOptionsTop !== null;
+        const lifted = aboveQueue || aboveRightOptions;
         let anchorTop = cr.top;
         if (aboveQueue) {
           anchorTop = Math.min(anchorTop, qr.top);
           const tr = todo?.getBoundingClientRect();
           if (tr && tr.width > 0 && tr.height > 0) anchorTop = Math.min(anchorTop, tr.top);
         }
-        const nextReserve = measureHeroLeftReserve(chatEl, cr);
+        if (aboveRightOptions) {
+          anchorTop = Math.min(anchorTop, heroRow.rightOptionsTop);
+        }
+        const nextReserve = aboveRightOptions ? 0 : heroRow.leftReserve;
         overlayEl.style.visibility = "visible";
         overlayEl.style.left = `${(cr.left - pr.left).toFixed(1)}px`;
         overlayEl.style.top = `${(anchorTop - pr.top).toFixed(1)}px`;
         overlayEl.style.width = `${cr.width.toFixed(1)}px`;
-        overlayEl.toggleAttribute("data-facet-above-queue", aboveQueue);
+        overlayEl.toggleAttribute("data-facet-above-queue", lifted);
         rigRef.current?.setState?.({ leftReserveWidth: nextReserve });
         return nextReserve;
       };
@@ -10080,9 +10132,15 @@ function createComposerMascotOverlay(React3) {
       chatEl?.addEventListener("keydown", onKeyDown, true);
       window.addEventListener("resize", scheduleAlign, { passive: true });
       chatEl?.addEventListener("transitionend", scheduleAlign, true);
+      const matchesSession = (payload) => {
+        const incoming = payload?.sessionId;
+        if (incoming === void 0 || incoming === null || incoming === "") return true;
+        const current = chatEl?.getAttribute("data-conversation-session");
+        return !current || incoming === current;
+      };
       const unsubs = [
         onFacetEvent("pet-session", (payload) => {
-          if (!payload) return;
+          if (!payload || !matchesSession(payload)) return;
           setSessionInfo((prev) => prev.state === payload.state && prev.camp === payload.camp ? prev : { state: payload.state || "idle", camp: payload.camp || "deepseek" });
         }),
         onFacetEvent("ripple", (payload) => {
@@ -10096,8 +10154,14 @@ function createComposerMascotOverlay(React3) {
         onFacetEvent("composer-rim", (payload) => {
           rigRef.current?.setRimLight?.(payload || null);
         }),
-        onFacetEvent("effort-tier", (payload) => rigRef.current?.notify?.("effort-tier", payload)),
-        onFacetEvent("model-shift", () => rigRef.current?.notify?.("model-shift"))
+        onFacetEvent("effort-tier", (payload) => {
+          if (!matchesSession(payload)) return;
+          rigRef.current?.notify?.("effort-tier", payload);
+        }),
+        onFacetEvent("model-shift", (payload) => {
+          if (!matchesSession(payload)) return;
+          rigRef.current?.notify?.("model-shift");
+        })
       ];
       return () => {
         disposed = true;
@@ -10203,11 +10267,11 @@ function createPetSessionBridge(React3) {
       };
     }, [ctx, sessionId]);
     React3.useEffect(() => {
-      emitFacetEvent("pet-session", { state, camp });
-    }, [state, camp]);
+      emitFacetEvent("pet-session", { sessionId, state, camp });
+    }, [sessionId, state, camp]);
     React3.useEffect(() => () => {
-      emitFacetEvent("pet-session", { state: "idle", camp: "deepseek" });
-    }, []);
+      emitFacetEvent("pet-session", { sessionId, state: "idle", camp: "deepseek" });
+    }, [sessionId]);
     return null;
   }
   return function PetSessionBridge2({ controller, ctx, sessionId, useSession, useChat }) {
@@ -10347,7 +10411,7 @@ function attachHeroRipple(stage, initialOptions) {
     cachedRect = cRect;
     cachedRectAt = performance.now();
     const zones = [];
-    const root = bgHost.parentElement;
+    const root = bgHost.closest(".facet-hero-stage") || bgHost.closest('[data-conversation-region="chat"]');
     if (root) {
       const card = root.querySelector(".facet-heatmap-card");
       if (card) {
@@ -10363,7 +10427,9 @@ function attachHeroRipple(stage, initialOptions) {
           });
         }
       }
-      const composerHero = root.querySelector("[data-composer-seat] > div > div:first-child");
+      const composerHero = root.querySelector(
+        '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])'
+      );
       if (composerHero && !composerHero.hasAttribute("data-composer-card")) {
         const r = composerHero.getBoundingClientRect();
         if (r.width > 0 && r.height > 0 && r.height < 120) {
@@ -10976,7 +11042,7 @@ var RIM_CSS = `
   border: 0;
 }
 `;
-var SIDEBAR_SELECTOR = 'aside, [data-sidebar-drawer], [role="tree"]';
+var SIDEBAR_SELECTOR = 'aside, [role="tree"], [data-shortcut-modal="sidebar"], [data-sidebar-scrollport], [data-sidebar-mask], [data-slot="sidebar"]';
 var SQUIRCLE_STEPS = 24;
 var SQUIRCLE_UV = Array.from({ length: SQUIRCLE_STEPS + 1 }, (_, i) => {
   const t = Math.PI * 0.5 * i / SQUIRCLE_STEPS;
@@ -11394,6 +11460,7 @@ function createComposerRim(React3) {
       const ctx = typeof canvasEl.getContext === "function" ? canvasEl.getContext("2d") : null;
       if (!ctx || typeof ctx.createRadialGradient !== "function") return void 0;
       const chatEl = frameEl.closest('[data-conversation-region="chat"]');
+      if (chatEl?.getAttribute("data-conversation-variant") === "embedded") return void 0;
       let disposed = false;
       let rafId = 0;
       let idleTimer = 0;
@@ -11663,7 +11730,8 @@ var HEATMAP_CSS = `
 }
 
 /* 三段式呼吸首页构图：顶部左对齐标题 → 左上 Studio 卡片 → 中段大留白流体舞台 → 底部输入框与四宠。 */
-.facet-hero-stage[data-facet-studio="1"] > [data-conversation-scroll] {
+/* DSH 0.3+ HOC 插槽会在 children 外包裹 [data-slot-children]，需用后代选择器而非直接子代。 */
+.facet-hero-stage[data-facet-studio="1"] [data-conversation-scroll] {
   flex: 1 1 0%;
   min-height: 0;
   display: flex;
@@ -11712,7 +11780,12 @@ var HEATMAP_CSS = `
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * {
   align-items: flex-start;
+  justify-content: flex-start;
   text-align: left;
+}
+
+.facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * > * {
+  justify-content: flex-start;
 }
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) :is(button, a, [role="button"]) {
@@ -11777,6 +11850,7 @@ var HEATMAP_CSS = `
   max-width: min(520px, 100%);
   padding: 6px 12px;
   border-radius: 999px;
+  corner-shape: round;
 }
 
 .facet-heatmap-head {
@@ -11801,6 +11875,7 @@ var HEATMAP_CSS = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--dsw-alias-brand-primary);
   box-shadow: 0 0 8px color-mix(in srgb, var(--dsw-alias-brand-primary) 58%, transparent);
   flex: none;
@@ -12342,7 +12417,7 @@ function buildHeatmapModel(sessionState, workspaceState = null, options = {}) {
       if (seen.has(id)) continue;
       seen.add(id);
       const row = byId[id];
-      if (!row || row.blank === true || row.origin === "subagent") continue;
+      if (!row || row.blank === true || row.origin === "subagent" || row.origin === "side") continue;
       const updated = new Date(row.updatedAt);
       if (!Number.isFinite(updated.getTime()) || updated.getTime() <= 0) continue;
       const ownerWs = sessionToWorkspace.get(id) ?? (row.cwd ? pathToWorkspace.get(row.cwd) : void 0) ?? UNGROUPED_ID;
@@ -12912,6 +12987,7 @@ var en_default = {
     "error.delete-failed": "Harness could not finish deleting the session. Check the session list before retrying.",
     "error.bad-request": "The delete request was invalid.",
     "error.unknown-location": "Harness cannot delete sessions in this storage format.",
+    "error.forbidden": "Only the Harness owner can delete sessions.",
     "error.timeout": "Harness did not answer in time. Check the session list before retrying.",
     "error.unknown": "The session could not be deleted.",
     "archived.title": "Archived sessions",
@@ -12953,6 +13029,7 @@ var zh_default = {
     "error.delete-failed": "无法完成会话删除，请检查会话列表后重试。",
     "error.bad-request": "删除请求无效。",
     "error.unknown-location": "该会话的存储格式不支持删除。",
+    "error.forbidden": "仅会话所有者可以删除会话。",
     "error.timeout": "Harness 未及时响应，请先检查会话列表再重试。",
     "error.unknown": "无法删除会话。",
     "archived.title": "已归档会话",
@@ -13185,6 +13262,19 @@ function TrashIcon({ size }) {
     strokeLinejoin: "round"
   }, h("path", { d: "M2.5 4h11M6 4V2.8a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8V4M4 4l.6 8.4c.06.9.8 1.6 1.7 1.6h3.4c.9 0 1.64-.7 1.7-1.6L12 4M6.6 7v4m2.8-4v4" }));
 }
+function ArchiveIcon({ size }) {
+  return h("svg", {
+    viewBox: "0 0 16 16",
+    width: size,
+    height: size,
+    "aria-hidden": true,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.3,
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, h("path", { d: "M2 3.2A1.2 1.2 0 0 1 3.2 2h9.6A1.2 1.2 0 0 1 14 3.2v1.6A1.2 1.2 0 0 1 12.8 6H3.2A1.2 1.2 0 0 1 2 4.8V3.2ZM3.2 6v6.5A1.5 1.5 0 0 0 4.7 14h6.6a1.5 1.5 0 0 0 1.5-1.5V6M6.3 9h3.4" }));
+}
 function relativeTime(t, updatedAt) {
   if (!Number.isFinite(updatedAt)) return "";
   const elapsed = Math.max(0, Date.now() - updatedAt);
@@ -13215,6 +13305,7 @@ async function requestDeletion(sessionId, lifetime) {
     });
     const body = await response.json().catch(() => null);
     if (response.ok && body?.ok === true) return { ok: true, deferred: body.deferred === true };
+    if (response.status === 403) return { ok: false, code: "forbidden" };
     return { ok: false, code: body?.code ?? "unknown" };
   } catch {
     return { ok: false, code: timeout.signal.aborted ? "timeout" : "unknown" };
@@ -13497,11 +13588,52 @@ function mount(ctx) {
     }, (props) => h(Component, { ...face, ...props, t: props.t ?? t })));
     disposers.push(seat(OVERLAY, "facet-session-style", () => h("style", { "data-facet-session-manager": "" }, SESSION_MANAGER_CSS)));
     disposers.push(seat(OVERLAY, "facet-session-dialog", DialogSeat, { order: 50 }));
-    disposers.push(seat("sidebar.workspaces.session.menu.item", "facet-session-delete", DeleteMenuItem, { order: 500 }));
+    const contextMenus = ctx.get?.("contextMenus");
+    if (contextMenus && typeof contextMenus.register === "function") {
+      disposers.push(ctx.slots.inject("contextMenu.icon", () => ctx.slots.register(
+        { name: "contextMenu.icon", key: "facet-session.delete" },
+        () => h(TrashIcon, { size: 15 })
+      )));
+      disposers.push(contextMenus.register({
+        id: "facet-session.delete",
+        target: "session",
+        order: 650,
+        observe: ({ sessionId }) => {
+          const sources = [ctx.locale];
+          const remoteAccess = ctx.get?.("remoteAccess");
+          if (remoteAccess?.source) {
+            sources.push(remoteAccess.source("session", sessionId, "workspace/archiveSession"));
+          }
+          return sources;
+        },
+        resolve: ({ sessionId, displayTitle }) => {
+          const remoteAccess = ctx.get?.("remoteAccess");
+          if (remoteAccess?.source && !remoteAccess.source("session", sessionId, "workspace/archiveSession").getSnapshot()) {
+            return [];
+          }
+          return [{
+            id: "delete",
+            label: t("menu.delete"),
+            icon: { key: "facet-session.delete" },
+            danger: true,
+            afterContent: true,
+            run: () => {
+              store.set({ dialog: { sessionId, title: displayTitle } });
+            }
+          }];
+        }
+      }));
+    } else {
+      disposers.push(seat("sidebar.workspaces.session.menu.item", "facet-session-delete", DeleteMenuItem, { order: 500 }));
+    }
     disposers.push(seat("settings.section", "facet-archived-sessions", ArchivedPage, {
       order: 12,
       label: () => t("archived.title")
     }));
+    disposers.push(ctx.slots.inject("settings.section.icon", () => ctx.slots.register(
+      { name: "settings.section.icon", id: "facet-archived-sessions", order: 12 },
+      ({ size }) => h(ArchiveIcon, { size: size || 16 })
+    )));
     disposers.push(seat("sidebar.session.row.trailing", "facet-session-pending", PendingBadge, { order: 10 }));
     disposers.push(seat("sidebar.session.row.hover", "facet-session-pending-note", PendingHover, { order: 10 }));
     let archived = ctx.workspaces.list.getSnapshot().archivedSessionIds;
@@ -13551,12 +13683,13 @@ var SHELL_OVERLAY_SLOT = "shell.overlay";
 var INTERACTIVE_SELECTOR = 'button,a,input,textarea,select,label,[contenteditable],[role="button"],[role="dialog"],[role="menu"],[role="listbox"],[data-composer-card],[data-facet-heatmap],.ag-v2-mascot-actor,.ag-v2-mini-crab-canvas,.facet-pet-overlay';
 var SQUIRCLE_CSS = `
 @supports (corner-shape: squircle) {
-  /* Enforce one shape even on controls that opt out of the host's default curve. */
-  *, *::before, *::after, ::backdrop, ::file-selector-button {
-    corner-shape: squircle !important;
+  /* Override the host's native --dsw-corner-shape token without !important so host corner-shape: round opt-outs stay circular. */
+  :root {
+    --dsw-corner-shape: squircle;
   }
-  ::-webkit-scrollbar-thumb {
-    corner-shape: squircle !important;
+  /* Fallback for older hosts that do not ship corner-shape.css; zero specificity preserves every component opt-out. */
+  :where(*, *::before, *::after, ::backdrop, ::file-selector-button) {
+    corner-shape: var(--dsw-corner-shape, squircle);
   }
 }
 `;

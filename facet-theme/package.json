@@ -9,9 +9,12 @@
     "url": "git+https://github.com/Neflibata02/dsh-Obsidian-Prism.git",
     "directory": "facet-theme"
   },
+  "icon": "./icon.svg",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -27,6 +30,7 @@
     "icon.svg"
   ],
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

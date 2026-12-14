@@ -1,6 +1,8 @@
 import { emitFacetEvent } from './bus.js'
 
 const THUMB_INSET = 15
+// Mirror DSH 0.3+ ModelSelect.tsx: hide 'off' on DeepSeek official providers unless it is the model default.
+const OFF_HIDDEN_PROVIDERS = new Set(['deepseek-account', 'deepseek-official'])
 
 // Rail glow and matching label ink for light and dark surfaces, in order of intensity.
 const PALETTE = [
@@ -213,7 +215,7 @@ export function createEffortSlider(React) {
     },
   }))
 
-  function ReasoningControl({ directory, locked, reportFailure, t }) {
+  function ReasoningControl({ directory, sessionId, locked, reportFailure, t }) {
     const store = directory.store
     const subscribe = React.useCallback(listener => store.subscribe(listener), [store])
     const getSnapshot = React.useCallback(() => store.getSnapshot(), [store])
@@ -227,7 +229,11 @@ export function createEffortSlider(React) {
 
     const group = groups.find(item => item.id === current?.provider)
     const reasoning = group?.models.find(model => model.id === current?.model)?.reasoning
-    const efforts = reasoning?.efforts ?? []
+    const rawEfforts = reasoning?.efforts ?? []
+    const hidesOff = current?.provider !== undefined && OFF_HIDDEN_PROVIDERS.has(current.provider)
+    const efforts = hidesOff
+      ? rawEfforts.filter(effort => effort.id !== 'off' || effort.id === reasoning?.defaultEffort)
+      : rawEfforts
     const saved = current?.reasoningEffort ?? reasoning?.defaultEffort
     const selectionKey = JSON.stringify([
       current?.provider, current?.model, current?.reasoningEffort, reasoning?.defaultEffort,
@@ -291,7 +297,10 @@ export function createEffortSlider(React) {
       let failure
       try {
         // The installed ModelDirectory takes a full model selection, even for an effort-only update.
-        const result = await directory.select({ provider: live.provider, model: live.model, reasoningEffort: id })
+        const selection = id === undefined
+          ? { provider: live.provider, model: live.model }
+          : { provider: live.provider, model: live.model, reasoningEffort: id }
+        const result = await directory.select(selection)
         if (!result?.ok) failure = result?.error?.message || t('effort.error')
       } catch (error) {
         failure = error?.message || t('effort.error')
@@ -304,8 +313,8 @@ export function createEffortSlider(React) {
         return
       }
       const tier = id?.trim().toLowerCase()
-      if (/^(xhigh|extra|max|ultra|deep)$/.test(tier)) emitFacetEvent('effort-tier', { tier: 'xhigh' })
-      else if (tier === 'high') emitFacetEvent('effort-tier', { tier })
+      if (/^(xhigh|extra|max|ultra|deep)$/.test(tier)) emitFacetEvent('effort-tier', { tier: 'xhigh', sessionId })
+      else if (tier === 'high') emitFacetEvent('effort-tier', { tier, sessionId })
     }
 
     const preview = event => setDraft({ position: pointerPosition(event), dragging: true })
@@ -420,6 +429,6 @@ export function createEffortSlider(React) {
     }, [ctx, sessionId])
 
     if (binding?.ctx !== ctx || binding.sessionId !== sessionId) return null
-    return h(ReasoningControl, { ...props, directory: binding.directory })
+    return h(ReasoningControl, { ...props, sessionId, directory: binding.directory })
   }
 }

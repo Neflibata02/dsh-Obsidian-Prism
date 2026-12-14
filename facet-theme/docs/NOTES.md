@@ -2,7 +2,7 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-03
+最后更新：2026-12-14
 
 ## 一、交付物
 
@@ -318,3 +318,29 @@ tool      = running && live !== null && live.hasRunningTool
 - Host 入口通过 Cordis 在 `connection`、`sessionPersistence` 和 `workspaceRegistry` 就绪后挂载 `facet-theme/session-manager.js`，由 Connection 将 `POST /api/session-manager/delete` 与 `GET /api/session-manager/state` 交给已认证的所有者。运行文件随同一条 `facet-theme` bundle 入口安装。Client 另外声明工作区和通用设置注入，Host 只使用 Node 内置模块。
 - 冷会话删除在持有 JSONL 写入权时移出其存储目录，再清理归档、置顶记录并通知已连接客户端。已打开的会话先归档并停止活动，待删除 ID 沿用原插件的 `$DSH_HOME/session-manager/pending.json`，下次启动且仍归档时完成删除。取消归档会撤销待删除记录。皮肤开关只控制客户端，Host 仍会处理已确认的待删除项。共享附件由宿主管理。
 - 隔离实机回归（2026-12-03）：由 `npm pack` 产物装入临时 DSH Web 配置并跑通 9 项 Host 单测及浏览器全链路——侧栏菜单冷删与 Esc 取消、已归档页行内确认/Esc 取消/冷删/取消归档、活跃会话延迟删除（落盘 `pending.json`、侧栏待删徽标、`取消删除` 撤销与重启 Host 自动清理）、四套明暗配色（标题/按钮/危险按钮对比度全项 `>= 5.39:1`）及三档圆角与 `squircle` 适配、关闭「会话管理」开关、切回「跟随宿主」及插件热卸载/重启用均无样式/DOM/路由残留，控制台 0 报错。
+
+## 十八、2026-12-13 DeepSeek Harness `0.3.0-rc.1` 适配
+
+基于本机 `/Applications/DeepSeek Harness.app`（`0.3.0-rc.1`）源码审计并完成以下宿主契约适配：
+
+1. **原生 `corner-shape` 协同（`src/index.js`、`src/settings.js`、`src/heatmap.js`、`src/glass.js`、`src/pet.js`）**：
+   - `0.3.0-rc.1` 原生引入 `--dsw-corner-shape: superellipse(1.5)` 并为 20+ 处圆形/胶囊/开关/滚动条显式声明 `corner-shape: round`。将 `SQUIRCLE_CSS` 改为在 `:root` 覆写 `--dsw-corner-shape: squircle`（辅以零权重 `:where(...)` 回退、移除 `!important`），同时为插件自身圆形与胶囊控件补齐 `corner-shape: round`，热停用后立即恢复宿主 `superellipse(1.5)`。
+2. **HOC `[data-slot-children]` 包装层与首页构图（`src/heatmap.js`、`src/hero-gl.js`）**：
+   - `conversation.hero.frame` 在 `0.3.0-rc.1` 会在 `children` 外包裹 `[data-slot-children="conversation.hero.frame"]`。将 `.facet-hero-stage[data-facet-studio="1"] > [data-conversation-scroll]` 改为后代选择器，修复 `hero-gl.js` `updateCalmZones()` 的根节点查找（`bgHost.closest('.facet-hero-stage')`）及标题选择器，并在热力图统计中同步排除新增的 `origin === 'side'` 侧边对话，窄窗标题含 `previewBadge` 时保持左对齐。
+3. **可复用对话（`embedded`）、右侧 `hero.options` 避让与工具执行态（`src/pet.js`、`src/rim.js`、`src/crystal.js`、`src/reasoning.js`）**：
+   - `conversation.content` 现支持 `data-conversation-variant="embedded"`；`ComposerMascotOverlay` 与 `ComposerRim` 跳过嵌入式实例，且总线事件携带 `sessionId` 防止主/嵌会话串台。
+   - `heroWorkspaceRow` 新增右对齐插槽 `conversation.hero.options`；当检测到右侧存在可见控件时，像素伙伴自动抬升避让。
+   - `selectLiveState` 补充检测独立 `tool-call` 节点（`!('kind' in node.data.root)`）与 `chat.legacy.runningCalls`，修正工具运行期掉回 `waiting` 的问题。
+   - 修复 `src/rim.js` 的 `SIDEBAR_SELECTOR` 误含根容器 `[data-sidebar-drawer]` 导致窄窗抽屉模式下近场追光边框完全失效的问题。
+4. **推理滑轨与宿主 `ModelSelect` 对齐（`src/reasoning.js`）**：
+   - 同步 `OFF_HIDDEN_PROVIDERS`（`deepseek-account`、`deepseek-official`）在非默认档位时隐藏 `off`，并在选择提供商默认档位时省略 `reasoningEffort` 字段。
+5. **会话管理与可选 SQLite 后端防护（`facet-theme/session-manager.js`、`src/session-manager.js`、`facet-theme/locale/{en,zh}.json`）**：
+   - `0.3.0-rc.1` 新增可选的 `dsh-session-persistence-sqlite`（默认仍为 JSONL）；在 `removeStored()` 调用 `open(id, 'write')` 前显式拦截 `SqliteSessionPersistence`，防止删除未迁移旧 JSONL 会话时意外触发自动迁移至 SQLite。
+   - 特性检测 `ctx.get('contextMenus')`：在 `0.3.0+` 通过原生 `contextMenus.register` + `contextMenu.icon` 将「删除会话」以 `danger: true, afterContent: true` 挂载到菜单底部（紧随归档，旧版自动回退 `sidebar.workspaces.session.menu.item`），并结合 `remoteAccess` 与 `403` 处理非所有者权限；同时注册 `settings.section.icon` 为「已归档会话」提供归档图标。
+6. **主题新增 Token 与 Manifest 加固（`src/themes.js`、`src/glass.js`、`facet-theme/package.json`）**：
+   - 四套配色补齐 `--dsw-alias-border-l4`、`--dsw-alias-bg-module-platform`、`--dsw-alias-menu-group-header-fill`（磨砂模式同步联动）、`--dsw-alias-scrollbar-{bg,hover}-l2`、`--dsw-alias-markdown-code-block-banner` 与 `--dsw-specific-sidebar-nav-item-active`；收紧 `SENDING_CARD_SELECTOR` 避免模型选择器 `aria-busy` 误触发发送流光；`facet-theme/package.json` 补齐 `./package.json`、`./cordis.patch.yml` 导出、`icon` 与 `dsh.manifestVersion: 1`。
+7. **隔离实机验证（2026-12-13 ~ 2026-12-14）**：
+   - `npm pack` 产物装入干净隔离的 DSH `0.3.0-rc.1` Web profile（`--dump-config` 确认 `facet-theme` 正常挂载），通过 SQLite 防护单测与两轮 Orca 浏览器全链路实机回归（含空白配置热卸载回归 + 带演示工作区、5 条 v4 会话及 `deepseek-official` / `prism-preview` 模拟模型目录的端到端回归）：
+   - **视觉与主题**：控制台 **0 报错**，网络请求 **100% HTTP 200**（含 `readBundleDetail` 与 `preview.svg`）；截图核验黑曜（暗色）、晶石（冷浅色）、雪石（暖浅色）三套配色与全部新增 Token 生效、宿主开关与插件圆点保持 `superellipse(1)`（`round`）、新版卡片式通用设置页与「已归档会话」归档图标对齐自然、720px 窄窗抽屉模式 `ComposerRim` 正常绘制。
+   - **热力图、模型胶囊与星空滑轨**：热力图准确统计 3 条主会话（活跃 2 · 归档 1）并排除 `origin: 'side'` 与 `subagent`；选择 `deepseek-official / DeepSeek R1 Preview` 后，`CrystalModelLabel` 触发胶囊呈切工晶石徽标与 `data-effort-tier` 微光，下拉菜单行保持宿主原生干净样式（`hasCrystalInMenu: 0`）；`EffortSlider` 准确过滤 `'off'` 仅呈 4 档（`Low / Medium / High / Xhigh`），键盘右移顺利从 `Medium → High → Xhigh` 提交并联动胶囊升级为 `data-effort-tier="max"`。
+   - **会话管理与零残留卸载**：右键冷会话经原生 `ctx.contextMenus` + `contextMenu.icon` 在「归档会话」下方渲染危险红「删除会话」及垃圾桶图标，确认后同步移除侧栏条目与磁盘会话目录；右键当前打开的活跃会话触发延迟删除（「会话已归档」+ 落盘 `pending.json`），在「设置 → 已归档会话」验证行内确认 `Esc` 取消、取消归档恢复及「取消删除」清空 `pending.json` 并还原侧栏；切回「跟随宿主」与插件管理器热停用均做到 `bodyDsw: []`、样式标签 `0`、右键菜单删除项 `false`、`crystalTriggers: 0`、`--dsw-corner-shape` 还原 `superellipse(1.5)`，零残留。

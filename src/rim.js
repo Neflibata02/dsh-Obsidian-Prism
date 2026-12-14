@@ -148,7 +148,7 @@ const RIM_CSS = `
 }
 `
 
-const SIDEBAR_SELECTOR = 'aside, [data-sidebar-drawer], [role="tree"]'
+const SIDEBAR_SELECTOR = 'aside, [role="tree"], [data-shortcut-modal="sidebar"], [data-sidebar-scrollport], [data-sidebar-mask], [data-slot="sidebar"]'
 
 // 预计算 superellipse(2)（即 CSS corner-shape: squircle，|x|^4 + |y|^4 = 1）单位角点表，24 段亚像素贴合。
 const SQUIRCLE_STEPS = 24
@@ -637,6 +637,8 @@ export function createComposerRim(React) {
       if (!ctx || typeof ctx.createRadialGradient !== 'function') return undefined
 
       const chatEl = frameEl.closest('[data-conversation-region="chat"]')
+      // DSH 0.3+ 中 conversation.hero.frame 也会包裹嵌入式对话；近场追光边框仅服务主对话区域。
+      if (chatEl?.getAttribute('data-conversation-variant') === 'embedded') return undefined
       let disposed = false
       let rafId = 0
       let idleTimer = 0

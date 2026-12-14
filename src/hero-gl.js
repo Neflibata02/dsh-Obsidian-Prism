@@ -178,7 +178,7 @@ function attachHeroRipple(stage, initialOptions) {
     cachedRectAt = performance.now()
 
     const zones = []
-    const root = bgHost.parentElement
+    const root = bgHost.closest('.facet-hero-stage') || bgHost.closest('[data-conversation-region="chat"]')
     if (root) {
       // 柔和避让 Studio 概览卡片与首页标题，避免字符干扰正文阅读
       const card = root.querySelector('.facet-heatmap-card')
@@ -195,7 +195,9 @@ function attachHeroRipple(stage, initialOptions) {
           })
         }
       }
-      const composerHero = root.querySelector('[data-composer-seat] > div > div:first-child')
+      const composerHero = root.querySelector(
+        '[data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"])',
+      )
       if (composerHero && !composerHero.hasAttribute('data-composer-card')) {
         const r = composerHero.getBoundingClientRect()
         if (r.width > 0 && r.height > 0 && r.height < 120) {

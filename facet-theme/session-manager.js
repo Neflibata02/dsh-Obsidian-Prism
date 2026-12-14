@@ -83,6 +83,12 @@ function jsonlLocation(location) {
     && isAbsolute(location.path) && /\.jsonl(?:\.zstd)?$/u.test(location.path)
 }
 
+/** Reject opt-in SQLite persistence before open(id, 'write') can trigger legacy JSONL migration. */
+function isUnsupportedPersistence(persistence) {
+  const ctorName = persistence?.constructor?.name
+  return ctorName === 'SqliteSessionPersistence' || typeof persistence?.compactStorage === 'function'
+}
+
 /** Detach a single JSONL session directory while the caller still owns its write lease. */
 async function removeArtifacts(ctx, location) {
   if (!jsonlLocation(location)) return false
@@ -107,6 +113,7 @@ async function removeArtifacts(ctx, location) {
 /** Returns a status while the log is cold. Busy sessions stay on disk. */
 async function removeStored(ctx, id) {
   const persistence = ctx.sessionPersistence
+  if (isUnsupportedPersistence(persistence)) return 'unknown-location'
   const snapshot = await persistence.stat(id)
   if (snapshot === undefined) return 'missing'
   if (!jsonlLocation(snapshot.location)) return 'unknown-location'

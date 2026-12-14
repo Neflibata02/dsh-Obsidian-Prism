@@ -34,6 +34,14 @@ function TrashIcon({ size }) {
   }, h('path', { d: 'M2.5 4h11M6 4V2.8a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8V4M4 4l.6 8.4c.06.9.8 1.6 1.7 1.6h3.4c.9 0 1.64-.7 1.7-1.6L12 4M6.6 7v4m2.8-4v4' }))
 }
 
+function ArchiveIcon({ size }) {
+  return h('svg', {
+    viewBox: '0 0 16 16', width: size, height: size, 'aria-hidden': true,
+    fill: 'none', stroke: 'currentColor', strokeWidth: 1.3,
+    strokeLinecap: 'round', strokeLinejoin: 'round',
+  }, h('path', { d: 'M2 3.2A1.2 1.2 0 0 1 3.2 2h9.6A1.2 1.2 0 0 1 14 3.2v1.6A1.2 1.2 0 0 1 12.8 6H3.2A1.2 1.2 0 0 1 2 4.8V3.2ZM3.2 6v6.5A1.5 1.5 0 0 0 4.7 14h6.6a1.5 1.5 0 0 0 1.5-1.5V6M6.3 9h3.4' }))
+}
+
 function relativeTime(t, updatedAt) {
   if (!Number.isFinite(updatedAt)) return ''
   const elapsed = Math.max(0, Date.now() - updatedAt)
@@ -66,6 +74,7 @@ async function requestDeletion(sessionId, lifetime) {
     })
     const body = await response.json().catch(() => null)
     if (response.ok && body?.ok === true) return { ok: true, deferred: body.deferred === true }
+    if (response.status === 403) return { ok: false, code: 'forbidden' }
     return { ok: false, code: body?.code ?? 'unknown' }
   } catch {
     return { ok: false, code: timeout.signal.aborted ? 'timeout' : 'unknown' }
@@ -345,10 +354,49 @@ function mount(ctx) {
       h('style', { 'data-facet-session-manager': '' }, SESSION_MANAGER_CSS)
     )))
     disposers.push(seat(OVERLAY, 'facet-session-dialog', DialogSeat, { order: 50 }))
-    disposers.push(seat('sidebar.workspaces.session.menu.item', 'facet-session-delete', DeleteMenuItem, { order: 500 }))
+    const contextMenus = ctx.get?.('contextMenus')
+    if (contextMenus && typeof contextMenus.register === 'function') {
+      disposers.push(ctx.slots.inject('contextMenu.icon', () => ctx.slots.register(
+        { name: 'contextMenu.icon', key: 'facet-session.delete' },
+        () => h(TrashIcon, { size: 15 }),
+      )))
+      disposers.push(contextMenus.register({
+        id: 'facet-session.delete',
+        target: 'session',
+        order: 650,
+        observe: ({ sessionId }) => {
+          const sources = [ctx.locale]
+          const remoteAccess = ctx.get?.('remoteAccess')
+          if (remoteAccess?.source) {
+            sources.push(remoteAccess.source('session', sessionId, 'workspace/archiveSession'))
+          }
+          return sources
+        },
+        resolve: ({ sessionId, displayTitle }) => {
+          const remoteAccess = ctx.get?.('remoteAccess')
+          if (remoteAccess?.source && !remoteAccess.source('session', sessionId, 'workspace/archiveSession').getSnapshot()) {
+            return []
+          }
+          return [{
+            id: 'delete',
+            label: t('menu.delete'),
+            icon: { key: 'facet-session.delete' },
+            danger: true,
+            afterContent: true,
+            run: () => { store.set({ dialog: { sessionId, title: displayTitle } }) },
+          }]
+        },
+      }))
+    } else {
+      disposers.push(seat('sidebar.workspaces.session.menu.item', 'facet-session-delete', DeleteMenuItem, { order: 500 }))
+    }
     disposers.push(seat('settings.section', 'facet-archived-sessions', ArchivedPage, {
       order: 12, label: () => t('archived.title'),
     }))
+    disposers.push(ctx.slots.inject('settings.section.icon', () => ctx.slots.register(
+      { name: 'settings.section.icon', id: 'facet-archived-sessions', order: 12 },
+      ({ size }) => h(ArchiveIcon, { size: size || 16 }),
+    )))
     disposers.push(seat('sidebar.session.row.trailing', 'facet-session-pending', PendingBadge, { order: 10 }))
     disposers.push(seat('sidebar.session.row.hover', 'facet-session-pending-note', PendingHover, { order: 10 }))
 

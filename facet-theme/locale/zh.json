@@ -19,6 +19,7 @@
     "error.delete-failed": "无法完成会话删除，请检查会话列表后重试。",
     "error.bad-request": "删除请求无效。",
     "error.unknown-location": "该会话的存储格式不支持删除。",
+    "error.forbidden": "仅会话所有者可以删除会话。",
     "error.timeout": "Harness 未及时响应，请先检查会话列表再重试。",
     "error.unknown": "无法删除会话。",
     "archived.title": "已归档会话",

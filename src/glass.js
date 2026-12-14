@@ -13,7 +13,7 @@ const ACTIVE_CHAT_SELECTOR = [
   '.facet-pet-overlay:is([data-state="thinking"],[data-state="streaming"],[data-state="tool"],[data-state="waiting"])',
   ') [data-composer-card]',
 ].join('')
-const SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending],[aria-busy="true"])'
+const SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending])'
 
 const MATERIALS = {
   standard: {
@@ -105,6 +105,7 @@ export function glassTokens(theme, level) {
   const values = {
     // The specific menu value also serves as a gradient stop, which requires a color.
     '--dsw-specific-menu': menu,
+    '--dsw-alias-menu-group-header-fill': menu,
     '--dsw-menu-surface-fill': litSurface(menu, material),
     '--dsw-menu-backdrop-filter': material.menuFilter,
     // The composer consumes a background shorthand and retains its own elevation.
@@ -279,7 +280,7 @@ export function buildSidebarCss(theme, level) {
       + `background-color:color-mix(in srgb,var(--dsw-alias-brand-primary) ${tintPct}%,var(--dsw-alias-interactive-bg-hover))`
       + '}',
     '[role="tree"] [role="treeitem"][aria-selected="true"]::before{'
-      + 'content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;'
+      + 'content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;corner-shape:round;'
       + 'background:var(--dsw-alias-brand-primary);'
       + `box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);`
       + 'pointer-events:none'
