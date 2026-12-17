@@ -11,13 +11,13 @@
 [**English**](./README.en.md) · [**功能说明**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记**](./facet-theme/docs/NOTES.md) · [**历史效果审计**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.6.1-3186ff?style=flat-square" alt="Version v0.6.1" />
+  <img src="https://img.shields.io/badge/Version-v0.6.2-3186ff?style=flat-square" alt="Version v0.6.2" />
   <img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" />
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.6.1</strong> 修复开启实验性「变更请求与工作树」等插件时像素伙伴与右侧选项/输入区 Dock 面板重叠的问题，并修正滚动条与多行标题下的热力图对齐。<strong>v0.6.0</strong> 适配 DeepSeek Harness <code>0.3.0-rc.1</code>。</sub></p>
+<p><sub><strong>v0.6.2</strong> 适配 DeepSeek Harness <code>0.3.0-rc.3</code>：补齐 <code>engines.dsh</code> 兼容性预检声明、21 项新增语义色 Token 与强调色联动、对齐 <code>AppearanceRow</code> 选中态与 <code>--dsw-corner-shape</code> 变量。<strong>v0.6.1</strong> 修复实验性工作树与输入区 Dock 重叠及热力图对齐。</sub></p>
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -34,7 +34,7 @@
 
 ## 亮点
 
-- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 45～47 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
+- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 66～68 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
 - **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式覆盖宿主 `--dsw-corner-shape: squircle`（并保留宿主圆形/开关/药丸的 `corner-shape: round` 例外），在支持连续圆角的环境中将输入框、按钮、菜单、弹窗统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
 - **三档光学磨砂与近场光标追光边框**：激活任意 Facet 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
 - **切工水晶模型胶囊**：激活 Facet 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
@@ -148,7 +148,7 @@
 
 ### 环境要求
 
-- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.3.0-rc.1` Web）
+- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.3.0-rc.3` Web，兼容范围 `>=0.2.2-rc.5 <0.4.0-0`）
 - **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
 
 ### 方式一：从 npm 安装和更新
@@ -166,7 +166,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme
+github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme
 ```
 
 `path:facet-theme` 将 DSH 指向插件清单和已构建的客户端。
@@ -174,7 +174,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme'
+dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme'
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -198,7 +198,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs face
 
 ```bash
 npm pack ./facet-theme
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
@@ -259,7 +259,7 @@ ObsidianPrismDSH/
 │   └── docs/                            # DETAIL.md / NOTES.md / EFFECT_AUDIT.md / preview.svg
 ├── src/                                 # 插件客户端模块化源码
 │   ├── index.js                         # Cordis 插件入口与官方插槽编排
-│   ├── themes.js                        # 四套配色（45～47 项 token）、光学参数、四套强调色、三档圆角与自动配对
+│   ├── themes.js                        # 四套配色（66～68 项 token）、光学参数、四套强调色、三档圆角与自动配对
 │   ├── glass.js                         # 三档光学磨砂、底部弥散光与侧栏选中会话亮条
 │   ├── crystal.js                       # 切工水晶模型触发胶囊（conversation.input.model.label）
 │   ├── reasoning.js                     # 模型菜单星空推理滑轨（conversation.input.model.options）

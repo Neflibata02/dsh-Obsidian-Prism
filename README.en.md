@@ -12,7 +12,7 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 <img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
-<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.6.1 keeps pixel companions clear of experimental worktree controls and all input docks and refines heatmap alignment on DeepSeek Harness 0.3.0-rc.1.</sub>
+<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.6.2 adds DeepSeek Harness 0.3.0-rc.3 compatibility (`engines.dsh`, 21 new semantic tokens with accent synchronization, AppearanceRow selection parity, and `--dsw-corner-shape` token alignment).</sub>
 
 </div>
 
@@ -58,7 +58,7 @@ In v0.5.0, use the sidebar menu to delete a session, or go to **Settings → Arc
 
 ## Install
 
-The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.3.0-rc.1**. Building from source requires Node.js 20 or later.
+The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.3.0-rc.3** (`engines.dsh: >=0.2.2-rc.5 <0.4.0-0`). Building from source requires Node.js 20 or later.
 
 ### Install and update from npm
 
@@ -75,7 +75,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 In the DSH sidebar, open **Plugins → Add plugin** and paste this address.
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme
+github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme
 ```
 
 `path:facet-theme` selects the plugin manifest and prebuilt client inside the repository.
@@ -83,7 +83,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme
 For a Web Profile, you can also install from the command line.
 
 ```bash
-dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.1&path:facet-theme'
+dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme'
 ```
 
 ### Build and link the local plugin
@@ -107,7 +107,7 @@ From the repository root, pack and install into the Web Profile.
 
 ```bash
 npm pack ./facet-theme
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
 ```
 
 Manage the desktop Profile in the DeepSeek Harness desktop app. For an existing local link, follow the Profile instructions above.
