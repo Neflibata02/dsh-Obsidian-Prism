@@ -349,3 +349,25 @@ tool      = running && live !== null && live.hasRunningTool
    - 修复 `src/pet.js` + `src/vendor/dual-mascot-rig.cjs` 在开启官方实验性插件「变更请求与工作树」（`@deepseek-ai/dsh-experimental-forge-bundle`）时像素伙伴及栖息地摆件遮挡分支按钮与 `☐ 新建工作树` 的问题，同时将 `conversation.input.dock` 避让推广至独立 `TodoPanel`、`GoalBar`、`WorktreeProgress`、`TaskDock` 与 `InputBar .notice`。
    - 修复 `src/heatmap.js` 在非覆盖式垂直滚动条（如 Windows 12px 滚动条）下相对输入框水平偏移及两行换行标题遮挡问题（直接测量 `[data-composer-card]` 左缘与 `HeroShell` 标题底缘写入 `--facet-col-left` / `--facet-heatmap-top`），并修复 `src/hero-gl.js` `updateCalmZones()` 因热力图 `padding-bottom` 撑高容器导致首页标题背景柔化区失效的问题；`src/index.js` 同步补齐 `checkbox/switch/tab/combobox` 点击防误触波纹与热力图切换柔化区刷新。
    - 在挂载真实 Git 工作区与官方 `dsh-experimental-forge-bundle` 的隔离 DSH `0.3.0-rc.1` 晶石浅色环境中实机截图与自动化校验通过：默认态与勾选「新建工作树」展开 `<WorktreeMenu>` 后四宠与栖息地摆件均与右侧控件零重叠且命中测试 100% 穿透至真实控件，窄窗自动抬升、独立 Dock / Notice 自动抬升、模拟 Windows 12px 滚动条 `leftDriftPx = 0` 且两行标题下保持 12px 净间距。
+
+## 十九、2026-12-17 DeepSeek Harness `0.3.0-rc.3` 适配
+
+基于本机 `/Applications/DeepSeek Harness.app`（`0.3.0-rc.3`，392 个 `@deepseek-ai/*` 内置包）全量源码审计并完成以下适配与实机回归：
+
+1. **新版插件兼容性预检宣言（`facet-theme/package.json`）**：
+   - `0.3.0-rc.3` 在 `dsh-app-boot/src/plugin-compatibility.ts` 与 `dsh-plugin-manager` 中正式启用插件兼容性预检：`engines.dsh` 存在时单独决定兼容范围（`semver.satisfies(runtimeVersion, range, { includePrerelease: true })`），未声明或范围不匹配会触发启动/安装/插件详情页兼容警告并要求 `allow-version` 豁免。
+   - 新增 `"engines": { "dsh": ">=0.2.2-rc.5 <0.4.0-0" }`，经宿主真实 `evaluatePluginCompatibility` 实测：`0.2.2-rc.5`、`0.3.0-rc.1`、`0.3.0-rc.3`、`0.3.0`、`0.3.9` 均通过预检（返回 `undefined`），`0.2.2-rc.4` 与 `0.4.0-rc.1` / `0.4.0` 正确拦截。
+2. **新增 21 个高消费语义 Token 与强调色联动（`src/themes.js`）**：
+   - `0.3.0-rc.3` 的聊天消息气泡、Hero 预览徽标、Plan 模式、Forge 筛选、外观选中卡片、悬浮/幽灵按钮、链接与 Toast 操作广泛依赖一批新增 `--dsw-*` token。四套配色（黑曜、暖炭、晶石、雪石）统一补齐：`--dsw-specific-bubble`、`--dsw-specific-bubble-highlight`、`--dsw-specific-selector`、`--dsw-specific-sidebar-nav-item-active-accent`、`--dsw-alias-border-selected`、`--dsw-alias-appearance-selected-{fill,border}`、`--dsw-alias-button-elevated-fill`、`--dsw-alias-button-floating-{fill,hover}`、`--dsw-alias-button-ghost-active-{fill,border,hover}`、`--dsw-alias-interactive-bg-hover-{solid,accent}`、`--dsw-alias-card-fill-hover`、`--dsw-alias-card-tile-fill`、`--dsw-alias-link`、`--dsw-alias-toast-action`、`--dsw-alias-state-business-tertiary`、`--dsw-alias-label-primary-bluish`。
+   - 四套自定义强调色（`cobalt`、`iris`、`amber`、`mono`）同步覆写 `--dsw-alias-link`、`--dsw-alias-toast-action`、`--dsw-alias-state-business-tertiary` 与 `--dsw-alias-label-primary-bluish`，彻底消除暖色配色（暖炭/雪石）或自定义强调色下首页「预览版」徽标、Markdown 链接与用户气泡渗出冷蓝的问题。
+3. **设置选中态、连续圆角变量与 `rewind` 会话语义对齐（`src/settings.js`、`src/session-manager/styles.js`、`src/reasoning.js`、`src/heatmap.js`）**：
+   - `src/settings.js` 的 `.facet-swatch[aria-pressed=true]` 改用 `--dsw-alias-appearance-selected-{fill,border}`（带旧版 fallback），与 `0.3.0-rc.3` 原生 `AppearanceRow` 选中卡片完全统一；`GeneralSection.module.css` 以更高选择器权重接管 `.card` 内最终注册项的 `border-bottom: none`，`.facet-group` 既保持旧版分隔线又在新版零重复底边。
+   - `src/session-manager/styles.js` 与 `src/reasoning.js` 将硬编码 `corner-shape: squircle` 统一替换为 `corner-shape: var(--dsw-corner-shape, squircle)`。
+   - `0.3.0-rc.3` 的 `dsh-session` 新增 `SessionOrigin = 'subagent' | 'side' | 'rewind'`；按 `dsh-api-session-controller/list.ts` 契约，`rewind` 会话作为常规主会话展示和统计，热力图维持仅排除 `subagent` / `side` 并补充契约注释。
+4. **其余宿主契约核验结论（无破坏性变更）**：
+   - `dsh-client-ui-theme`（`ThemeRuntime`、滚动条 `--dsh-scrollbar-width: 5px` 已被热力图动态测宽自动适配）、`dsh-client-ui-conversation` / `dsh-client-ui-chat`（`heroWorkspaceRow`、`conversation.input.dock`、`conversation.composer`、`dsh-cua` `FirstUseNotice` 被 `[data-chain-overlay-fallback]` 自动承接）、`dsh-client-ui-model-selection`（`OFF_HIDDEN_PROVIDERS`、`data-model-compact`、`data-sending`）、`dsh-client-ui-context-menu`（新增 `dsh-session-log-export` 注册在 `target: 'sessionHeader'`，与 `target: 'session'` 零冲突）、默认会话持久化（仍为 `dsh-session-persistence-jsonl`，SQLite 仍为 opt-in）均完全兼容。
+5. **隔离实机验证（2026-12-17）**：
+   - `npm run build`、`node --check`、`check-plugin-closure.mjs` 全部通过；`npm pack` 产物装入干净隔离的 DSH `0.3.0-rc.3` Web profile（同步开启 `dsh-experimental-forge-bundle` 并创建真实 Git 仓库工作区），`dsh web` 启动零报错、零兼容警告，50 个资源 100% HTTP 200。
+   - **视觉与主题**：四套配色与全部 4 档强调色（含暖炭+琥珀、雪石+钴蓝/鸢紫/琥珀/石墨）21 项新增 token 全量生效；雪石主题下首页「预览版」徽标渲染暖羊皮纸底色 `#F3E5D0` 与暖棕文字 `#6E3E11`，用户消息气泡精确匹配 `#F1EAE0`；通用设置卡片底边 `0px none` 无重复边框，皮肤选中卡片与 `AppearanceRow` 填充/描边像素级一致。
+   - **插件详情页与实验性插件**：插件管理器详情页无兼容警告、`preview.svg`（640×252）与 `DETAIL.md` 渲染完整，`0.3.0-rc.3` 新增的组件子页内嵌 `settings.section`（「已归档会话」）正常展示；Git 仓库工作区下右侧 `⎇ main ☐ 新建工作树` 与四只像素伙伴保持 8px 水平净距零重叠，热力图左缘与输入框左缘 0px 偏差（`644 === 644`）。
+   - **模型胶囊、会话管理与零残留卸载**：配置本地测试提供商后，`CrystalModelLabel` 切工胶囊与 `EffortSlider` 正常挂载并按 `OFF_HIDDEN_PROVIDERS` 隐藏 `off`（仅 3 档 `Medium/High/Max`）；非空会话右键菜单呈现危险红「删除会话」及垃圾桶图标，归档 → 已归档会话页 → 行内确认延迟删除全链路通过；切回「跟随宿主」与插件管理器热停用做到 `facetStyleTags: 0`、`facetDomNodes: 0`、`--dsw-corner-shape` 还原 `superellipse(1.5)`，重新启用后主题、热力图、像素伙伴与模型胶囊完整恢复。

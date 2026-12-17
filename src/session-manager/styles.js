@@ -6,7 +6,7 @@ export const SESSION_MANAGER_CSS = `
 .facet-session-menu-item,
 .facet-session-button {
   border-radius: var(--dsw-radius-md);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -52,7 +52,7 @@ export const SESSION_MANAGER_CSS = `
   padding: 0;
   border: 0;
   border-radius: var(--dsw-radius-panel);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
   box-shadow: var(--dsw-elevation-prominent);
@@ -135,7 +135,7 @@ export const SESSION_MANAGER_CSS = `
   background: var(--dsw-alias-bg-layer-2);
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-panel);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
 }
 .facet-session-row {
   display: flex;
@@ -169,7 +169,7 @@ export const SESSION_MANAGER_CSS = `
   margin-top: 2px;
   padding: 2px 7px;
   border-radius: var(--dsw-radius-sm);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, var(--dsw-alias-bg-layer-2));
   color: var(--dsw-alias-label-primary);
 }

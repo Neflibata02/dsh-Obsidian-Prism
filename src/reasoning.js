@@ -34,7 +34,7 @@ const EFFORT_CSS = `
   padding: 8px 10px 7px;
   border: 1px solid var(--facet-effort-line);
   border-radius: var(--dsw-radius-md, 12px);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: linear-gradient(145deg,
     color-mix(in oklab, var(--dsw-alias-bg-layer-2) 94%, var(--facet-effort-glow)),
     var(--dsw-alias-bg-layer-1) 80%);

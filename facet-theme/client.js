@@ -7571,12 +7571,20 @@ var THEMES = [
       "--dsw-specific-sidebar-fill": "#09090B",
       "--dsw-specific-sidebar-tint": "#0B0B0E",
       "--dsw-specific-sidebar-nav-item-active": "#23232A",
+      "--dsw-specific-sidebar-nav-item-active-accent": "#23232A",
       "--dsw-specific-input-major": "#1B1B20",
+      "--dsw-specific-bubble": "#1D1D24",
+      "--dsw-specific-bubble-highlight": "#262833",
+      "--dsw-specific-selector": "#202028",
       "--dsw-alias-border-l1": "#232329",
       "--dsw-alias-border-l2": "#2E2E36",
       "--dsw-alias-border-l3": "#3A3A44",
       "--dsw-alias-border-l4": "#454552",
+      "--dsw-alias-border-selected": "#505060",
+      "--dsw-alias-appearance-selected-fill": "#24242C",
+      "--dsw-alias-appearance-selected-border": "#545464",
       "--dsw-alias-label-primary": "#ECECF2",
+      "--dsw-alias-label-primary-bluish": "#D7E6FF",
       "--dsw-alias-label-secondary": "#A6A6B2",
       "--dsw-alias-label-tertiary": "#76767F",
       "--dsw-alias-label-caption": "#8A8A95",
@@ -7586,14 +7594,27 @@ var THEMES = [
       "--dsw-alias-button-primary-hover": "#4B96FF",
       "--dsw-alias-button-info-fill": "#3186FF",
       "--dsw-alias-button-info-hover": "#4B96FF",
+      "--dsw-alias-button-elevated-fill": "#222229",
+      "--dsw-alias-button-floating-fill": "#1D1D24",
+      "--dsw-alias-button-floating-hover": "#262630",
+      "--dsw-alias-button-ghost-active-fill": "#24242C",
+      "--dsw-alias-button-ghost-active-border": "#444452",
+      "--dsw-alias-button-ghost-active-hover": "#2C2C36",
+      "--dsw-alias-link": "#58A0FF",
+      "--dsw-alias-toast-action": "#58A0FF",
       "--dsw-alias-state-business-primary": "#3186FF",
+      "--dsw-alias-state-business-tertiary": "rgba(49, 134, 255, 0.16)",
       "--dsw-alias-state-error-primary": "#F0616A",
       "--dsw-alias-state-warn-primary": "#E3A63F",
       "--dsw-alias-state-success-primary": "#45B58A",
       "--dsw-alias-state-idle-primary": "#6E6E7A",
       "--dsw-alias-interactive-bg-hover": "rgba(255, 255, 255, 0.06)",
       "--dsw-alias-interactive-bg-active": "rgba(255, 255, 255, 0.10)",
+      "--dsw-alias-interactive-bg-hover-solid": "#202027",
+      "--dsw-alias-interactive-bg-hover-accent": "rgba(255, 255, 255, 0.14)",
       "--dsw-alias-card-fill": "#151519",
+      "--dsw-alias-card-fill-hover": "#1B1B21",
+      "--dsw-alias-card-tile-fill": "rgba(255, 255, 255, 0.04)",
       "--dsw-alias-hovercard-bg": "#1E1E24",
       "--dsw-alias-tooltip-bg": "#23232A",
       "--dsw-menu-surface-fill": "#1B1B21",
@@ -7625,12 +7646,20 @@ var THEMES = [
       "--dsw-specific-sidebar-fill": "#10100F",
       "--dsw-specific-sidebar-tint": "#111110",
       "--dsw-specific-sidebar-nav-item-active": "#2A2A26",
+      "--dsw-specific-sidebar-nav-item-active-accent": "#2A2A26",
       "--dsw-specific-input-major": "#20201D",
+      "--dsw-specific-bubble": "#23221F",
+      "--dsw-specific-bubble-highlight": "#2E2C27",
+      "--dsw-specific-selector": "#272622",
       "--dsw-alias-border-l1": "#2A2A26",
       "--dsw-alias-border-l2": "#35352F",
       "--dsw-alias-border-l3": "#43433B",
       "--dsw-alias-border-l4": "#4F4F46",
+      "--dsw-alias-border-selected": "#625E53",
+      "--dsw-alias-appearance-selected-fill": "#2B2A26",
+      "--dsw-alias-appearance-selected-border": "#666257",
       "--dsw-alias-label-primary": "#F0EDE6",
+      "--dsw-alias-label-primary-bluish": "#F5DEC2",
       "--dsw-alias-label-secondary": "#ADA79B",
       "--dsw-alias-label-tertiary": "#7C776D",
       "--dsw-alias-label-caption": "#8E887C",
@@ -7640,14 +7669,27 @@ var THEMES = [
       "--dsw-alias-button-primary-hover": "#DC9A56",
       "--dsw-alias-button-info-fill": "#B9722E",
       "--dsw-alias-button-info-hover": "#CA823C",
+      "--dsw-alias-button-elevated-fill": "#292824",
+      "--dsw-alias-button-floating-fill": "#23221F",
+      "--dsw-alias-button-floating-hover": "#2D2C28",
+      "--dsw-alias-button-ghost-active-fill": "#2B2A26",
+      "--dsw-alias-button-ghost-active-border": "#4E4B43",
+      "--dsw-alias-button-ghost-active-hover": "#34322D",
+      "--dsw-alias-link": "#E09B54",
+      "--dsw-alias-toast-action": "#E09B54",
       "--dsw-alias-state-business-primary": "#D08A44",
+      "--dsw-alias-state-business-tertiary": "rgba(208, 138, 68, 0.16)",
       "--dsw-alias-state-error-primary": "#E4626B",
       "--dsw-alias-state-warn-primary": "#DFA340",
       "--dsw-alias-state-success-primary": "#4FB08C",
       "--dsw-alias-state-idle-primary": "#78736A",
       "--dsw-alias-interactive-bg-hover": "rgba(255, 246, 230, 0.06)",
       "--dsw-alias-interactive-bg-active": "rgba(255, 246, 230, 0.10)",
+      "--dsw-alias-interactive-bg-hover-solid": "#262522",
+      "--dsw-alias-interactive-bg-hover-accent": "rgba(255, 246, 230, 0.14)",
       "--dsw-alias-card-fill": "#1A1A17",
+      "--dsw-alias-card-fill-hover": "#21201D",
+      "--dsw-alias-card-tile-fill": "rgba(255, 246, 230, 0.04)",
       "--dsw-alias-hovercard-bg": "#232320",
       "--dsw-alias-tooltip-bg": "#2A2A26",
       "--dsw-menu-surface-fill": "#232320",
@@ -7678,12 +7720,20 @@ var THEMES = [
       "--dsw-specific-sidebar-fill": "#E8EEF6",
       "--dsw-specific-sidebar-tint": "#EDF2F8",
       "--dsw-specific-sidebar-nav-item-active": "#E3EBF5",
+      "--dsw-specific-sidebar-nav-item-active-accent": "#E1ECFA",
       "--dsw-specific-input-major": "#FFFFFF",
+      "--dsw-specific-bubble": "#EAF1FB",
+      "--dsw-specific-bubble-highlight": "#D8E7FA",
+      "--dsw-specific-selector": "#EEF3F9",
       "--dsw-alias-border-l1": "#DCE4EE",
       "--dsw-alias-border-l2": "#C9D4E2",
       "--dsw-alias-border-l3": "#B4C2D3",
       "--dsw-alias-border-l4": "#A5B5C9",
+      "--dsw-alias-border-selected": "#8CA3C0",
+      "--dsw-alias-appearance-selected-fill": "#E6EFF9",
+      "--dsw-alias-appearance-selected-border": "#5B7394",
       "--dsw-alias-label-primary": "#14181F",
+      "--dsw-alias-label-primary-bluish": "#17469B",
       "--dsw-alias-label-secondary": "#4A5462",
       "--dsw-alias-label-tertiary": "#6E7887",
       "--dsw-alias-label-caption": "#5C6673",
@@ -7693,14 +7743,27 @@ var THEMES = [
       "--dsw-alias-button-primary-hover": "#1D5BC4",
       "--dsw-alias-button-info-fill": "#256CE0",
       "--dsw-alias-button-info-hover": "#1D5BC4",
+      "--dsw-alias-button-elevated-fill": "#FFFFFF",
+      "--dsw-alias-button-floating-fill": "#FFFFFF",
+      "--dsw-alias-button-floating-hover": "#EDF2F8",
+      "--dsw-alias-button-ghost-active-fill": "#E6EFF9",
+      "--dsw-alias-button-ghost-active-border": "#8CA3C0",
+      "--dsw-alias-button-ghost-active-hover": "#DBE6F4",
+      "--dsw-alias-link": "#1D5BC4",
+      "--dsw-alias-toast-action": "#1D5BC4",
       "--dsw-alias-state-business-primary": "#256CE0",
+      "--dsw-alias-state-business-tertiary": "#E3EEFF",
       "--dsw-alias-state-error-primary": "#D92D3A",
       "--dsw-alias-state-warn-primary": "#B7791F",
       "--dsw-alias-state-success-primary": "#1F8A5B",
       "--dsw-alias-state-idle-primary": "#94A0B0",
       "--dsw-alias-interactive-bg-hover": "rgba(16, 24, 40, 0.05)",
       "--dsw-alias-interactive-bg-active": "rgba(16, 24, 40, 0.09)",
+      "--dsw-alias-interactive-bg-hover-solid": "#ECF1F7",
+      "--dsw-alias-interactive-bg-hover-accent": "rgba(16, 24, 40, 0.11)",
       "--dsw-alias-card-fill": "#FFFFFF",
+      "--dsw-alias-card-fill-hover": "#F2F6FB",
+      "--dsw-alias-card-tile-fill": "rgba(255, 255, 255, 0.62)",
       // 宿主浅色基座的 hovercard / tooltip 均为深色反色表面（承载白字），继承基座而非覆写为纯白。
       "--dsw-menu-surface-fill": "#FFFFFF",
       "--dsw-alias-menu-group-header-fill": "rgba(255, 255, 255, 0.94)",
@@ -7730,12 +7793,20 @@ var THEMES = [
       "--dsw-specific-sidebar-fill": "#EBE6DC",
       "--dsw-specific-sidebar-tint": "#F0ECE3",
       "--dsw-specific-sidebar-nav-item-active": "#E6E0D4",
+      "--dsw-specific-sidebar-nav-item-active-accent": "#EFE4D4",
       "--dsw-specific-input-major": "#FFFFFF",
+      "--dsw-specific-bubble": "#F1EAE0",
+      "--dsw-specific-bubble-highlight": "#E6D9C5",
+      "--dsw-specific-selector": "#F0ECE3",
       "--dsw-alias-border-l1": "#E0D9CC",
       "--dsw-alias-border-l2": "#CFC6B5",
       "--dsw-alias-border-l3": "#BBB09C",
       "--dsw-alias-border-l4": "#ACA08A",
+      "--dsw-alias-border-selected": "#A89982",
+      "--dsw-alias-appearance-selected-fill": "#EFE8DC",
+      "--dsw-alias-appearance-selected-border": "#7A6B56",
       "--dsw-alias-label-primary": "#1B1813",
+      "--dsw-alias-label-primary-bluish": "#6E3E11",
       "--dsw-alias-label-secondary": "#574F42",
       "--dsw-alias-label-tertiary": "#7B7263",
       "--dsw-alias-label-caption": "#6A6255",
@@ -7745,14 +7816,27 @@ var THEMES = [
       "--dsw-alias-button-primary-hover": "#8F5319",
       "--dsw-alias-button-info-fill": "#A9631F",
       "--dsw-alias-button-info-hover": "#8F5319",
+      "--dsw-alias-button-elevated-fill": "#FFFFFF",
+      "--dsw-alias-button-floating-fill": "#FFFFFF",
+      "--dsw-alias-button-floating-hover": "#F1EDE4",
+      "--dsw-alias-button-ghost-active-fill": "#EFE8DC",
+      "--dsw-alias-button-ghost-active-border": "#A89982",
+      "--dsw-alias-button-ghost-active-hover": "#E7DEC9",
+      "--dsw-alias-link": "#945518",
+      "--dsw-alias-toast-action": "#945518",
       "--dsw-alias-state-business-primary": "#A9631F",
+      "--dsw-alias-state-business-tertiary": "#F3E5D0",
       "--dsw-alias-state-error-primary": "#C0392B",
       "--dsw-alias-state-warn-primary": "#A87515",
       "--dsw-alias-state-success-primary": "#3F7D53",
       "--dsw-alias-state-idle-primary": "#9A9081",
       "--dsw-alias-interactive-bg-hover": "rgba(40, 33, 20, 0.05)",
       "--dsw-alias-interactive-bg-active": "rgba(40, 33, 20, 0.09)",
+      "--dsw-alias-interactive-bg-hover-solid": "#EFEAE0",
+      "--dsw-alias-interactive-bg-hover-accent": "rgba(40, 33, 20, 0.11)",
       "--dsw-alias-card-fill": "#FFFFFF",
+      "--dsw-alias-card-fill-hover": "#F5F1E9",
+      "--dsw-alias-card-tile-fill": "rgba(255, 254, 250, 0.66)",
       // 继承宿主浅色基座深色反色 hovercard / tooltip 表面，保持白字可读。
       "--dsw-menu-surface-fill": "#FFFFFF",
       "--dsw-alias-menu-group-header-fill": "rgba(255, 254, 250, 0.94)",
@@ -7866,7 +7950,11 @@ var ACCENTS = [
       "--dsw-alias-button-primary-hover": { light: "#1A5FD0", dark: "#6AACFF" },
       "--dsw-alias-button-info-fill": { light: "#1F6FEB", dark: "#2E7CF6" },
       "--dsw-alias-button-info-hover": { light: "#1A5FD0", dark: "#458CFF" },
-      "--dsw-alias-state-business-primary": { light: "#1F6FEB", dark: "#4C9BFF" }
+      "--dsw-alias-link": { light: "#1A5FD0", dark: "#63A8FF" },
+      "--dsw-alias-toast-action": { light: "#1A5FD0", dark: "#63A8FF" },
+      "--dsw-alias-state-business-primary": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-state-business-tertiary": { light: "#E3EEFF", dark: "rgba(76, 155, 255, 0.18)" },
+      "--dsw-alias-label-primary-bluish": { light: "#16469A", dark: "#D6E8FF" }
     }
   },
   {
@@ -7878,7 +7966,11 @@ var ACCENTS = [
       "--dsw-alias-button-primary-hover": { light: "#6A3DE6", dark: "#BCA5FF" },
       "--dsw-alias-button-info-fill": { light: "#7C4DFF", dark: "#7C5CFF" },
       "--dsw-alias-button-info-hover": { light: "#6A3DE6", dark: "#9074FF" },
-      "--dsw-alias-state-business-primary": { light: "#7C4DFF", dark: "#A78BFA" }
+      "--dsw-alias-link": { light: "#6A3DE6", dark: "#B79DFF" },
+      "--dsw-alias-toast-action": { light: "#6A3DE6", dark: "#B79DFF" },
+      "--dsw-alias-state-business-primary": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-state-business-tertiary": { light: "#EFE9FF", dark: "rgba(167, 139, 250, 0.18)" },
+      "--dsw-alias-label-primary-bluish": { light: "#4E29B5", dark: "#E5DCFF" }
     }
   },
   {
@@ -7890,7 +7982,11 @@ var ACCENTS = [
       "--dsw-alias-button-primary-hover": { light: "#8F5319", dark: "#F0B955" },
       "--dsw-alias-button-info-fill": { light: "#A9631F", dark: "#B9722E" },
       "--dsw-alias-button-info-hover": { light: "#8F5319", dark: "#CE853C" },
-      "--dsw-alias-state-business-primary": { light: "#A9631F", dark: "#E3A63F" }
+      "--dsw-alias-link": { light: "#945518", dark: "#ECB352" },
+      "--dsw-alias-toast-action": { light: "#945518", dark: "#ECB352" },
+      "--dsw-alias-state-business-primary": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-state-business-tertiary": { light: "#F5E7D2", dark: "rgba(227, 166, 63, 0.18)" },
+      "--dsw-alias-label-primary-bluish": { light: "#6E3E11", dark: "#FCE7C2" }
     }
   },
   {
@@ -7902,7 +7998,11 @@ var ACCENTS = [
       "--dsw-alias-button-primary-hover": { light: "#3B4450", dark: "#D6D6DE" },
       "--dsw-alias-button-info-fill": { light: "#4A5462", dark: "#5C5D6B" },
       "--dsw-alias-button-info-hover": { light: "#3B4450", dark: "#6F7080" },
-      "--dsw-alias-state-business-primary": { light: "#4A5462", dark: "#C4C4CE" }
+      "--dsw-alias-link": { light: "#3B4450", dark: "#D0D0DA" },
+      "--dsw-alias-toast-action": { light: "#3B4450", dark: "#D0D0DA" },
+      "--dsw-alias-state-business-primary": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-state-business-tertiary": { light: "#E6E9EE", dark: "rgba(196, 196, 206, 0.15)" },
+      "--dsw-alias-label-primary-bluish": { light: "#28303B", dark: "#E6E6EE" }
     }
   }
 ];
@@ -8324,7 +8424,7 @@ var ROW_CSS = [
   ".facet-key{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);min-width:76px}",
   ".facet-swatch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:66px;padding:10px 8px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-lg);background:transparent;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);cursor:pointer}",
   ".facet-swatch:hover:not([aria-pressed=true]){background:var(--dsw-alias-interactive-bg-hover)}",
-  ".facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary));background:var(--dsw-alias-bg-module-platform)}",
+  ".facet-swatch[aria-pressed=true]{border-color:var(--dsw-alias-appearance-selected-border,var(--dsw-alias-border-selected,var(--dsw-alias-brand-primary)));background:var(--dsw-alias-appearance-selected-fill,var(--dsw-alias-bg-module-platform))}",
   ".facet-preview{display:flex;width:34px;height:22px;border-radius:var(--dsw-radius-xs,4px);overflow:hidden;border:.5px solid var(--dsw-alias-border-l3)}",
   ".facet-preview i{display:block;flex:1;height:100%}",
   ".facet-dot{box-sizing:border-box;width:22px;height:22px;border-radius:50%;corner-shape:round;border:.5px solid var(--dsw-alias-border-l3);cursor:pointer;padding:0}",
@@ -9009,7 +9109,7 @@ var EFFORT_CSS = `
   padding: 8px 10px 7px;
   border: 1px solid var(--facet-effort-line);
   border-radius: var(--dsw-radius-md, 12px);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: linear-gradient(145deg,
     color-mix(in oklab, var(--dsw-alias-bg-layer-2) 94%, var(--facet-effort-glow)),
     var(--dsw-alias-bg-layer-1) 80%);
@@ -13205,7 +13305,7 @@ var SESSION_MANAGER_CSS = `
 .facet-session-menu-item,
 .facet-session-button {
   border-radius: var(--dsw-radius-md);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -13251,7 +13351,7 @@ var SESSION_MANAGER_CSS = `
   padding: 0;
   border: 0;
   border-radius: var(--dsw-radius-panel);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
   box-shadow: var(--dsw-elevation-prominent);
@@ -13334,7 +13434,7 @@ var SESSION_MANAGER_CSS = `
   background: var(--dsw-alias-bg-layer-2);
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-panel);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
 }
 .facet-session-row {
   display: flex;
@@ -13368,7 +13468,7 @@ var SESSION_MANAGER_CSS = `
   margin-top: 2px;
   padding: 2px 7px;
   border-radius: var(--dsw-radius-sm);
-  corner-shape: squircle;
+  corner-shape: var(--dsw-corner-shape, squircle);
   background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, var(--dsw-alias-bg-layer-2));
   color: var(--dsw-alias-label-primary);
 }

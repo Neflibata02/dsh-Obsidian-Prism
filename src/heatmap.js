@@ -745,6 +745,7 @@ export function buildHeatmapModel(sessionState, workspaceState = null, options =
       if (seen.has(id)) continue
       seen.add(id)
       const row = byId[id]
+      // Keep 'rewind' sessions (DSH 0.3.0-rc.3+) alongside regular sessions, matching dsh-api-session-controller/list.ts.
       if (!row || row.blank === true || row.origin === 'subagent' || row.origin === 'side') continue
       const updated = new Date(row.updatedAt)
       if (!Number.isFinite(updated.getTime()) || updated.getTime() <= 0) continue
