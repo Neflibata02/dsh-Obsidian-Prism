@@ -162,6 +162,12 @@ Web Profile 也可以用命令行安装。
 dsh plugin --profile web add dsh-obsidian-prism
 ```
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism">
+    <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/npm-downloads.png" width="100%" alt="dsh-obsidian-prism npm 官方下载量统计（2026-12-03 至 2026-12-17）" />
+  </a>
+</p>
+
 ### 方式二：从 GitHub 安装
 
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
