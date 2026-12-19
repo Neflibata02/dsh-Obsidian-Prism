@@ -8275,7 +8275,7 @@ var LAYER_SOURCE = "dsh-obsidian-prism/layers";
 var COPY = {
   zh: {
     title: "皮肤",
-    desc: "调整配色、强调色和连续圆角的大小。光学磨砂适用于 Facet 配色。",
+    desc: "调整配色、强调色和连续圆角的大小。光学磨砂适用于 Obsidian Prism 配色。",
     palette: "配色",
     autoPair: "自动配对",
     "autoPair.aria": "随系统自动配对深/浅预设",
@@ -8311,7 +8311,7 @@ var COPY = {
     "heroSweep.label": "首页流体色散",
     "heatmap.setting": "首页活跃热力图",
     "sessionManager.setting": "会话管理",
-    "sessionManager.facetOnly": "选择一套 Facet 配色后可启用会话管理",
+    "sessionManager.facetOnly": "选择一套 Obsidian Prism 配色后可启用会话管理",
     "heatmap.title": "活跃概览",
     "heatmap.sessions": "次会话",
     "heatmap.sessionOne": "次会话",
@@ -8346,7 +8346,7 @@ var COPY = {
   },
   en: {
     title: "Skin",
-    desc: "Adjust the palette, accent, and squircle corner size. Optical glass is available with Facet palettes.",
+    desc: "Adjust the palette, accent, and squircle corner size. Optical glass is available with Obsidian Prism palettes.",
     palette: "Palette",
     autoPair: "Auto pair",
     "autoPair.aria": "Auto-pair dark and light presets with system",
@@ -8382,7 +8382,7 @@ var COPY = {
     "heroSweep.label": "Fluid prism backdrop",
     "heatmap.setting": "Home activity heatmap",
     "sessionManager.setting": "Session management",
-    "sessionManager.facetOnly": "Choose a Facet palette to enable session management",
+    "sessionManager.facetOnly": "Choose an Obsidian Prism palette to enable session management",
     "heatmap.title": "Overview",
     "heatmap.sessions": "sessions",
     "heatmap.sessionOne": "session",
@@ -13215,7 +13215,7 @@ function createHeroHeatmap(React3) {
 // locale/en.json
 var en_default = {
   meta: {
-    title: "Facet themes",
+    title: "Obsidian Prism",
     description: "Four dark/light palettes with switchable accents, squircle corners, a starfield reasoning slider, and session management.",
     detail: "docs/DETAIL.md"
   },
@@ -13257,7 +13257,7 @@ var en_default = {
 // locale/zh.json
 var zh_default = {
   meta: {
-    title: "Facet 主题",
+    title: "Obsidian Prism",
     description: "四套深浅配色、可切换的强调色与连续圆角，以及星空推理滑轨和会话管理。",
     detail: "docs/DETAIL.md"
   },

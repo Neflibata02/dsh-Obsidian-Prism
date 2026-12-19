@@ -11,13 +11,13 @@
 [**English**](./README.en.md) · [**npm**](https://www.npmjs.com/package/dsh-obsidian-prism) · [**功能说明**](./docs/DETAIL.md) · [**技术与契约笔记**](./docs/NOTES.md) · [**历史效果审计**](./docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.7.0-3186ff?style=flat-square" alt="Version v0.7.0" />
+  <img src="https://img.shields.io/badge/Version-v0.7.1-3186ff?style=flat-square" alt="Version v0.7.1" />
   <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" /></a>
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>（GitHub 根目录安装不再需要子目录参数，与 npm 包结构完全一致，并随 npm 包附带完整 README）。<strong>v0.6.2</strong> 适配 DeepSeek Harness <code>0.3.0-rc.3</code>：补齐 <code>engines.dsh</code> 兼容性预检声明、21 项新增语义色 Token 与强调色联动、对齐 <code>AppearanceRow</code> 选中态与 <code>--dsw-corner-shape</code> 变量。</sub></p>
+<p><sub><strong>v0.7.1</strong> 将插件标题、详情说明与设置文案统一更名为 <code>Obsidian Prism</code>（同步更新中英文语言包与预览图）。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>（GitHub 根目录安装不再需要子目录参数，与 npm 包结构完全一致，并随 npm 包附带完整 README）。</sub></p>
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -36,8 +36,8 @@
 
 - **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 66～68 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
 - **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式覆盖宿主 `--dsw-corner-shape: squircle`（并保留宿主圆形/开关/药丸的 `corner-shape: round` 例外），在支持连续圆角的环境中将输入框、按钮、菜单、弹窗统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
-- **三档光学磨砂与近场光标追光边框**：激活任意 Facet 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
-- **切工水晶模型胶囊**：激活 Facet 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
+- **三档光学磨砂与近场光标追光边框**：激活任意 Obsidian Prism 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
+- **切工水晶模型胶囊**：激活 Obsidian Prism 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
 - **模型菜单星空推理滑轨**：挂入官方 `conversation.input.model.options` 槽位，按当前模型提供的 `reasoning.efforts` 绘制从冷蓝、青色过渡到靛紫与亮紫粉的星空变色滑轨；支持点按定位、拖动实时预览与松手提交，同时完整支持键盘焦点进入与左右方向键逐档调节；会话底栏 Token 用量回归 DSH 原生 `UsagePill` 展示。
 - **首页 2D 流体色散与三段式 Studio 活跃热力图**：空白主页采用三段式呼吸构图——顶部左对齐标题、上方 520px 烟熏玻璃活跃概览卡（支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI、近 26 周热力图与镜面幽灵光标倒影）、中段宽阔留白承载 2D 浅水波方程 + 分形云雾字符矩阵（滑过拉出流体色散尾迹，点击触发全屏棱镜冲击波；静息 30fps，20 秒无操作自动 `0fps` 停帧，离开主页释放 GPU 上下文）。
 - **DeepSeek 蓝鲸领衔的五层叠塔像素伙伴**：由 **DeepSeek 蓝鲸**带着 **Clawd 螃蟹**、**银龙**与**紫猫**固定栖息在输入框右上角（跨首页与会话持久保持状态），身旁环绕 11 款昼夜像素摆件与 3 层纯 GPU 氛围光；支持拖拽、抛掷回弹与磁吸叠塔，开启「四宠 + 迷你蟹」阵容可搭出 **5 层图腾塔**，叠至四层后轻点塔上蓝鲸 4 次可切换彩虹极光彩蛋；静置自动打盹并停止动画，指针移回即唤醒。
@@ -70,7 +70,7 @@
   <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/slider.webp" width="100%" alt="黑曜和晶石配色中的 DeepSeek R1 星空推理滑轨，下方依次展示 Low、Medium、High、Xhigh" />
 </p>
 
-- **切工水晶模型胶囊**：激活 Facet 配色后，输入框内的模型选择触发按钮自动切换为切面水晶质感，随当前推理档位呈现微光反馈；展开后的下拉菜单项仍保持 DSH 原生干净排布。
+- **切工水晶模型胶囊**：激活 Obsidian Prism 配色后，输入框内的模型选择触发按钮自动切换为切面水晶质感，随当前推理档位呈现微光反馈；展开后的下拉菜单项仍保持 DSH 原生干净排布。
 - **星空推理滑轨**：位于模型菜单底部，按当前模型支持的 `reasoning.efforts` 动态分段，填充色随档位从冷蓝、青色渐变至靛紫与亮紫粉；支持点击直达、拖动预览、松手提交及键盘左右方向键逐档调节。
 - **近场追光边框与光学磨砂**：输入框外缘 1px 四色光谱追光边随鼠标近场滑移并向像素伙伴投射轮廓光，强化档位叠加底部微点阵与流光聚焦反馈，并尊重系统「减少动态效果」与「减少透明度」偏好。
 
@@ -104,10 +104,10 @@
 - **自动配对**：关闭 / 冷色 · 黑曜/晶石 / 暖色 · 暖炭/雪石
 - **强调色**：跟随宿主 / 钴蓝 / 鸢紫 / 琥珀 / 石墨
 - **圆角**：紧凑 / 标准 / 圆润
-- **光学磨砂**：关闭 / 标准 / 强化（仅对 Facet 配色生效）
+- **光学磨砂**：关闭 / 标准 / 强化（仅对 Obsidian Prism 配色生效）
 - **像素伙伴**：开关 + 伙伴阵容（四宠同台 / 双宠经典 / 四宠 + 迷你蟹）
 - **首页视觉**：首页流体色散开关 + 首页活跃热力图开关
-- **会话管理**在 Facet 配色下默认开启，可独立关闭。切回「跟随宿主」会隐藏会话管理界面，重新选择 Facet 配色时会恢复上次的开关状态。
+- **会话管理**在 Obsidian Prism 配色下默认开启，可独立关闭。切回「跟随宿主」会隐藏会话管理界面，重新选择 Obsidian Prism 配色时会恢复上次的开关状态。
 
 ### 6. 会话管理（v0.5.0）
 
@@ -122,10 +122,10 @@
 
 - **声明式插槽拓扑（`src/index.js`）**：
   - `ctx.theme.register` / `ctx.theme.overrideTokens`：注册四套明暗主题与强调色/圆角/磨砂覆盖层；通过 `document.body` 的 `--dsw-*` token 通道下发，卸载自动还原。
-  - `shell.overlay`：通过 `:root { --dsw-corner-shape: squircle; }` 与零权重 `:where(...)` 回退声明式启用全局 Squircle（完整保留 DSH `0.3.0-rc.1` 圆形/开关/药丸的原生 `corner-shape: round` 例外），并挂载切工水晶样式表（仅 Facet 配色激活时存在）。
+  - `shell.overlay`：通过 `:root { --dsw-corner-shape: squircle; }` 与零权重 `:where(...)` 回退声明式启用全局 Squircle（完整保留 DSH `0.3.0-rc.1` 圆形/开关/药丸的原生 `corner-shape: round` 例外），并挂载切工水晶样式表（仅 Obsidian Prism 配色激活时存在）。
   - `conversation.hero.frame`（`kind: 'hoc'`，`order: 10`）：穿透 `0.3.0-rc.1` 的 `[data-slot-children]` 包裹层挂载 2D 流体色散画布、三段式 Studio 活跃热力图（自动排除 `side` 与 `subagent` 派生会话）、输入框近场追光边框及跨态持久像素伙伴舞台，跳过 `variant="embedded"` 嵌入式会话，保持宿主子树固定位置与空白点击语义。
   - `conversation.input.dock`（`order: 50`）：挂载零 DOM 的 `PetSessionBridge`，按 `sessionId` 隔离桥接 `useSession` / `useChat` / `modelDirectories` 状态（含独立 `tool-call` 节点与 `chat.legacy.runningCalls` 运行态）至像素伙伴舞台。
-  - `conversation.input.model.label`（`kind: 'single'`）：Facet 配色激活时动态注册切工水晶模型胶囊，严格仅美化 `placement === 'trigger'`，`menu` / `option` 保持宿主纯净渲染。
+  - `conversation.input.model.label`（`kind: 'single'`）：Obsidian Prism 配色激活时动态注册切工水晶模型胶囊，严格仅美化 `placement === 'trigger'`，`menu` / `option` 保持宿主纯净渲染。
   - `conversation.input.model.options`（`order: 50`）：挂载星空推理滑轨，订阅 `modelDirectories.directoryFor(sessionId)`，同步宿主 `OFF_HIDDEN_PROVIDERS`（`deepseek-account` / `deepseek-official`）隐藏 `off` 档规则，拖动期间仅更新草稿态，释放或键盘切档时以完整路由调用 `directory.select(...)`。
   - `settings.general.item`（`order: 13`）：挂载设置 → 通用 → 皮肤控制区，提供中英双语词表（`ctx.locale.register`）。
 - **会话管理**。`index.js` 在 Host 服务就绪后注册 `/api/session-manager/state` 和 `/api/session-manager/delete`，仅向已认证的所有者提供，并拦截启用了 SQLite 持久化后端（`SqliteSessionPersistence`）时的文件直删路径以避免误迁移。`src/session-manager.js` 优先通过 DSH `0.3.0-rc.1` 的 `ctx.contextMenus` 注册侧栏删除菜单与图标（旧版自动回退 `sidebar.workspaces.session.menu.item`），并通过 `settings.section.icon` 为「已归档会话」提供分组图标，同时挂载待删除标记、归档页、确认弹窗与非所有者 `403` 提示。关闭界面开关后，Host 仍会处理已经确认的待删除项。停用或卸载插件时，界面与 Host 路由随 Cordis 作用域清理。
@@ -166,7 +166,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.7.0
+github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
 ```
 
 `v0.7.0` 起插件清单与已构建客户端直接位于仓库根目录，无需额外子目录参数。
@@ -174,7 +174,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.7.0
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.0
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -198,7 +198,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs .
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.0.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.1.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
@@ -218,7 +218,7 @@ dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.0.tgz"
 
 ## 常见问题与宿主行为说明 (FAQ)
 
-- **为什么激活 Facet 配色时，宿主原生「外观」行的三个方块（浅色 / 深色 / 跟随系统）全都不高亮？**
+- **为什么激活 Obsidian Prism 配色时，宿主原生「外观」行的三个方块（浅色 / 深色 / 跟随系统）全都不高亮？**
   这是 DSH 内置 `AppearanceRow` 的固有行为：宿主外观行仅匹配内置的 `light` / `dark` / `system` 三个 ID，第三方主题 ID 不会落盘到宿主原生设置 schema，因此偏好由本插件存储在浏览器的 `localStorage['dsh-obsidian-prism:prefs']` 并在启动时自动重放。点击「跟随宿主」即可完整还原原生高亮与持久化设置。
 - **在 DSH 里切换模型、调整字号或其他设置时，皮肤会被意外重置吗？**
   不会。插件内部已针对 DSH `ThemeRuntime.adopt()` 的同值偏好重播做了回声识别与保护，只有你在原生「外观」行显式切换主题时才会切回宿主主题。
