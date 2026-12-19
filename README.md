@@ -11,7 +11,8 @@
 [**English**](./README.en.md) · [**npm**](https://www.npmjs.com/package/dsh-obsidian-prism) · [**功能说明**](./docs/DETAIL.md) · [**技术与契约笔记**](./docs/NOTES.md) · [**历史效果审计**](./docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.7.1-3186ff?style=flat-square" alt="Version v0.7.1" />
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/npm/v/dsh-obsidian-prism?style=flat-square&label=npm&color=3186ff" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/npm/d18m/dsh-obsidian-prism?style=flat-square&label=Downloads&color=0ea5e9" alt="npm downloads" /></a>
   <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" /></a>
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />

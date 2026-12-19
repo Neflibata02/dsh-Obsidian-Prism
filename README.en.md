@@ -10,6 +10,12 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 [中文](./README.md) · [npm](https://www.npmjs.com/package/dsh-obsidian-prism) · [Feature details (Chinese)](./docs/DETAIL.md) · [License](./LICENSE)
 
+<p>
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/npm/v/dsh-obsidian-prism?style=flat-square&label=npm&color=3186ff" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/npm/d18m/dsh-obsidian-prism?style=flat-square&label=Downloads&color=0ea5e9" alt="npm downloads" /></a>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
+</p>
+
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
 <sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.7.1 unifies the plugin title, detail copy, and settings labels to <code>Obsidian Prism</code>. v0.7.0 flattens the plugin manifest and prebuilt runtime to the repository root, unifies its Cordis entry, slot, and storage keys under <code>dsh-obsidian-prism</code>, and ships the full README on npm.</sub>
