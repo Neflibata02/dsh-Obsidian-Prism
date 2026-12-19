@@ -148,7 +148,24 @@ const RIM_CSS = `
 }
 `
 
-const SIDEBAR_SELECTOR = 'aside, [role="tree"], [data-shortcut-modal="sidebar"], [data-sidebar-scrollport], [data-sidebar-mask], [data-slot="sidebar"]'
+const CHROME_EXCLUDE_SELECTOR = [
+  'aside',
+  '[role="tree"]',
+  '[role="menu"]',
+  '[role="listbox"]',
+  '[role="dialog"]',
+  '[data-shortcut-modal="sidebar"]',
+  '[data-sidebar-scrollport]',
+  '[data-sidebar-list-area]',
+  '[data-sidebar-mask]',
+  '[data-slot="sidebar"]',
+  '[data-sidebar-right-panel]',
+  '[data-dockkit-host]',
+  '[data-dockkit-pane]',
+  '[data-dockkit-float]',
+  '[data-session-panel]',
+  '[data-model-menu]',
+].join(', ')
 
 // 预计算 superellipse(2)（即 CSS corner-shape: squircle，|x|^4 + |y|^4 = 1）单位角点表，24 段亚像素贴合。
 const SQUIRCLE_STEPS = 24
@@ -548,7 +565,7 @@ export function attachMirrorRim(cardEl, canvasEl, getOptions) {
     if (disposed || document.hidden) return
     winBlurred = false
     const target = event.target
-    if (target instanceof Element && target.closest(SIDEBAR_SELECTOR)) {
+    if (target instanceof Element && target.closest(CHROME_EXCLUDE_SELECTOR)) {
       ptr.x = ptr.y = -9999
       if (!cleared) schedule()
       return
@@ -581,10 +598,12 @@ export function attachMirrorRim(cardEl, canvasEl, getOptions) {
     if (!cleared) schedule()
   }
 
+  const stageEl = cardEl.closest('.facet-hero-stage') || cardEl.closest('[data-conversation-region="chat"]')
   let ro = null
   if (typeof ResizeObserver === 'function') {
     ro = new ResizeObserver(onLayout)
     ro.observe(cardEl)
+    if (stageEl) ro.observe(stageEl)
   }
 
   window.addEventListener('pointermove', onPointerMove, { passive: true, capture: true })
@@ -594,6 +613,7 @@ export function attachMirrorRim(cardEl, canvasEl, getOptions) {
   document.addEventListener('visibilitychange', onVis)
   window.addEventListener('resize', onLayout, { passive: true })
   window.addEventListener('scroll', onLayout, { passive: true, capture: true })
+  stageEl?.addEventListener('transitionend', onLayout, true)
 
   return () => {
     disposed = true
@@ -607,6 +627,7 @@ export function attachMirrorRim(cardEl, canvasEl, getOptions) {
     document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('resize', onLayout)
     window.removeEventListener('scroll', onLayout, true)
+    stageEl?.removeEventListener('transitionend', onLayout, true)
     shrinkCanvas(canvasEl)
   }
 }
@@ -645,7 +666,9 @@ export function createComposerRim(React) {
       let cleared = true
       let winBlurred = false
       let cardEl = null
+      let seatEl = null
       let cardRect = null
+      let ro = null
       let radiusCss = ''
       let lastSig = ''
       let lastLx = -9999
@@ -702,9 +725,28 @@ export function createComposerRim(React) {
         }
       }
 
+      const observeLayoutTargets = (card) => {
+        if (!ro) return
+        const nextSeat = card?.closest('[data-composer-seat]') || null
+        if (nextSeat !== seatEl) {
+          if (seatEl) ro.unobserve(seatEl)
+          seatEl = nextSeat
+          if (seatEl) ro.observe(seatEl)
+        }
+      }
+
       const findCard = () => {
-        if (cardEl && cardEl.isConnected) return cardEl
+        if (cardEl && cardEl.isConnected) {
+          observeLayoutTargets(cardEl)
+          return cardEl
+        }
+        const prevCard = cardEl
         cardEl = chatEl?.querySelector('[data-composer-card]') || null
+        if (ro && prevCard !== cardEl) {
+          if (prevCard) ro.unobserve(prevCard)
+          if (cardEl) ro.observe(cardEl)
+        }
+        observeLayoutTargets(cardEl)
         return cardEl
       }
 
@@ -717,7 +759,13 @@ export function createComposerRim(React) {
       const syncGeometry = () => {
         const card = findCard()
         const parent = resolveOffsetParent()
-        if (!card || !parent || !frameEl.isConnected) {
+        if (!card || !parent || !frameEl.isConnected
+          || chatEl?.getAttribute('data-content-phase') === 'settling') {
+          cardRect = null
+          return false
+        }
+        const cardStyle = window.getComputedStyle(card)
+        if (cardStyle.visibility === 'hidden' || cardStyle.display === 'none') {
           cardRect = null
           return false
         }
@@ -747,8 +795,12 @@ export function createComposerRim(React) {
           clearFrame(document.hidden)
           return
         }
-        if (ptr.x < -1000 || !syncGeometry() || !cardRect) {
+        if (ptr.x < -1000) {
           clearFrame(false)
+          return
+        }
+        if (!syncGeometry() || !cardRect) {
+          clearFrame(true)
           return
         }
 
@@ -830,7 +882,7 @@ export function createComposerRim(React) {
         if (disposed || document.hidden) return
         winBlurred = false
         const target = event.target
-        if (target instanceof Element && target.closest(SIDEBAR_SELECTOR)) {
+        if (target instanceof Element && target.closest(CHROME_EXCLUDE_SELECTOR)) {
           ptr.x = ptr.y = -9999
           if (!cleared) schedule()
           return
@@ -863,12 +915,16 @@ export function createComposerRim(React) {
         if (!cleared) schedule()
       }
 
-      let ro = null
       if (typeof ResizeObserver === 'function') {
         ro = new ResizeObserver(onLayout)
         if (chatEl) ro.observe(chatEl)
-        const initialCard = findCard()
-        if (initialCard) ro.observe(initialCard)
+        findCard()
+      }
+
+      let mo = null
+      if (chatEl && typeof MutationObserver === 'function') {
+        mo = new MutationObserver(onLayout)
+        mo.observe(chatEl, { attributes: true, attributeFilter: ['data-content-phase'] })
       }
 
       window.addEventListener('pointermove', onPointerMove, { passive: true, capture: true })
@@ -878,6 +934,7 @@ export function createComposerRim(React) {
       document.addEventListener('visibilitychange', onVis)
       window.addEventListener('resize', onLayout, { passive: true })
       window.addEventListener('scroll', onLayout, { passive: true, capture: true })
+      chatEl?.addEventListener('transitionend', onLayout, true)
 
       return () => {
         disposed = true
@@ -885,6 +942,7 @@ export function createComposerRim(React) {
         if (rafId) window.cancelAnimationFrame(rafId)
         cancelIdle()
         ro?.disconnect()
+        mo?.disconnect()
         window.removeEventListener('pointermove', onPointerMove, true)
         document.documentElement.removeEventListener('pointerleave', onLeave)
         window.removeEventListener('blur', onBlur)
@@ -892,6 +950,7 @@ export function createComposerRim(React) {
         document.removeEventListener('visibilitychange', onVis)
         window.removeEventListener('resize', onLayout)
         window.removeEventListener('scroll', onLayout, true)
+        chatEl?.removeEventListener('transitionend', onLayout, true)
         emitRimLight(null)
         hideFrameAndShrink()
       }

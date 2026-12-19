@@ -1006,11 +1006,15 @@ export function createHeroHeatmap(React) {
       }
       onScroll()
       scroller?.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', updateMetrics, { passive: true })
+      stage.addEventListener('transitionend', updateMetrics, true)
 
       return () => {
         window.cancelAnimationFrame(rafId)
         ro?.disconnect()
         scroller?.removeEventListener('scroll', onScroll)
+        window.removeEventListener('resize', updateMetrics)
+        stage.removeEventListener('transitionend', updateMetrics, true)
         dock.style.transform = ''
         dock.removeAttribute('data-aligned')
         dock.style.removeProperty('--facet-col-w')

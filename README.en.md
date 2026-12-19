@@ -18,7 +18,7 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
-<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.7.1 unifies the plugin title, detail copy, and settings labels to <code>Obsidian Prism</code>. v0.7.0 flattens the plugin manifest and prebuilt runtime to the repository root, unifies its Cordis entry, slot, and storage keys under <code>dsh-obsidian-prism</code>, and ships the full README on npm.</sub>
+<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.7.2 fixes the bottom-right ambient glow &amp; dot-matrix seam when the docked Session Panel opens, along with overlay Session Panel stacking, Trajectory/Stats overlay views, session-switch <code>settling</code> hiding, sidebar tree scoping, and right-sidebar rim guards. v0.7.1 unifies the display title and copy to <code>Obsidian Prism</code>; v0.7.0 flattens the plugin to the repository root under <code>dsh-obsidian-prism</code>.</sub>
 
 </div>
 
@@ -87,7 +87,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 In the DSH sidebar, open **Plugins → Add plugin** and paste this address.
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
+github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
 ```
 
 Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at the repository root with no subdirectory path required.
@@ -95,7 +95,7 @@ Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at
 For a Web Profile, you can also install from the command line.
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
 ```
 
 ### Build and link the local plugin
@@ -119,7 +119,7 @@ From the repository root, pack and install into the Web Profile.
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.2.tgz"
 ```
 
 Manage the desktop Profile in the DeepSeek Harness desktop app. For an existing local link, follow the Profile instructions above.

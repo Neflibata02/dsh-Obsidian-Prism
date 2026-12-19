@@ -14,6 +14,10 @@ const STAGE_CSS = `
   overflow: visible;
   user-select: none;
 }
+/* 窄窗或开启右侧边栏时，会话面板切换为浮层（z-index: 9）；让出层叠高度以免像素伙伴遮挡或抢占面板底部行点击。 */
+[data-conversation-region="chat"]:has([data-session-panel="overlay"]) .facet-pet-overlay {
+  z-index: 8;
+}
 .facet-mascot-stage {
   position: absolute;
   inset-inline: 0;
@@ -391,7 +395,9 @@ export function createComposerMascotOverlay(React) {
         const seat = card?.closest('[data-composer-seat]')
 
         const parent = overlayEl.offsetParent
-        if (!card || !parent) {
+        const settling = chatEl?.getAttribute('data-content-phase') === 'settling'
+        const cardHidden = !card || window.getComputedStyle(card).visibility === 'hidden'
+        if (!card || !parent || settling || cardHidden) {
           observeLayout(seat, card)
           overlayEl.style.visibility = 'hidden'
           return { leftReserve: 0, rightReserve: 0 }

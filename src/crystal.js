@@ -97,6 +97,11 @@ button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"]) {
   transition: background-color 180ms ease, box-shadow 200ms ease, color 160ms ease;
 }
 
+/* 窄输入框进入紧凑图标态时保持左右内边距对称，避免图标胶囊偏心。 */
+[data-model-compact] button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"]) {
+  padding: 0 6px;
+}
+
 /* 浅色主题调整高光与投影，确保晶石 / 雪石下清晰克制。 */
 button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"][data-scheme="light"]) {
   --facet-crystal-facet-hi: rgb(255 255 255 / 0.88);

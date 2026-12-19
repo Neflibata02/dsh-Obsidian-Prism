@@ -8069,6 +8069,7 @@ var MATERIALS = {
     ambientSecondary: { dark: 6, light: 7 },
     seatCore: { dark: 9, light: 10 },
     seatAccent: { dark: 6, light: 7 },
+    seatSecondary: { dark: 5, light: 6 },
     dot: { dark: 0, light: 0 },
     restRimOpacity: 0.86,
     focusRimOpacity: 0.92,
@@ -8098,6 +8099,7 @@ var MATERIALS = {
     ambientSecondary: { dark: 10, light: 11 },
     seatCore: { dark: 14, light: 16 },
     seatAccent: { dark: 10, light: 11 },
+    seatSecondary: { dark: 8, light: 9 },
     dot: { dark: 6, light: 5.5 },
     restRimOpacity: 0.96,
     focusRimOpacity: 0.96,
@@ -8147,9 +8149,9 @@ function glassTokens(theme, level) {
     // The host applies these tint and wash colors over native macOS sidebar vibrancy.
     "--dsw-specific-sidebar-tint": mix(base["--dsw-specific-sidebar-tint"], material.tintOpacity, "transparent"),
     "--dsw-specific-sidebar-wash-top": mix(washTopColor, material.glow + 3, "transparent"),
-    "--dsw-specific-sidebar-wash-top-clear": "transparent",
+    "--dsw-specific-sidebar-wash-top-clear": mix(washTopColor, 0, "transparent"),
     "--dsw-specific-sidebar-wash-bottom": mix(washBottomColor, material.glow, "transparent"),
-    "--dsw-specific-sidebar-wash-bottom-clear": "transparent",
+    "--dsw-specific-sidebar-wash-bottom-clear": mix(washBottomColor, 0, "transparent"),
     // Keep the colors usable in native borders as well as the host's per-element elevation.
     "--dsw-alias-border-l1": mix(base["--dsw-alias-border-l1"], 100 - material.edge, edgeTint),
     "--dsw-alias-border-l2": mix(base["--dsw-alias-border-l2"], 100 - material.edge, edgeTint),
@@ -8170,6 +8172,8 @@ function buildGlassCss(theme, level) {
   const secondaryGlow = mix(optics.ambientSecondary, material.ambientSecondary[scheme], "transparent");
   const seatCoreGlow = mix(optics.ambientCore, material.seatCore[scheme], "transparent");
   const seatAccentGlow = mix(optics.ambientAccent, material.seatAccent[scheme], "transparent");
+  const seatSecondaryGlow = mix(optics.ambientSecondary, material.seatSecondary[scheme], "transparent");
+  const activeEndInset = "calc(var(--dsh-chat-end-inset,0px) + var(--dsh-scrollbar-width,5px) + 2px)";
   const rimTop = isStrong ? optics.rimTopStrong : optics.rimTop;
   const innerTop = isStrong ? optics.innerTopStrong : optics.innerTop;
   const depthShadow = isStrong ? optics.depthShadowStrong : optics.depthShadow;
@@ -8191,13 +8195,26 @@ function buildGlassCss(theme, level) {
     '[data-conversation-region="chat"]{isolation:isolate}',
     `[data-conversation-region="chat"]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 84% 46% at 50% 104%,${coreGlow},transparent 72%),radial-gradient(ellipse 52% 36% at 78% 102%,${accentGlow},transparent 68%),radial-gradient(ellipse 46% 32% at 22% 106%,${secondaryGlow},transparent 70%)}`,
     '[data-conversation-region="chat"][data-content-phase="hero"]:has(.facet-hero-bg)::before{opacity:0}',
-    // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时顺延底部环境弥散光，避免底部出现生硬色块截断。
-    `[data-conversation-region="chat"][data-content-phase="active"] [data-composer-seat][data-conversation-region="composer"]{background:radial-gradient(ellipse 80% 170% at 50% 120%,${seatCoreGlow},transparent 72%),radial-gradient(ellipse 48% 145% at 78% 118%,${seatAccentGlow},transparent 68%),linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-base) 0%,transparent) 0px,color-mix(in srgb,var(--dsw-alias-bg-base) 92%,transparent) 36px,var(--dsw-alias-bg-base) 76px)}`
+    // 活跃对话态与会话切换过渡态（settling）：当右上角会话面板停靠展开时，[data-conversation-scroll] 会通过
+    // padding-inline-end: var(--dsh-chat-end-inset) 左移正文列与 [data-composer-seat]。此处同步收敛 ::before 的右边界，
+    // 并将三组径向辉光收敛至列内自然归零，确保 [data-composer-seat] 右缘与右侧留白区完全同为 --dsw-alias-bg-base，
+    // 杜绝右下角色块截断、竖向接缝及切换会话瞬间的宽光闪烁。
+    `[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::before{right:${activeEndInset};background:radial-gradient(ellipse 64% 46% at 50% 104%,${coreGlow},transparent 72%),radial-gradient(ellipse 36% 34% at 68% 102%,${accentGlow},transparent 68%),radial-gradient(ellipse 36% 32% at 32% 106%,${secondaryGlow},transparent 70%)}`,
+    '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"]):has([data-session-panel-moving])::before{transition:right 160ms cubic-bezier(0.4,0,0.2,1)}',
+    // 轨迹/统计等全铺数据视图（[data-conversation-composer-overlay]）自带独立底色与滚动表，隐去底层对话弥散光与点阵，
+    // 避免数据表底部的 5px 滚动条留缝渗光或在表格上叠加突兀色块。
+    '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::before{display:none}',
+    // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时使用与 active::before 同轴且在边缘前自然归零的底部辉光；
+    // 在轨迹/统计覆盖视图下自动让出径向辉光，保留宿主原生干净渐隐遮罩。
+    `[data-conversation-region="chat"][data-content-phase="active"]:not(:has([data-conversation-composer-overlay])) [data-composer-seat][data-conversation-region="composer"]{background:radial-gradient(ellipse 64% 160% at 50% 120%,${seatCoreGlow},transparent 72%),radial-gradient(ellipse 36% 140% at 68% 118%,${seatAccentGlow},transparent 68%),radial-gradient(ellipse 36% 135% at 32% 122%,${seatSecondaryGlow},transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-base) 0%,transparent) 0px,color-mix(in srgb,var(--dsw-alias-bg-base) 92%,transparent) 36px,var(--dsw-alias-bg-base) 76px)}`
   ];
   if (isStrong && material.dot[scheme] > 0) {
     const dotColor = mix(optics.dotTint, material.dot[scheme], "transparent");
     rules.push(
-      `[data-conversation-region="chat"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,${dotColor} 1px,transparent 0);background-size:18px 18px;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%);mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%)}`
+      `[data-conversation-region="chat"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,${dotColor} 1px,transparent 0);background-size:18px 18px;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%);mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%)}`,
+      `[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::after{right:${activeEndInset};-webkit-mask-image:radial-gradient(ellipse 64% 58% at 50% 100%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 44%,transparent 72%);mask-image:radial-gradient(ellipse 64% 58% at 50% 100%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 44%,transparent 72%)}`,
+      '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"]):has([data-session-panel-moving])::after{transition:right 160ms cubic-bezier(0.4,0,0.2,1)}',
+      '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::after{display:none}'
     );
   }
   rules.push(
@@ -8212,7 +8229,7 @@ function buildGlassCss(theme, level) {
     `${ACTIVE_CHAT_SELECTOR},${SENDING_CARD_SELECTOR}{box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),0 0 26px -3px ${activeBloom},0 12px 32px -10px ${activeBloomAlt}}`,
     `${ACTIVE_CHAT_SELECTOR}::before,${SENDING_CARD_SELECTOR}::before{background:conic-gradient(from var(--facet-rim-angle),${activeStop1} 0deg,${activeStop2} 66deg,${activeStop3} 132deg,${optics.rimQuiet} 200deg,${optics.rimQuiet} 285deg,${activeStop1} 360deg);opacity:${material.activeRimOpacity};animation:facet-rim-orbit ${material.activeDuration} linear infinite}`,
     // 尊重系统减少动态效果与减少透明度偏好。
-    '@media (prefers-reduced-motion:reduce){[data-conversation-region="chat"] [data-composer-card]{transition:none}[data-conversation-region="chat"] [data-composer-card]::before{animation:none !important;transition:none}}',
+    '@media (prefers-reduced-motion:reduce){[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::before{transition:none}' + (isStrong ? '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::after{transition:none}' : "") + '[data-conversation-region="chat"] [data-composer-card]{transition:none}[data-conversation-region="chat"] [data-composer-card]::before{animation:none !important;transition:none}}',
     '@media (prefers-reduced-transparency:reduce){[data-conversation-region="chat"] [data-composer-card]{-webkit-backdrop-filter:none;backdrop-filter:none}' + (isStrong ? '[data-conversation-region="chat"]::after{display:none}' : "") + "}"
   );
   return rules.join("\n");
@@ -8222,9 +8239,10 @@ function buildSidebarCss(theme, level) {
   const isLight = theme.colorScheme === "light";
   const glowPct = level === "strong" ? isLight ? 42 : 68 : level === "standard" ? isLight ? 34 : 56 : isLight ? 26 : 44;
   const tintPct = isLight ? 8 : 11;
+  const itemSelector = ':is([data-sidebar-list-area],[data-sidebar-scrollport]) [role="tree"] [role="treeitem"][aria-selected="true"]';
   return [
-    `[role="tree"] [role="treeitem"][aria-selected="true"]{position:relative;background-color:color-mix(in srgb,var(--dsw-alias-brand-primary) ${tintPct}%,var(--dsw-alias-interactive-bg-hover))}`,
-    `[role="tree"] [role="treeitem"][aria-selected="true"]::before{content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;corner-shape:round;background:var(--dsw-alias-brand-primary);box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);pointer-events:none}`
+    `${itemSelector}{position:relative;background-color:color-mix(in srgb,var(--dsw-alias-brand-primary) ${tintPct}%,var(--dsw-alias-interactive-bg-hover))}`,
+    `${itemSelector}::before{content:"";position:absolute;left:1px;top:6px;bottom:6px;width:3px;border-radius:999px;corner-shape:round;background:var(--dsw-alias-brand-primary);box-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-brand-primary) ${glowPct}%,transparent);pointer-events:none}`
   ].join("\n");
 }
 function removeStyleNodes(attr) {
@@ -9590,6 +9608,11 @@ button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"]) {
   transition: background-color 180ms ease, box-shadow 200ms ease, color 160ms ease;
 }
 
+/* 窄输入框进入紧凑图标态时保持左右内边距对称，避免图标胶囊偏心。 */
+[data-model-compact] button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"]) {
+  padding: 0 6px;
+}
+
 /* 浅色主题调整高光与投影，确保晶石 / 雪石下清晰克制。 */
 button[aria-haspopup="menu"]:has([data-facet-crystal="trigger"][data-scheme="light"]) {
   --facet-crystal-facet-hi: rgb(255 255 255 / 0.88);
@@ -9919,6 +9942,10 @@ var STAGE_CSS = `
   overflow: visible;
   user-select: none;
 }
+/* 窄窗或开启右侧边栏时，会话面板切换为浮层（z-index: 9）；让出层叠高度以免像素伙伴遮挡或抢占面板底部行点击。 */
+[data-conversation-region="chat"]:has([data-session-panel="overlay"]) .facet-pet-overlay {
+  z-index: 8;
+}
 .facet-mascot-stage {
   position: absolute;
   inset-inline: 0;
@@ -10230,7 +10257,9 @@ function createComposerMascotOverlay(React3) {
         const card = chatEl?.querySelector("[data-composer-card]");
         const seat = card?.closest("[data-composer-seat]");
         const parent = overlayEl.offsetParent;
-        if (!card || !parent) {
+        const settling = chatEl?.getAttribute("data-content-phase") === "settling";
+        const cardHidden = !card || window.getComputedStyle(card).visibility === "hidden";
+        if (!card || !parent || settling || cardHidden) {
           observeLayout(seat, card);
           overlayEl.style.visibility = "hidden";
           return { leftReserve: 0, rightReserve: 0 };
@@ -11259,7 +11288,24 @@ var RIM_CSS = `
   border: 0;
 }
 `;
-var SIDEBAR_SELECTOR = 'aside, [role="tree"], [data-shortcut-modal="sidebar"], [data-sidebar-scrollport], [data-sidebar-mask], [data-slot="sidebar"]';
+var CHROME_EXCLUDE_SELECTOR = [
+  "aside",
+  '[role="tree"]',
+  '[role="menu"]',
+  '[role="listbox"]',
+  '[role="dialog"]',
+  '[data-shortcut-modal="sidebar"]',
+  "[data-sidebar-scrollport]",
+  "[data-sidebar-list-area]",
+  "[data-sidebar-mask]",
+  '[data-slot="sidebar"]',
+  "[data-sidebar-right-panel]",
+  "[data-dockkit-host]",
+  "[data-dockkit-pane]",
+  "[data-dockkit-float]",
+  "[data-session-panel]",
+  "[data-model-menu]"
+].join(", ");
 var SQUIRCLE_STEPS = 24;
 var SQUIRCLE_UV = Array.from({ length: SQUIRCLE_STEPS + 1 }, (_, i) => {
   const t = Math.PI * 0.5 * i / SQUIRCLE_STEPS;
@@ -11601,7 +11647,7 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
     if (disposed || document.hidden) return;
     winBlurred = false;
     const target = event.target;
-    if (target instanceof Element && target.closest(SIDEBAR_SELECTOR)) {
+    if (target instanceof Element && target.closest(CHROME_EXCLUDE_SELECTOR)) {
       ptr.x = ptr.y = -9999;
       if (!cleared) schedule();
       return;
@@ -11628,10 +11674,12 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
     rect = null;
     if (!cleared) schedule();
   };
+  const stageEl = cardEl.closest(".facet-hero-stage") || cardEl.closest('[data-conversation-region="chat"]');
   let ro = null;
   if (typeof ResizeObserver === "function") {
     ro = new ResizeObserver(onLayout);
     ro.observe(cardEl);
+    if (stageEl) ro.observe(stageEl);
   }
   window.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
@@ -11640,6 +11688,7 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
   document.addEventListener("visibilitychange", onVis);
   window.addEventListener("resize", onLayout, { passive: true });
   window.addEventListener("scroll", onLayout, { passive: true, capture: true });
+  stageEl?.addEventListener("transitionend", onLayout, true);
   return () => {
     disposed = true;
     if (rafId) window.cancelAnimationFrame(rafId);
@@ -11652,6 +11701,7 @@ function attachMirrorRim(cardEl, canvasEl, getOptions) {
     document.removeEventListener("visibilitychange", onVis);
     window.removeEventListener("resize", onLayout);
     window.removeEventListener("scroll", onLayout, true);
+    stageEl?.removeEventListener("transitionend", onLayout, true);
     shrinkCanvas(canvasEl);
   };
 }
@@ -11684,7 +11734,9 @@ function createComposerRim(React3) {
       let cleared = true;
       let winBlurred = false;
       let cardEl = null;
+      let seatEl = null;
       let cardRect = null;
+      let ro = null;
       let radiusCss = "";
       let lastSig = "";
       let lastLx = -9999;
@@ -11731,16 +11783,39 @@ function createComposerRim(React3) {
           armIdle();
         }
       };
+      const observeLayoutTargets = (card) => {
+        if (!ro) return;
+        const nextSeat = card?.closest("[data-composer-seat]") || null;
+        if (nextSeat !== seatEl) {
+          if (seatEl) ro.unobserve(seatEl);
+          seatEl = nextSeat;
+          if (seatEl) ro.observe(seatEl);
+        }
+      };
       const findCard = () => {
-        if (cardEl && cardEl.isConnected) return cardEl;
+        if (cardEl && cardEl.isConnected) {
+          observeLayoutTargets(cardEl);
+          return cardEl;
+        }
+        const prevCard = cardEl;
         cardEl = chatEl?.querySelector("[data-composer-card]") || null;
+        if (ro && prevCard !== cardEl) {
+          if (prevCard) ro.unobserve(prevCard);
+          if (cardEl) ro.observe(cardEl);
+        }
+        observeLayoutTargets(cardEl);
         return cardEl;
       };
       const resolveOffsetParent = () => frameEl.style.display !== "none" && frameEl.offsetParent || frameEl.closest('.facet-hero-stage[data-facet-studio="1"]') || chatEl;
       const syncGeometry = () => {
         const card = findCard();
         const parent = resolveOffsetParent();
-        if (!card || !parent || !frameEl.isConnected) {
+        if (!card || !parent || !frameEl.isConnected || chatEl?.getAttribute("data-content-phase") === "settling") {
+          cardRect = null;
+          return false;
+        }
+        const cardStyle = window.getComputedStyle(card);
+        if (cardStyle.visibility === "hidden" || cardStyle.display === "none") {
           cardRect = null;
           return false;
         }
@@ -11769,8 +11844,12 @@ function createComposerRim(React3) {
           clearFrame(document.hidden);
           return;
         }
-        if (ptr.x < -1e3 || !syncGeometry() || !cardRect) {
+        if (ptr.x < -1e3) {
           clearFrame(false);
+          return;
+        }
+        if (!syncGeometry() || !cardRect) {
+          clearFrame(true);
           return;
         }
         const maxR = 280;
@@ -11836,7 +11915,7 @@ function createComposerRim(React3) {
         if (disposed || document.hidden) return;
         winBlurred = false;
         const target = event.target;
-        if (target instanceof Element && target.closest(SIDEBAR_SELECTOR)) {
+        if (target instanceof Element && target.closest(CHROME_EXCLUDE_SELECTOR)) {
           ptr.x = ptr.y = -9999;
           if (!cleared) schedule();
           return;
@@ -11863,12 +11942,15 @@ function createComposerRim(React3) {
         cardRect = null;
         if (!cleared) schedule();
       };
-      let ro = null;
       if (typeof ResizeObserver === "function") {
         ro = new ResizeObserver(onLayout);
         if (chatEl) ro.observe(chatEl);
-        const initialCard = findCard();
-        if (initialCard) ro.observe(initialCard);
+        findCard();
+      }
+      let mo = null;
+      if (chatEl && typeof MutationObserver === "function") {
+        mo = new MutationObserver(onLayout);
+        mo.observe(chatEl, { attributes: true, attributeFilter: ["data-content-phase"] });
       }
       window.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
@@ -11877,12 +11959,14 @@ function createComposerRim(React3) {
       document.addEventListener("visibilitychange", onVis);
       window.addEventListener("resize", onLayout, { passive: true });
       window.addEventListener("scroll", onLayout, { passive: true, capture: true });
+      chatEl?.addEventListener("transitionend", onLayout, true);
       return () => {
         disposed = true;
         refreshRef.current = null;
         if (rafId) window.cancelAnimationFrame(rafId);
         cancelIdle();
         ro?.disconnect();
+        mo?.disconnect();
         window.removeEventListener("pointermove", onPointerMove, true);
         document.documentElement.removeEventListener("pointerleave", onLeave);
         window.removeEventListener("blur", onBlur);
@@ -11890,6 +11974,7 @@ function createComposerRim(React3) {
         document.removeEventListener("visibilitychange", onVis);
         window.removeEventListener("resize", onLayout);
         window.removeEventListener("scroll", onLayout, true);
+        chatEl?.removeEventListener("transitionend", onLayout, true);
         emitRimLight(null);
         hideFrameAndShrink();
       };
@@ -12862,10 +12947,14 @@ function createHeroHeatmap(React3) {
       };
       onScroll();
       scroller?.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", updateMetrics, { passive: true });
+      stage.addEventListener("transitionend", updateMetrics, true);
       return () => {
         window.cancelAnimationFrame(rafId);
         ro?.disconnect();
         scroller?.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", updateMetrics);
+        stage.removeEventListener("transitionend", updateMetrics, true);
         dock.style.transform = "";
         dock.removeAttribute("data-aligned");
         dock.style.removeProperty("--facet-col-w");

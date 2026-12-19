@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.7.1</strong> 将插件标题、详情说明与设置文案统一更名为 <code>Obsidian Prism</code>（同步更新中英文语言包与预览图）。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>（GitHub 根目录安装不再需要子目录参数，与 npm 包结构完全一致，并随 npm 包附带完整 README）。</sub></p>
+<p><sub><strong>v0.7.2</strong> 修复停靠会话面板展开时右下角弥散光与微点阵接缝，并一并修复浮层会话面板层叠、轨迹/统计视图背景遮罩、会话切换 <code>settling</code> 过渡隐藏、左侧会话树亮条作用域及右侧边栏追光屏蔽。<strong>v0.7.1</strong> 将插件标题、详情说明与设置文案统一更名为 <code>Obsidian Prism</code>。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>。</sub></p>
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -173,7 +173,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
+github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
 ```
 
 `v0.7.0` 起插件清单与已构建客户端直接位于仓库根目录，无需额外子目录参数。
@@ -181,7 +181,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.1
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -205,7 +205,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs .
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.2.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
