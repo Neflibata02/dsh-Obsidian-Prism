@@ -1389,7 +1389,7 @@ var require_dual_mascot_rig = __commonJS({
           fillKeys(mc, "stackedOn,leap,act,lastDomX,lastDomY,lastDomZ,lastFrameKey", null);
         });
         const rAF = win && isFn(win.requestAnimationFrame) && win.requestAnimationFrame.bind(win) || (typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => later(16, () => fn(nowMs())));
-        const CHROMA_STORE_KEY = "facet-theme:chroma-whale";
+        const CHROMA_STORE_KEY = "dsh-obsidian-prism:chroma-whale";
         const getStorage = () => {
           try {
             return options.storage || win?.localStorage || (typeof localStorage !== "undefined" ? localStorage : null);
@@ -8270,8 +8270,8 @@ function syncGlassStyle(theme, level) {
 // src/settings.js
 var AUTO_PAIR_MODES = ["off", "cool", "warm"];
 var PET_ROSTERS = ["quad", "crab", "quad-minis"];
-var PREF_KEY = "facet-theme:prefs";
-var LAYER_SOURCE = "facet-theme/layers";
+var PREF_KEY = "dsh-obsidian-prism:prefs";
+var LAYER_SOURCE = "dsh-obsidian-prism/layers";
 var COPY = {
   zh: {
     title: "皮肤",
@@ -13212,7 +13212,7 @@ function createHeroHeatmap(React3) {
   };
 }
 
-// facet-theme/locale/en.json
+// locale/en.json
 var en_default = {
   meta: {
     title: "Facet themes",
@@ -13254,7 +13254,7 @@ var en_default = {
   }
 };
 
-// facet-theme/locale/zh.json
+// locale/zh.json
 var zh_default = {
   meta: {
     title: "Facet 主题",
@@ -13921,7 +13921,7 @@ function mountSessionManager(ctx, controller) {
 
 // src/index.js
 var React2 = require("react");
-var LOCALE_NS = "facet-theme";
+var LOCALE_NS = "dsh-obsidian-prism";
 var INPUT_DOCK_SLOT = "conversation.input.dock";
 var MODEL_LABEL_SLOT = "conversation.input.model.label";
 var MODEL_OPTIONS_SLOT = "conversation.input.model.options";
@@ -14122,7 +14122,7 @@ var plugin = {
       (props) => React2.createElement(HeroStage, { ...props, controller, t: typeof props.t === "function" ? props.t : t })
     ));
     ctx.slots.inject("settings.general.item", () => ctx.slots.register(
-      { name: "settings.general.item", id: "facet-theme", order: 13, locale: LOCALE_NS },
+      { name: "settings.general.item", id: "dsh-obsidian-prism", order: 13, locale: LOCALE_NS },
       (props) => React2.createElement(FacetRow, { controller, t: typeof props.t === "function" ? props.t : t })
     ));
   }

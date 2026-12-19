@@ -1436,7 +1436,7 @@
         ? requestAnimationFrame
         : (fn) => later(16, () => fn(nowMs())));
 
-    const CHROMA_STORE_KEY = 'facet-theme:chroma-whale';
+    const CHROMA_STORE_KEY = 'dsh-obsidian-prism:chroma-whale';
     const getStorage = () => {
       try {
         return options.storage || (win?.localStorage) || (typeof localStorage !== 'undefined' ? localStorage : null);

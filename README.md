@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./facet-theme/icon.svg" width="88" height="88" alt="Obsidian Prism for DSH Logo" />
+<img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/icon.svg" width="88" height="88" alt="Obsidian Prism for DSH Logo" />
 
 # Obsidian Prism for DSH · 黑曜棱镜
 
@@ -8,20 +8,20 @@
 
 四套深浅配色与自动配对 · 全局 Squircle 连续圆角 · 三档光学磨砂与近场追光边框 · 切工水晶模型胶囊 · 星空推理滑轨 · 首页 2D 流体色散与活跃热力图 · 五层叠塔像素伙伴
 
-[**English**](./README.en.md) · [**功能说明**](./facet-theme/docs/DETAIL.md) · [**技术与契约笔记**](./facet-theme/docs/NOTES.md) · [**历史效果审计**](./facet-theme/docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
+[**English**](./README.en.md) · [**npm**](https://www.npmjs.com/package/dsh-obsidian-prism) · [**功能说明**](./docs/DETAIL.md) · [**技术与契约笔记**](./docs/NOTES.md) · [**历史效果审计**](./docs/EFFECT_AUDIT.md) · [**上游项目**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v0.6.2-3186ff?style=flat-square" alt="Version v0.6.2" />
-  <img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" />
+  <img src="https://img.shields.io/badge/Version-v0.7.0-3186ff?style=flat-square" alt="Version v0.7.0" />
+  <a href="https://www.npmjs.com/package/dsh-obsidian-prism"><img src="https://img.shields.io/badge/Package-dsh--obsidian--prism-0f172a?style=flat-square" alt="Package dsh-obsidian-prism" /></a>
   <img src="https://img.shields.io/badge/Runtime-DeepSeek%20Harness%20%C2%B7%20Cordis-1e293b?style=flat-square" alt="DeepSeek Harness Cordis" />
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.6.2</strong> 适配 DeepSeek Harness <code>0.3.0-rc.3</code>：补齐 <code>engines.dsh</code> 兼容性预检声明、21 项新增语义色 Token 与强调色联动、对齐 <code>AppearanceRow</code> 选中态与 <code>--dsw-corner-shape</code> 变量。<strong>v0.6.1</strong> 修复实验性工作树与输入区 Dock 重叠及热力图对齐。</sub></p>
+<p><sub><strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>（GitHub 根目录安装不再需要子目录参数，与 npm 包结构完全一致，并随 npm 包附带完整 README）。<strong>v0.6.2</strong> 适配 DeepSeek Harness <code>0.3.0-rc.3</code>：补齐 <code>engines.dsh</code> 兼容性预检声明、21 项新增语义色 Token 与强调色联动、对齐 <code>AppearanceRow</code> 选中态与 <code>--dsw-corner-shape</code> 变量。</sub></p>
 
-<img src="./assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
+<img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
-<sub>以上画面由本仓库 <code>@local/facet-theme</code> v0.4.1 在隔离 DeepSeek Harness Web 环境中实机录制并逐帧合成，示例工作区与会话数据均为虚构。</sub>
+<sub>以上画面由本仓库 v0.4.1 在隔离 DeepSeek Harness Web 环境中实机录制并逐帧合成，示例工作区与会话数据均为虚构。</sub>
 
 </div>
 
@@ -41,7 +41,7 @@
 - **模型菜单星空推理滑轨**：挂入官方 `conversation.input.model.options` 槽位，按当前模型提供的 `reasoning.efforts` 绘制从冷蓝、青色过渡到靛紫与亮紫粉的星空变色滑轨；支持点按定位、拖动实时预览与松手提交，同时完整支持键盘焦点进入与左右方向键逐档调节；会话底栏 Token 用量回归 DSH 原生 `UsagePill` 展示。
 - **首页 2D 流体色散与三段式 Studio 活跃热力图**：空白主页采用三段式呼吸构图——顶部左对齐标题、上方 520px 烟熏玻璃活跃概览卡（支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI、近 26 周热力图与镜面幽灵光标倒影）、中段宽阔留白承载 2D 浅水波方程 + 分形云雾字符矩阵（滑过拉出流体色散尾迹，点击触发全屏棱镜冲击波；静息 30fps，20 秒无操作自动 `0fps` 停帧，离开主页释放 GPU 上下文）。
 - **DeepSeek 蓝鲸领衔的五层叠塔像素伙伴**：由 **DeepSeek 蓝鲸**带着 **Clawd 螃蟹**、**银龙**与**紫猫**固定栖息在输入框右上角（跨首页与会话持久保持状态），身旁环绕 11 款昼夜像素摆件与 3 层纯 GPU 氛围光；支持拖拽、抛掷回弹与磁吸叠塔，开启「四宠 + 迷你蟹」阵容可搭出 **5 层图腾塔**，叠至四层后轻点塔上蓝鲸 4 次可切换彩虹极光彩蛋；静置自动打盹并停止动画，指针移回即唤醒。
-- **纯正 Cordis 宿主契约，零 CDP、热停用零残留**：不引入 CDP 调试劫持、常驻守护进程或 DOM 暴力注入，全部能力基于 DSH 官方主题 API、声明式插槽与可逆 `ctx.effect` 实现；产物为独立单文件闭包 `facet-theme/client.js`，切回「跟随宿主」或热停用/卸载时彻底清除自身样式、插槽与根属性。
+- **纯正 Cordis 宿主契约，零 CDP、热停用零残留**：不引入 CDP 调试劫持、常驻守护进程或 DOM 暴力注入，全部能力基于 DSH 官方主题 API、声明式插槽与可逆 `ctx.effect` 实现；产物为独立单文件闭包 `client.js`，切回「跟随宿主」或热停用/卸载时彻底清除自身样式、插槽与根属性。
 
 ---
 
@@ -50,7 +50,7 @@
 ### 1. 四套配色、强调色与圆角
 
 <p align="center">
-  <img src="./assets/screenshots/palettes.webp" width="100%" alt="四套深浅配色方案（黑曜 / 暖炭 / 晶石 / 雪石）" />
+  <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/palettes.webp" width="100%" alt="四套深浅配色方案（黑曜 / 暖炭 / 晶石 / 雪石）" />
 </p>
 
 | 主题预设 | 主题 ID | 明暗模式 | 侧栏底色 | 主画布 | 默认品牌色 | 说明 |
@@ -67,7 +67,7 @@
 ### 2. 光学细节：切工水晶胶囊 · 星空推理滑轨 · 近场追光边框
 
 <p align="center">
-  <img src="./assets/screenshots/slider.webp" width="100%" alt="黑曜和晶石配色中的 DeepSeek R1 星空推理滑轨，下方依次展示 Low、Medium、High、Xhigh" />
+  <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/slider.webp" width="100%" alt="黑曜和晶石配色中的 DeepSeek R1 星空推理滑轨，下方依次展示 Low、Medium、High、Xhigh" />
 </p>
 
 - **切工水晶模型胶囊**：激活 Facet 配色后，输入框内的模型选择触发按钮自动切换为切面水晶质感，随当前推理档位呈现微光反馈；展开后的下拉菜单项仍保持 DSH 原生干净排布。
@@ -77,7 +77,7 @@
 ### 3. 首页舞台：2D 流体色散与三段式活跃热力图
 
 <p align="center">
-  <img src="./assets/screenshots/stage.webp" width="100%" alt="首页三段式呼吸构图、26 周 Studio 活跃热力图与 2D 浅水流体色散" />
+  <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/stage.webp" width="100%" alt="首页三段式呼吸构图、26 周 Studio 活跃热力图与 2D 浅水流体色散" />
 </p>
 
 空白主页采用三段式呼吸构图，兼顾信息概览与视觉留白：
@@ -89,12 +89,12 @@
 ### 4. 像素伙伴：DeepSeek 蓝鲸与五层叠塔
 
 <p align="center">
-  <img src="./assets/screenshots/companions.webp" width="100%" alt="DeepSeek 蓝鲸领衔的五层像素图腾塔与彩虹极光彩蛋" />
+  <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/companions.webp" width="100%" alt="DeepSeek 蓝鲸领衔的五层像素图腾塔与彩虹极光彩蛋" />
 </p>
 
 - **固定栖息与持久状态**：像素伙伴由根级 `conversation.hero.frame` 持久挂载并贴合输入框右上角，在首页与活跃会话之间切换时保留当前叠塔与互动状态；在活跃对话中经由 `conversation.input.dock` 同步会话运行态（思考 / 流式输出 / 工具调用 / 报错）与当前模型阵营。
 - **三档伙伴阵容**：可在设置中切换 `四宠同台`（DeepSeek 蓝鲸、Clawd 螃蟹、银龙、紫猫）、`双宠经典`（蓝鲸 + 螃蟹）与 `四宠 + 迷你蟹`（额外加入巡逻迷你蟹，可拖拽搭出 **5 层图腾塔**）。
-- **互动物理与彩虹彩蛋**：支持拖拽悬空挣扎、抛掷重力回弹、磁吸叠塔与 11 款昼夜像素摆件；叠至 4 层或满足会话联动条件后，2.6 秒内连续轻点塔上的蓝鲸 4 次可切换彩虹极光模式（偏好持久化于 `facet-theme:chroma-whale`）。无操作时伙伴自动打盹并停止帧循环，指针移回即唤醒。
+- **互动物理与彩虹彩蛋**：支持拖拽悬空挣扎、抛掷重力回弹、磁吸叠塔与 11 款昼夜像素摆件；叠至 4 层或满足会话联动条件后，2.6 秒内连续轻点塔上的蓝鲸 4 次可切换彩虹极光模式（偏好持久化于 `dsh-obsidian-prism:chroma-whale`）。无操作时伙伴自动打盹并停止帧循环，指针移回即唤醒。
 
 ### 5. 外观设置面板（设置 → 通用 → 皮肤）
 
@@ -128,7 +128,7 @@
   - `conversation.input.model.label`（`kind: 'single'`）：Facet 配色激活时动态注册切工水晶模型胶囊，严格仅美化 `placement === 'trigger'`，`menu` / `option` 保持宿主纯净渲染。
   - `conversation.input.model.options`（`order: 50`）：挂载星空推理滑轨，订阅 `modelDirectories.directoryFor(sessionId)`，同步宿主 `OFF_HIDDEN_PROVIDERS`（`deepseek-account` / `deepseek-official`）隐藏 `off` 档规则，拖动期间仅更新草稿态，释放或键盘切档时以完整路由调用 `directory.select(...)`。
   - `settings.general.item`（`order: 13`）：挂载设置 → 通用 → 皮肤控制区，提供中英双语词表（`ctx.locale.register`）。
-- **会话管理**。`facet-theme/index.js` 在 Host 服务就绪后注册 `/api/session-manager/state` 和 `/api/session-manager/delete`，仅向已认证的所有者提供，并拦截启用了 SQLite 持久化后端（`SqliteSessionPersistence`）时的文件直删路径以避免误迁移。`src/session-manager.js` 优先通过 DSH `0.3.0-rc.1` 的 `ctx.contextMenus` 注册侧栏删除菜单与图标（旧版自动回退 `sidebar.workspaces.session.menu.item`），并通过 `settings.section.icon` 为「已归档会话」提供分组图标，同时挂载待删除标记、归档页、确认弹窗与非所有者 `403` 提示。关闭界面开关后，Host 仍会处理已经确认的待删除项。停用或卸载插件时，界面与 Host 路由随 Cordis 作用域清理。
+- **会话管理**。`index.js` 在 Host 服务就绪后注册 `/api/session-manager/state` 和 `/api/session-manager/delete`，仅向已认证的所有者提供，并拦截启用了 SQLite 持久化后端（`SqliteSessionPersistence`）时的文件直删路径以避免误迁移。`src/session-manager.js` 优先通过 DSH `0.3.0-rc.1` 的 `ctx.contextMenus` 注册侧栏删除菜单与图标（旧版自动回退 `sidebar.workspaces.session.menu.item`），并通过 `settings.section.icon` 为「已归档会话」提供分组图标，同时挂载待删除标记、归档页、确认弹窗与非所有者 `403` 提示。关闭界面开关后，Host 仍会处理已经确认的待删除项。停用或卸载插件时，界面与 Host 路由随 Cordis 作用域清理。
 - **状态同步防抖与回声防护（`src/settings.js`）**：
   - 全部主题写入（`setTheme`、`overrideTokens`、`layerDisposer`）包裹在重入计数器 `withOwnWrite` 内，杜绝同步 `theme/change` 触发的启动微任务死循环。
   - 针对第三方主题不落盘导致无关设置变更触发 `ThemeRuntime.adopt()` 重播内置偏好的宿主特性，通过捕获阶段显式手势识别与短窗口 `pendingHostEcho` 消费机制精准区分外部切主题与宿主回声。
@@ -136,7 +136,7 @@
   - 首页 2D 流体色散交互期满帧、平息后 `~30fps` 轻呼吸，20 秒无键鼠操作自动停帧为 `0fps`，页面隐藏或离开首页即时调用 `WEBGL_lose_context` 释放显存。
   - 近场追光边框空闲 1.8 秒自动缩回 `0×0`；像素伙伴日间 45 秒 / 深夜 30 秒无操作进入打盹并暂停动画循环；全模块响应 `prefers-reduced-motion` 与 `prefers-reduced-transparency`。
 - **单文件独立闭包与验证**：
-  - `build.mjs` 通过 `esbuild` 将 `src/` 编译为独立闭包 `facet-theme/client.js`，以 `dsh-obsidian-prism` 注册到 `window.__ModuleLoader__`。语法、打包闭包与 DSH Web 测试覆盖启动、配色切换和卸载。
+  - `build.mjs` 通过 `esbuild` 将 `src/` 编译为独立闭包 `client.js`，以 `dsh-obsidian-prism` 注册到 `window.__ModuleLoader__`。语法、打包闭包与 DSH Web 测试覆盖启动、配色切换和卸载。
 
 </details>
 
@@ -144,16 +144,16 @@
 
 ## 快速安装指南 (Quick Start)
 
-本项目以标准 DeepSeek Harness 本地插件包形式交付（位于 `facet-theme/` 目录），无需修改宿主安装包、无需开启 CDP 调试端口、无需后台守护进程。
+本项目以标准 DeepSeek Harness 插件包形式交付（位于仓库根目录，与 npm 包 [`dsh-obsidian-prism`](https://www.npmjs.com/package/dsh-obsidian-prism) 结构完全一致），无需修改宿主安装包、无需开启 CDP 调试端口、无需后台守护进程。
 
 ### 环境要求
 
-- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.3.0-rc.3` Web，兼容范围 `>=0.2.2-rc.5 <0.4.0-0`）
+- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.3.0-rc.4` Web，兼容范围 `>=0.2.2-rc.5 <0.4.0-0`）
 - **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
 
-### 方式一：从 npm 安装和更新
+### 方式一：从 npm 安装和更新（推荐）
 
-在 DSH 侧栏打开 **插件 → 添加插件**，输入 `dsh-obsidian-prism`。安装后，可在插件详情页选择 **更新**。此前从 GitHub 安装的用户可以卸载已有插件，再按包名安装一次，以便后续通过 npm 更新。
+在 DSH 侧栏打开 **插件 → 添加插件**，输入 `dsh-obsidian-prism`（[npm 主页](https://www.npmjs.com/package/dsh-obsidian-prism)）。安装后，可在插件详情页选择 **更新**。此前从 GitHub 安装的用户可以卸载已有插件，再按包名安装一次，以便后续通过 npm 更新。
 
 Web Profile 也可以用命令行安装。
 
@@ -166,15 +166,15 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme
+github:Neflibata02/dsh-Obsidian-Prism#v0.7.0
 ```
 
-`path:facet-theme` 将 DSH 指向插件清单和已构建的客户端。
+`v0.7.0` 起插件清单与已构建客户端直接位于仓库根目录，无需额外子目录参数。
 
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add 'github:Neflibata02/dsh-Obsidian-Prism#v0.6.2&path:facet-theme'
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.0
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -184,28 +184,30 @@ git clone https://github.com/Neflibata02/dsh-Obsidian-Prism.git
 cd dsh-Obsidian-Prism
 npm ci
 npm run build
-node --check facet-theme/client.js
-node --check facet-theme/index.js
-node --check facet-theme/session-manager.js
-node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme
+node --check client.js
+node --check index.js
+node --check session-manager.js
+node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs .
 ```
 
-构建完成后，将 `facet-theme/` 目录以本地链接方式接入你的 DSH Profile（例如在桌面端 `~/.dsh/profiles/desktop/package.json` 加入 `dsh-obsidian-prism` 的 `link:/绝对路径/dsh-Obsidian-Prism/facet-theme` 依赖，并将 `dsh-obsidian-prism` 加入 `dsh.profile.bundles`），重启或刷新 DSH。
+构建完成后，将仓库根目录以本地链接方式接入你的 DSH Profile（例如在桌面端 `~/.dsh/profiles/desktop/package.json` 加入 `dsh-obsidian-prism` 的 `link:/绝对路径/dsh-Obsidian-Prism` 依赖，并将 `dsh-obsidian-prism` 加入 `dsh.profile.bundles`），重启或刷新 DSH。
 
 ### 方式四：打包离线 `.tgz` 安装
 
 在仓库根目录打包，并安装到 Web Profile。
 
 ```bash
-npm pack ./facet-theme
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
+npm pack
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.0.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
 
-### 从旧包升级
+### 从旧版本升级
 
-在同一个 DSH Profile 中移除 `@local/facet-theme`，再启用 `dsh-obsidian-prism`。手动维护 Profile 时，同步更新依赖与 `dsh.profile.bundles`。如果还装有独立的 `@local/session-manager`，也请先移除它，以免两个插件注册同一组会话管理路由。新版继续读取浏览器里的皮肤偏好与 `$DSH_HOME/session-manager/pending.json` 中的待删除记录。
+- **已从 npm 安装 `dsh-obsidian-prism`**：直接在插件详情页点击 **更新** 即可。由于 `v0.7.0` 将浏览器偏好键统一为 `dsh-obsidian-prism:prefs`（彩虹蓝鲸状态为 `dsh-obsidian-prism:chroma-whale`），更新后如有需要可在 **设置 → 通用 → 皮肤** 重新选择一次偏好。
+- **本地 `link:` 链接开发**：若此前链接的是旧版子目录，升级到 `v0.7.0` 后将 `link:` 路径改为仓库根目录即可。
+- **旧本地包迁移**：若 Profile 中仍装有历史本地包或独立的 `@local/session-manager`，请先移除它们，避免重复注册会话管理路由。待删除记录继续沿用 `$DSH_HOME/session-manager/pending.json`。
 
 ### 卸载与无损还原
 
@@ -217,7 +219,7 @@ dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
 ## 常见问题与宿主行为说明 (FAQ)
 
 - **为什么激活 Facet 配色时，宿主原生「外观」行的三个方块（浅色 / 深色 / 跟随系统）全都不高亮？**
-  这是 DSH 内置 `AppearanceRow` 的固有行为：宿主外观行仅匹配内置的 `light` / `dark` / `system` 三个 ID，第三方主题 ID 不会落盘到宿主原生设置 schema，因此偏好由本插件存储在浏览器的 `localStorage['facet-theme:prefs']` 并在启动时自动重放。点击「跟随宿主」即可完整还原原生高亮与持久化设置。
+  这是 DSH 内置 `AppearanceRow` 的固有行为：宿主外观行仅匹配内置的 `light` / `dark` / `system` 三个 ID，第三方主题 ID 不会落盘到宿主原生设置 schema，因此偏好由本插件存储在浏览器的 `localStorage['dsh-obsidian-prism:prefs']` 并在启动时自动重放。点击「跟随宿主」即可完整还原原生高亮与持久化设置。
 - **在 DSH 里切换模型、调整字号或其他设置时，皮肤会被意外重置吗？**
   不会。插件内部已针对 DSH `ThemeRuntime.adopt()` 的同值偏好重播做了回声识别与保护，只有你在原生「外观」行显式切换主题时才会切回宿主主题。
 - **首页流体波纹和像素伙伴会拖慢性能或持续耗电吗？**
@@ -225,7 +227,7 @@ dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
 - **为什么没有上下文水波试管？**
   自 `v0.4.1` 起，为避免与 DSH 内置的 `ContextMeter` 重复并保持底栏信息清晰，插件移除了上下文水波试管，会话底栏 Token 用量由 DSH 原生 `UsagePill` 展示。
 - **更换浏览器或清空站点数据后，自定义皮肤恢复默认了怎么办？**
-  由于宿主设置 schema 不保存第三方主题 ID，偏好存放在当前浏览器站点的 `localStorage['facet-theme:prefs']`（蓝鲸彩虹极光状态存放在 `facet-theme:chroma-whale`）。清空站点数据或切换浏览器后会回到默认状态，重新在「设置 → 通用 → 皮肤」选择即可。
+  由于宿主设置 schema 不保存第三方主题 ID，偏好存放在当前浏览器站点的 `localStorage['dsh-obsidian-prism:prefs']`（蓝鲸彩虹极光状态存放在 `dsh-obsidian-prism:chroma-whale`）。清空站点数据或切换浏览器后会回到默认状态，重新在「设置 → 通用 → 皮肤」选择即可。
 
 <details>
 <summary><strong>常用开发命令与仓库目录结构（点击展开）</strong></summary>
@@ -233,31 +235,30 @@ dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.6.2.tgz"
 #### 常用开发与校验命令
 
 ```bash
-npm run build                                                                           # 打包 src/ 为独立闭包 facet-theme/client.js
-node --check facet-theme/client.js                                                      # 校验客户端产物语法
-node --check facet-theme/index.js                                                       # 校验 Host 入口语法
-node --check facet-theme/session-manager.js                                              # 校验 Host 会话管理模块语法
-node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs facet-theme # 校验 DSH 插件 6 项交付闭包
+npm run build                                                                # 打包 src/ 为独立闭包 client.js
+node --check client.js                                                       # 校验客户端产物语法
+node --check index.js                                                        # 校验 Host 入口语法
+node --check session-manager.js                                              # 校验 Host 会话管理模块语法
+node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs . # 校验 DSH 插件 6 项交付闭包
 ```
 
 #### 仓库核心目录结构
 
 ```text
 ObsidianPrismDSH/
-├── README.md                            # 项目总览与使用文档
+├── package.json                         # 插件清单（dsh.manifestVersion / dsh.bundle / dsh.client / engines.dsh / files 白名单）
+├── cordis.patch.yml                     # Cordis bundle 挂载补丁
+├── index.js                             # Host 入口，注入服务并挂载会话管理
+├── session-manager.js                   # 删除路由、待删除记录与重启清理
+├── client.js                            # 构建产物：独立客户端闭包
+├── icon.svg                             # 插件棱镜菱形图标
+├── locale/{zh,en}.json                  # 插件元信息与会话管理中英文文案
+├── docs/                                # DETAIL.md / NOTES.md / EFFECT_AUDIT.md / preview.svg
+├── build.mjs                            # esbuild 构建配置（产出独立闭包 client.js，不进发布包）
+├── README.md / README.en.md             # 项目总览与使用文档（随 npm 包发布）
 ├── AGENTS.md                            # Agent 协作与宿主契约硬性约束
-├── assets/screenshots/                  # 实机展示素材（hero-dark / palettes / slider / stage / companions.webp）
-├── package.json / build.mjs             # esbuild 构建配置（产出独立闭包 client.js）
-├── facet-theme/                         # DSH 插件包 dsh-obsidian-prism
-│   ├── package.json                     # 插件清单（dsh.manifestVersion / dsh.bundle / dsh.client 声明）
-│   ├── cordis.patch.yml                 # Cordis bundle 挂载补丁
-│   ├── index.js                         # Host 入口，注入服务并挂载会话管理
-│   ├── session-manager.js               # 删除路由、待删除记录与重启清理
-│   ├── client.js                        # 构建产物：独立客户端闭包
-│   ├── icon.svg                         # 插件棱镜菱形图标
-│   ├── locale/{zh,en}.json              # 插件元信息与会话管理中英文文案
-│   └── docs/                            # DETAIL.md / NOTES.md / EFFECT_AUDIT.md / preview.svg
-├── src/                                 # 插件客户端模块化源码
+├── assets/screenshots/                  # 实机展示素材（不进发布包）
+├── src/                                 # 插件客户端模块化源码（不进发布包）
 │   ├── index.js                         # Cordis 插件入口与官方插槽编排
 │   ├── themes.js                        # 四套配色（66～68 项 token）、光学参数、四套强调色、三档圆角与自动配对
 │   ├── glass.js                         # 三档光学磨砂、底部弥散光与侧栏选中会话亮条

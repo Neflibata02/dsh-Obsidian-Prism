@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
-const { name } = JSON.parse(await readFile(new URL('./facet-theme/package.json', import.meta.url), 'utf8'))
+const { name } = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8'))
 
 await build({
   entryPoints: ['src/index.js'],
-  outfile: 'facet-theme/client.js',
+  outfile: 'client.js',
   bundle: true,
   format: 'cjs',
   platform: 'browser',

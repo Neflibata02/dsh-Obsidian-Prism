@@ -2,11 +2,11 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-14
+最后更新：2026-12-19
 
 ## 一、交付物
 
-`facet-theme/` 的公开包名为 `dsh-obsidian-prism`，从 **v0.5.1** 起替代本地包 `@local/facet-theme`。客户端源码在 `src/` 下，由 `npm run build` 使用 `esbuild` 打包为 `facet-theme/client.js`，加载 ID 取自插件清单。Host 由 `facet-theme/index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
+自 **v0.7.0** 起，公开包 `dsh-obsidian-prism` 扁平化至仓库根目录（此前位于 `facet-theme/` 子目录，v0.5.1 起替代本地包 `@local/facet-theme`）。客户端源码在 `src/` 下，由 `npm run build` 使用 `esbuild` 打包为 `client.js`，加载 ID 取自根插件清单 `package.json`；`files` 白名单仅发布运行时产物、文档与许可文件，不包含 `src/`、`assets/` 与构建脚本。Host 由 `index.js` 加载会话管理模块，主题与皮肤偏好由客户端处理。
 
 - v0.1 内容：4 套明暗配色（`ctx.theme.register`）+ 4 套强调色层 + 3 档圆角层 + 设置 → 通用里一行「皮肤」。
 - 当前功能包括：
@@ -19,7 +19,7 @@
   - **会话管理**。提供侧栏删除、已归档会话管理和待删除标记。Host 路由、设置开关与卸载行为见第十七节。
   - **首页 WebGL2 3D 扫光与流动极光（可一键开关，含 20s 静息停帧）**（`src/hero-gl.js`）：通过官方 `conversation.hero.frame` 根级 HOC（`id: 'facet-hero-stage'`）仅在空白主页挂载；单画布双 Pass GLSL ES 3.00（细密等宽字符矩阵 + 顶部淡出无缝衔接 + 多频流动地平线极光/焦散光带 + 2.1s 对角棱镜扫光 + 宽幅光标柔光晕 + 140×44 透视 3D 点阵波面），交互期满帧、平息后降频至 ~24fps 轻量极光呼吸，鼠标与键盘连续 20 秒无操作后自动暂停为 0fps 停帧（`data-running="false"` / `data-phase="idle"`），指针移入画布或点击时立即恢复，页面不可见/`prefers-reduced-motion` 亦自动 0fps 停帧，离开主页或关闭开关即时释放 GL 上下文（`WEBGL_lose_context`），WebGL2 不可用时静态 Canvas 2D 无报错降级。
   - **首页轻量 Studio 活跃概览与热力图（可一键开关与折叠）**（`src/heatmap.js`）：同挂于 `conversation.hero.frame`，直接消费官方根级标准属性 `useSessions` 与 `useWorkspaces`，支持工作区筛选、`全部 / 30 天 / 7 天` 窗口切换、4 项本地 KPI 汇总（会话活跃/归档数、活跃与连续天数、总 Token 用量明细、缓存命中率）及近 26 周热力图（带月/周坐标、格子上方暗色悬浮气泡、方向键导航与矮窗自动折叠）。
-- 偏好存 `localStorage['facet-theme:prefs']`，启动时重放，切回「跟随宿主」与卸载均无残留。
+- 偏好存 `localStorage['dsh-obsidian-prism:prefs']`（v0.7.0 前为 `facet-theme:prefs`），启动时重放，切回「跟随宿主」与卸载均无残留。
 
 安装链核验（2026-12-01 13:04–13:05）：
 
@@ -371,3 +371,16 @@ tool      = running && live !== null && live.hasRunningTool
    - **视觉与主题**：四套配色与全部 4 档强调色（含暖炭+琥珀、雪石+钴蓝/鸢紫/琥珀/石墨）21 项新增 token 全量生效；雪石主题下首页「预览版」徽标渲染暖羊皮纸底色 `#F3E5D0` 与暖棕文字 `#6E3E11`，用户消息气泡精确匹配 `#F1EAE0`；通用设置卡片底边 `0px none` 无重复边框，皮肤选中卡片与 `AppearanceRow` 填充/描边像素级一致。
    - **插件详情页与实验性插件**：插件管理器详情页无兼容警告、`preview.svg`（640×252）与 `DETAIL.md` 渲染完整，`0.3.0-rc.3` 新增的组件子页内嵌 `settings.section`（「已归档会话」）正常展示；Git 仓库工作区下右侧 `⎇ main ☐ 新建工作树` 与四只像素伙伴保持 8px 水平净距零重叠，热力图左缘与输入框左缘 0px 偏差（`644 === 644`）。
    - **模型胶囊、会话管理与零残留卸载**：配置本地测试提供商后，`CrystalModelLabel` 切工胶囊与 `EffortSlider` 正常挂载并按 `OFF_HIDDEN_PROVIDERS` 隐藏 `off`（仅 3 档 `Medium/High/Max`）；非空会话右键菜单呈现危险红「删除会话」及垃圾桶图标，归档 → 已归档会话页 → 行内确认延迟删除全链路通过；切回「跟随宿主」与插件管理器热停用做到 `facetStyleTags: 0`、`facetDomNodes: 0`、`--dsw-corner-shape` 还原 `superellipse(1.5)`，重新启用后主题、热力图、像素伙伴与模型胶囊完整恢复。
+
+## 二十、2026-12-19 v0.7.0 仓库根目录扁平化与发布包对齐
+
+1. **背景与问题**：此前仓库根目录 `package.json` 仅为 `private: true` 的 `esbuild` 构建壳，真正的 `dsh-obsidian-prism` 清单位于 `facet-theme/package.json`。这导致只扫描 GitHub 根目录的第三方索引站（如 `dsh.so`）将仓库误判为“生态插件 / 未声明 `dsh.bundle` / `not-bundle` / 未声明 `engines.dsh` / L5 未测”，不带 `&path:facet-theme` 的 GitHub 安装也会失败；同时由于 `facet-theme/` 下无 `README.md`，npm 注册表元数据出现 `"readmeFilename": ""` 空白页。
+2. **目录与清单调整**：
+   - 将 `facet-theme/` 中的 `index.js`、`session-manager.js`、`client.js`、`cordis.patch.yml`、`icon.svg`、`locale/`、`docs/` 迁移至仓库根目录，移除重复的 `LICENSE`/`NOTICE`/`THIRD_PARTY_NOTICES.md` 与 `facet-theme/` 目录。
+   - 根 `package.json` 统一为 `dsh-obsidian-prism@0.7.0`（保留 `dsh.manifestVersion: 1`、`dsh.bundle`、`dsh.client`、`engines.dsh`、`exports`、`keywords`、`files` 白名单、`scripts.build` 与 `devDependencies.esbuild`，不设 `prepare` 脚本，移除 `repository.directory`）。
+   - 更新 `build.mjs`（读取 `./package.json`、输出 `./client.js`）、`src/session-manager.js`（`../locale/*.json`）、`AGENTS.md`、`package-lock.json` 与中英文 README（`README.md` / `README.en.md` 自动随 npm 发包，演示截图与图标改用 `raw.githubusercontent.com` 绝对 URL，6.2 MB `assets/` 与 `src/` 保持在 `files` 白名单外）。
+   - 统一运行时标识，不再使用 `facet-theme`：`cordis.patch.yml` 条目改为 `id: dsh-obsidian-prism`；`src/index.js` 词表命名空间 `LOCALE_NS` 与 `settings.general.item` 槽位 ID 改为 `dsh-obsidian-prism`；`src/settings.js` 的 `PREF_KEY` 与 `LAYER_SOURCE` 改为 `dsh-obsidian-prism:prefs` / `dsh-obsidian-prism/layers`；`src/vendor/dual-mascot-rig.cjs` 的 `CHROMA_STORE_KEY` 改为 `dsh-obsidian-prism:chroma-whale`。
+3. **隔离实机验证（2026-12-19，DSH `0.3.0-rc.3` & `0.3.0-rc.4` Web）**：
+   - `npm run build`、`node --check client.js index.js session-manager.js`、`check-plugin-closure.mjs .`（6/6 通过）、`npm pack --dry-run`（17 个文件，压缩 230.2 kB / 解压 815.9 kB，自动包含 `README.md` / `README.en.md`，无 `src/` 或 `assets/`）。
+   - 同时在两个干净临时 Profile（已升级本机 CLI 至 `0.3.0-rc.4`）验证了 `.tgz` 离线包安装与仓库根目录直装（均写入 `dsh.profile.bundles` 且 `--dump-config` 正常挂载 `# == dsh-obsidian-prism` / `id: dsh-obsidian-prism`，无 `not-bundle` 与版本警告）。
+   - 启动隔离 `dsh --profile web`（`0.3.0-rc.4`）并在 Orca 浏览器实机验证与截图核验：控制台 **0 报错 / 0 警告**；`/api/session-manager/state` 返回 `200 {"pending":[]}`；首页 Studio 热力图、2D 流体色散与 4 只像素伙伴在黑曜暗色及晶石浅色（鸢紫强调色）下均正常挂载且零重叠；「设置 → 通用 → 皮肤」切换配色后偏好写入 `localStorage['dsh-obsidian-prism:prefs']`（`facet-theme:prefs` 为 `null`），黑曜写入 73 项 / 晶石写入 72 项 `--dsw-*` token + 5 个样式表 + 已归档会话导航，切回「跟随宿主」`bodyDswCount: 0` 无残留；插件详情页展示 `0.7.0`、`DETAIL.md`、`icon.svg`、`preview.svg`（HTTP 200，`640×252`）、组件「运行中」且零兼容警告；插件管理器热停用做到 `bodyDswCount: 0`、`styleTags: 0`、`facetDomNodes: 0`、`--dsw-corner-shape` 还原 `superellipse(1.5)`，重新启用完整恢复。

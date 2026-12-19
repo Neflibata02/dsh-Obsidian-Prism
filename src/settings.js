@@ -5,9 +5,9 @@ export const AUTO_PAIR_MODES = ['off', 'cool', 'warm']
 export const PET_ROSTERS = ['quad', 'crab', 'quad-minis']
 
 /** 浏览器侧偏好键；主题 id 进不了宿主内置 schema，所以选择由本插件自己保存。 */
-const PREF_KEY = 'facet-theme:prefs'
+const PREF_KEY = 'dsh-obsidian-prism:prefs'
 /** 动态包的图层身份会被门面钉成包 id，三个外观设置共用一层。 */
-const LAYER_SOURCE = 'facet-theme/layers'
+const LAYER_SOURCE = 'dsh-obsidian-prism/layers'
 
 /** 设置行文案；跟随宿主语言，缺条目回退英文。 */
 export const COPY = {

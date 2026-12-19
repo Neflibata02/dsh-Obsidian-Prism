@@ -1,5 +1,5 @@
-import en from '../facet-theme/locale/en.json'
-import zh from '../facet-theme/locale/zh.json'
+import en from '../locale/en.json'
+import zh from '../locale/zh.json'
 import { SESSION_MANAGER_CSS } from './session-manager/styles.js'
 
 const React = require('react')

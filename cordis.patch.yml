@@ -1,0 +1,4 @@
+# The dsh-obsidian-prism entry owns both Client slots and Host session routes.
+- insert:
+    - id: dsh-obsidian-prism
+      name: 'dsh-obsidian-prism'

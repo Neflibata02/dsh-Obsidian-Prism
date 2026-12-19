@@ -10,7 +10,7 @@ import { mountSessionManager } from './session-manager.js'
 
 const React = require('react')
 
-const LOCALE_NS = 'facet-theme'
+const LOCALE_NS = 'dsh-obsidian-prism'
 const INPUT_DOCK_SLOT = 'conversation.input.dock'
 const MODEL_LABEL_SLOT = 'conversation.input.model.label'
 const MODEL_OPTIONS_SLOT = 'conversation.input.model.options'
@@ -238,7 +238,7 @@ const plugin = {
     ))
 
     ctx.slots.inject('settings.general.item', () => ctx.slots.register(
-      { name: 'settings.general.item', id: 'facet-theme', order: 13, locale: LOCALE_NS },
+      { name: 'settings.general.item', id: 'dsh-obsidian-prism', order: 13, locale: LOCALE_NS },
       props => React.createElement(FacetRow, { controller, t: typeof props.t === 'function' ? props.t : t }),
     ))
   },
