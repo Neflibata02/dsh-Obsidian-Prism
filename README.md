@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.7.2</strong> 修复停靠会话面板展开时右下角弥散光与微点阵接缝，并一并修复浮层会话面板层叠、轨迹/统计视图背景遮罩、会话切换 <code>settling</code> 过渡隐藏、左侧会话树亮条作用域及右侧边栏追光屏蔽。<strong>v0.7.1</strong> 将插件标题、详情说明与设置文案统一更名为 <code>Obsidian Prism</code>。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录，并将 Cordis 条目、插槽与本地偏好键统一为 <code>dsh-obsidian-prism</code>。</sub></p>
+<p><sub><strong>v0.8.0</strong> 全面升级像素伙伴设置与装扮：新增 4 格像素头像多选自由编队（1~4 只）、拖拽排序与点击名字设领队（舞台从左到右严格对应出场顺序，切换模型阵营仍自动轮值带队）、四宠差异化动态冬装（全员总开关 + 单宠独立穿脱）、独立打字落雪、小巧/标准尺寸、空闲打盹开关与 11 款桌面摆件自选，并将迷你蟹拆为独立开关。<strong>v0.7.2</strong> 修复停靠会话面板展开时右下角弥散光与微点阵接缝，并一并修复浮层会话面板层叠、轨迹/统计视图背景遮罩、会话切换 <code>settling</code> 过渡隐藏、左侧会话树亮条作用域及右侧边栏追光屏蔽。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录。</sub></p>
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -94,7 +94,8 @@
 </p>
 
 - **固定栖息与持久状态**：像素伙伴由根级 `conversation.hero.frame` 持久挂载并贴合输入框右上角，在首页与活跃会话之间切换时保留当前叠塔与互动状态；在活跃对话中经由 `conversation.input.dock` 同步会话运行态（思考 / 流式输出 / 工具调用 / 报错）与当前模型阵营。
-- **三档伙伴阵容**：可在设置中切换 `四宠同台`（DeepSeek 蓝鲸、Clawd 螃蟹、银龙、紫猫）、`双宠经典`（蓝鲸 + 螃蟹）与 `四宠 + 迷你蟹`（额外加入巡逻迷你蟹，可拖拽搭出 **5 层图腾塔**）。
+- **自由编队与像素头像选择**：在设置页提供 4 格实时像素头像多选卡与出场顺序胶囊条，可任意挑选 1~4 只伙伴、拖动名字或按方向键排序、点击名字设为 1 号领队（舞台从左到右严格对应出场顺序；在活跃会话中切换模型阵营时仍自动把对应阵营伙伴换至领队位）；「迷你蟹」拆分为独立开关，任意编队均可开启并拖拽搭出 **5 层图腾塔**。
+- **四宠差异化动态冬装与打字落雪**：支持「全员冬装」总开关与单宠独立穿脱（蓝鲸姜黄水手帽 + 领结、Clawd 圣诞红帽 + 肩雪/钳雪、小龙琥珀飞行员护目镜 + 松绿围巾、紫猫樱花粉毛绒耳罩 + 铃铛围巾，支持动态两帧摆动与头顶道具避让，设置页头像与舞台实时同步）；提供独立「打字落雪」开关、「小巧 / 标准」尺寸、「空闲时打盹」开关及 11 款桌面摆件自选（支持「昼夜自动」或手动锁定）。
 - **互动物理与彩虹彩蛋**：支持拖拽悬空挣扎、抛掷重力回弹、磁吸叠塔与 11 款昼夜像素摆件；叠至 4 层或满足会话联动条件后，2.6 秒内连续轻点塔上的蓝鲸 4 次可切换彩虹极光模式（偏好持久化于 `dsh-obsidian-prism:chroma-whale`）。无操作时伙伴自动打盹并停止帧循环，指针移回即唤醒。
 
 ### 5. 外观设置面板（设置 → 通用 → 皮肤）
@@ -106,7 +107,7 @@
 - **强调色**：跟随宿主 / 钴蓝 / 鸢紫 / 琥珀 / 石墨
 - **圆角**：紧凑 / 标准 / 圆润
 - **光学磨砂**：关闭 / 标准 / 强化（仅对 Obsidian Prism 配色生效）
-- **像素伙伴**：开关 + 伙伴阵容（四宠同台 / 双宠经典 / 四宠 + 迷你蟹）
+- **像素伙伴**：开关 + 4 格实时像素头像自由编队（1~4 只）+ 拖拽排序/点名字设领队 + 全员/单宠差异化冬装 + 打字落雪 + 尺寸（小巧 / 标准）+ 迷你蟹 + 空闲时打盹 + 11 款桌面摆件自选
 - **首页视觉**：首页流体色散开关 + 首页活跃热力图开关
 - **会话管理**在 Obsidian Prism 配色下默认开启，可独立关闭。切回「跟随宿主」会隐藏会话管理界面，重新选择 Obsidian Prism 配色时会恢复上次的开关状态。
 
@@ -173,7 +174,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
+github:Neflibata02/dsh-Obsidian-Prism#v0.8.0
 ```
 
 `v0.7.0` 起插件清单与已构建客户端直接位于仓库根目录，无需额外子目录参数。
@@ -181,7 +182,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.0
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -205,7 +206,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs .
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.2.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.0.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。

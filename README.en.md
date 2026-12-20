@@ -18,7 +18,7 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
-<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.7.2 fixes the bottom-right ambient glow &amp; dot-matrix seam when the docked Session Panel opens, along with overlay Session Panel stacking, Trajectory/Stats overlay views, session-switch <code>settling</code> hiding, sidebar tree scoping, and right-sidebar rim guards. v0.7.1 unifies the display title and copy to <code>Obsidian Prism</code>; v0.7.0 flattens the plugin to the repository root under <code>dsh-obsidian-prism</code>.</sub>
+<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.8.0 adds custom 1–4 companion squads with live pixel portrait cards, drag/keyboard reordering and click-to-lead (matching left-to-right stage order while preserving model-camp handoffs), differentiated dynamic winter outfits (all/per-pet), independent typing snow, Small/Regular sizing, idle-nap toggle, mini-crabs toggle, and 11 selectable desk ornaments. v0.7.2 fixes the docked Session Panel bottom-right seam and layout/layering edge cases; v0.7.0 flattens the plugin to the repository root under <code>dsh-obsidian-prism</code>.</sub>
 
 </div>
 
@@ -56,7 +56,7 @@ The Studio card summarizes local session activity with a 26-week heatmap, worksp
   <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/companions.webp" width="100%" alt="Five pixel companions stacked beside the composer, with a rainbow DeepSeek whale at the top" />
 </p>
 
-The DeepSeek whale, Clawd, silver dragon, and purple cat perch above the composer. Enable the mini crabs to build a five-tier tower. Tap the whale four times when the tower reaches four tiers to toggle its rainbow colors.
+The DeepSeek whale, Clawd, silver dragon, and purple cat perch above the composer. Under **Settings → General → Skin**, pick 1–4 companions from live pixel portrait cards, drag names or use arrow keys to reorder, click a name to set the leader, dress each companion in differentiated winter outfits (with optional typing snow), switch between Small and Regular sizes, toggle idle naps or mini crabs independently, and pick any of the 11 desk ornaments (or Auto). Enable mini crabs to build a five-tier tower, and tap the whale four times when the tower reaches four tiers to toggle its rainbow colors.
 
 ### Session management
 
@@ -87,7 +87,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 In the DSH sidebar, open **Plugins → Add plugin** and paste this address.
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
+github:Neflibata02/dsh-Obsidian-Prism#v0.8.0
 ```
 
 Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at the repository root with no subdirectory path required.
@@ -95,7 +95,7 @@ Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at
 For a Web Profile, you can also install from the command line.
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.7.2
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.0
 ```
 
 ### Build and link the local plugin
@@ -119,7 +119,7 @@ From the repository root, pack and install into the Web Profile.
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.7.2.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.0.tgz"
 ```
 
 Manage the desktop Profile in the DeepSeek Harness desktop app. For an existing local link, follow the Profile instructions above.

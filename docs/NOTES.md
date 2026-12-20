@@ -2,7 +2,7 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-19
+最后更新：2026-12-20
 
 ## 一、交付物
 
@@ -403,3 +403,15 @@ tool      = running && live !== null && live.hasRunningTool
    - `npm run build`、`node --check client.js index.js session-manager.js`、`check-plugin-closure.mjs .`（6/6 通过）；浏览器控制台 **0 报错 / 0 警告**。
    - **停靠面板**：`1440×900`（`endInset: 285.4px`）与贴边极限 `1375×820`（`endInset: 308.8px`，距右缘 `23.2px`）实机截图验证黑曜/晶石强化档，`::before`、`::after` 与 `[data-composer-seat]` 亚像素等宽（`779.203px === 779.203125px`），右下角零接缝；面板开关位移 `154.4px` 后 `ComposerRim` 与像素宠左缘偏差 `0.0px`。
    - **右侧边栏 / 浮层面板 / 轨迹 / 树作用域 / `settling`**：开启 619px 右侧边栏后首页热力图左缘偏差 `0.0px`，指针在右栏内移动不触发追光（`rimBlockedInRightbar: true`）；窄窗浮层会话面板下 `panelMode: "overlay"`、`.asideSlot` `z-index: 9`、`petOverlay` 自动降至 `z-index: 8`；切换至「轨迹」页时 `::before`/`::after` `display: none` 且 `[data-composer-seat]` 无 `radial-gradient`；左侧会话树选中条 `3px` 正常且非侧栏 `[role="tree"]` `::before` `content: "none"`；`settling` 下 `petVisibility: "hidden"`、`rimDisplay: "none"`、恢复 `active` 后正常显示；切回「跟随宿主」`bodyDswCount: 0`、`glassStyles: 0`、`sidebarStyles: 0`、`rimFrames: 0` 零残留。
+
+## 二十二、2026-12-20 v0.8.0 像素伙伴自由编队、差异化冬装与桌宠微调
+
+1. **像素引擎与差异化冬装（`src/vendor/dual-mascot-rig.cjs`）**：
+   - 参考 `XiGuaOhh/codex-prism`（同为 `GPL-3.0-only`）实现四宠差异化像素冬装（蓝鲸姜黄水手帽 + 领结、Clawd 圣诞红帽 + 肩雪/钳雪 + 冰晶半帽、小龙琥珀飞行员护目镜 + 松绿围巾、紫猫樱花粉毛绒耳罩 + 玫瑰铃铛围巾），色板避开 `#`/`s` 兼容彩虹极光蓝鲸；支持动态两帧摆动、趴睡防穿地裁剪、头顶动作道具避让、蓝鲸喷水上移与 `Map` 冻结图层缓存零 GC 分配。
+   - 扩展 `squadOrder` 有序编队与 `sleepOnIdle` 空闲打盹控制：舞台站位从左到右严格对应编队顺序 `1 → 2 → 3 → 4`；手动增减/排序/设领队立即切换 `1` 号领队并平滑走位，同时保留对话切换模型阵营时由 `campOverride` 自动将对应模型伙伴换至领队位的既有逻辑。
+2. **设置面板重设计与舞台扩展（`src/settings.js`、`src/pet.js`）**：
+   - 在官方 `settings.general.item` 皮肤区内新增像素伙伴卡片：4 格实时 `<canvas>` 像素头像多选卡（复用 `mascotArt.drawMainActor`，带顺位徽标且随冬装同步换装）、出场顺序拖拽/方向键重排 + 点击设领队胶囊条、「全员冬装」渐进式展开单宠穿脱药丸、独立「打字落雪」（基于原生 Web Animations API，节流 56ms、上限 26 颗、跳过 IME 组字、零常驻 rAF 循环）、「小巧 / 标准」尺寸（仅缩放内部画布保持拖拽 1:1 跟手）、独立「迷你蟹」与「空闲时打盹」开关及 11 款桌面摆件自选。
+   - 保持对历史 `petRoster`（`quad` / `crab` / `quad-minis`）的平滑无损迁移。
+3. **验证结果（2026-12-20，隔离 DSH `0.3.0-rc.4` Web）**：
+   - `npm run build`、`node --check client.js index.js session-manager.js`、`check-plugin-closure.mjs .`（6/6 通过）及引擎冬装/摆动/喷水单测全部通过；
+   - 隔离 DSH Web 实机截图核对黑曜暗色与晶石浅色主题下 4 格头像卡、四套新冬装、从左到右站位同步、篝火摆件、小巧尺寸、唤醒打盹与打字落雪均生效；关闭像素伙伴并切回「跟随宿主」后 DOM、样式表、根属性与控制台均为 0 残留 / 0 报错。

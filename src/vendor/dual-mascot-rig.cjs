@@ -314,6 +314,165 @@
     SYM_LAYERS.add(l);
   });
 
+  // ── 四宠差异化像素冬装系统（GPL-3.0-only，适配自 obsidian-prism / codex-prism 像素规范）──
+  // 色板复用 SHARED_PROP_PALETTE（避开主体 #/s，完美兼容彩虹极光蓝鲸）
+  const WINTER_STATIC_POSES = new Set(['idle', 'sleep', 'loaf', 'peek', 'flat', 'sulk', 'gaze']);
+  const WINTER_HAT_HIDE_POSES = new Set(['siren', 'onFire', 'slashGoal', 'slashBoost', 'slashGrill', 'slashLearnBulb', 'rickroll']);
+  const WINTER_TOP_PROP_RE = /^(?:siren|headband|goggles|bulb|goalFlame|spotlight|iceCrystalSpin)/;
+
+  const WINTER_CLAWD_HAT_A = Object.freeze([
+    '....RRRRr....',
+    '...RRrrrrrxV.',
+    '..RRrrrrrxxwV',
+    '.wVwwwwwwwbw.',
+  ]);
+  const WINTER_CLAWD_HAT_B = Object.freeze([
+    '....RRRRr..V.',
+    '...RRrrrrrxwV',
+    '..RRrrrrrxx..',
+    '.wVwwwwwwwbw.',
+  ]);
+  const WINTER_CLAWD_HAT_CRYSTAL = Object.freeze([
+    '..RRr....xwV.',
+    '.wVwwwwwwwbw.',
+  ]);
+  const WINTER_SHELL_SNOW_STD = Object.freeze(['E..........E']);
+  const WINTER_SHELL_SNOW_FLAT = Object.freeze(['E...aE..E..E']);
+  const WINTER_CLAW_SNOW_L_STUB = Object.freeze({ rows: Object.freeze(['E']), ox: 0, oy: 5 });
+  const WINTER_CLAW_SNOW_R_STUB = Object.freeze({ rows: Object.freeze(['E']), ox: 15, oy: 5 });
+  const WINTER_CLAW_SNOW_L_OPEN = Object.freeze({ rows: Object.freeze(['E']), ox: 0, oy: 4 });
+  const WINTER_CLAW_SNOW_R_OPEN = Object.freeze({ rows: Object.freeze(['E']), ox: 15, oy: 4 });
+  const WINTER_CLAWD_SCARF_STD_A = Object.freeze([
+    '.rrRryrrRrrr.',
+    '..xxxxxxxxR..',
+    '..........rR.',
+    '...........y.',
+  ]);
+  const WINTER_CLAWD_SCARF_STD_B = Object.freeze([
+    '.rrRryrrRrrr.',
+    '..xxxxxxxxRr.',
+    '...........Ry',
+  ]);
+  const WINTER_CLAWD_SCARF_SQ_A = Object.freeze([
+    '.rrRryrrRrrr.',
+    '..xxxxxxxxRy.',
+  ]);
+  const WINTER_CLAWD_SCARF_SQ_B = Object.freeze([
+    '.rrRryrrRrrr.',
+    '..xxxxxxxxrRy',
+  ]);
+
+  // 紫猫：樱花粉毛绒耳罩 + 玫瑰条纹围巾与金色小铃铛
+  // 小龙：琥珀色飞行员护目镜（卡在双角之间）+ 松绿金纹围巾
+  // 蓝鲸：姜黄针织水手帽 + 奶油红蓝水手领结
+  const WINTER_COMPANION_OUTFITS = {
+    cat: {
+      top: Object.freeze(['....HHHHHHHH....', '...HP......PH...', '..HP........PH..', '.wHp........pHw.', '.pPH........HPp.', '..P..........P..']),
+      neck: Object.freeze(['wwpPHppHPpww', 'PPPHHyyHHPPP', '..pP.yV.....', '..HP........']),
+      alt: Object.freeze(['wwpPHppHPpww', 'PPPHHyyHHPPP', '.pP..yV.....', '.HP.........']),
+    },
+    dragon: {
+      top: Object.freeze(['....yyyy.yyyy...', '...nVYwYyVYwYn..', '....YYYY.YYYY...']),
+      neck: Object.freeze(['SSWSSWyySWSS', 'SSSSSyySSSSS', '.........SW.', '.........WS.']),
+      alt: Object.freeze(['SSWSSWyySWSS', 'SSSSSyySSSSS', '..........SW', '..........WS']),
+    },
+    whale: {
+      top: Object.freeze(['......Vw........', '.....wVw........', '....yyyyy.......', '...YyYyYyy......', '..wwVwwVwww.....']),
+      neck: Object.freeze(['.wVwwrRwwVw.', '....wrxw....', '.....rR.....']),
+      alt: Object.freeze(['.wVwwrRwwVw.', '....wrxw....', '....rR......']),
+    },
+  };
+  const WINTER_PARTS = WINTER_COMPANION_OUTFITS;
+
+  const WINTER_LAYER_CACHE = new Map();
+  const cachedWinterLayer = (key, rows, ox, oy) => {
+    let hit = WINTER_LAYER_CACHE.get(key);
+    if (!hit) {
+      hit = Object.freeze({ rows, ox, oy });
+      WINTER_LAYER_CACHE.set(key, hit);
+    }
+    return hit;
+  };
+
+  function buildWinterLayers(ctx = {}) {
+    const kind = ctx.kind;
+    const poseKey = String(ctx.poseKey || 'idle');
+    const bodyKey = String(ctx.bodyKey || 'stand');
+    const body = ctx.body || null;
+    if (!body?.rows?.length) return { layers: [], hasHat: false };
+    const reduced = Boolean(ctx.reduced);
+    const tickIdx = Number(ctx.tickIdx) || 0;
+    const sway = !reduced && !WINTER_STATIC_POSES.has(poseKey) ? (floor(tickIdx / 2) & 1) : 0;
+
+    if (kind !== 'clawd') {
+      const art = WINTER_COMPANION_OUTFITS[kind];
+      if (!art) return { layers: [], hasHat: false };
+      const h = body.rows.length;
+      if (h < 4) return { layers: [], hasHat: false };
+      const x = body.ox + floor(body.rows[0].length / 2);
+      const y = body.oy;
+      const parts = [];
+      let hasHat = false;
+      const key = `${kind}:${x}:${y}:${h}`;
+      if (!ctx.hasTopProp && !WINTER_HAT_HIDE_POSES.has(poseKey)) {
+        const offset = kind === 'cat' ? 3 : kind === 'dragon' ? 1 : 0;
+        parts.push(cachedWinterLayer(`top:${key}`, art.top, x - 8, y - art.top.length + offset));
+        hasHat = true;
+      }
+      if (h >= 6 && bodyKey !== 'peek' && poseKey !== 'peek') {
+        const scarf = sway ? art.alt : art.neck;
+        const neckY = y + h - (kind === 'whale' ? 4 : 2);
+        const rows = max(1, min(scarf.length, 10 - neckY));
+        parts.push(cachedWinterLayer(`neck:${key}:${sway}:${rows}`, scarf.slice(0, rows), x - 6, neckY));
+      }
+      return { layers: parts, hasHat };
+    }
+
+    const bodyTopY = isFin(body.oy) ? body.oy : 0;
+    const bodyH = body.rows.length || 8;
+    const bodyBottomY = bodyTopY + bodyH - 1;
+    const dx = bodyKey === 'leanR' ? 1 : bodyKey === 'leanL' ? -1 : 0;
+    const layers = [];
+    let hasHat = false;
+
+    // 1) 肩顶雪粒
+    if (bodyKey === 'flat') {
+      layers.push(cachedWinterLayer(`sf:${bodyTopY}`, WINTER_SHELL_SNOW_FLAT, 2, bodyTopY));
+    } else if (bodyKey === 'squash' || bodyKey === 'squash2') {
+      layers.push(cachedWinterLayer(`sq:${bodyTopY}`, WINTER_SHELL_SNOW_STD, 2, bodyTopY));
+    } else {
+      layers.push(cachedWinterLayer(`ss:${dx}:${bodyTopY}`, WINTER_SHELL_SNOW_STD, 2 + dx, bodyTopY));
+    }
+
+    // 2) 钳顶积雪（高举挥钳时自动隐藏）
+    if (ctx.clawLKey === 'stub' || ctx.clawLKey === 'front') layers.push(WINTER_CLAW_SNOW_L_STUB);
+    else if (ctx.clawLKey === 'open') layers.push(WINTER_CLAW_SNOW_L_OPEN);
+    if (ctx.clawRKey === 'stub' || ctx.clawRKey === 'front') layers.push(WINTER_CLAW_SNOW_R_STUB);
+    else if (ctx.clawRKey === 'open') layers.push(WINTER_CLAW_SNOW_R_OPEN);
+
+    // 3) 红金围巾（两帧轻摆，蹲压切短款）
+    if (bodyKey !== 'flat' && bodyKey !== 'peek' && poseKey !== 'peek' && bodyH >= 6) {
+      const scarfY = bodyBottomY - 1;
+      if (bodyH >= 8) {
+        layers.push(cachedWinterLayer(`sc:${dx}:${scarfY}:${sway}`, sway ? WINTER_CLAWD_SCARF_STD_B : WINTER_CLAWD_SCARF_STD_A, 2 + dx, scarfY));
+      } else {
+        layers.push(cachedWinterLayer(`scq:${scarfY}:${sway}`, sway ? WINTER_CLAWD_SCARF_SQ_B : WINTER_CLAWD_SCARF_SQ_A, 2, scarfY));
+      }
+    }
+
+    // 4) 圣诞红绒帽（冰晶联动半帽，头顶道具自动避让）
+    if (bodyKey !== 'flat' && !ctx.hasTopProp && !WINTER_HAT_HIDE_POSES.has(poseKey)) {
+      if (ctx.crystal) {
+        layers.push(cachedWinterLayer(`hc:${dx}:${bodyTopY - 2}`, WINTER_CLAWD_HAT_CRYSTAL, 2 + dx, bodyTopY - 2));
+      } else {
+        layers.push(cachedWinterLayer(`ht:${dx}:${bodyTopY - 4}:${sway}`, sway ? WINTER_CLAWD_HAT_B : WINTER_CLAWD_HAT_A, 2 + dx, bodyTopY - 4));
+      }
+      hasHat = true;
+    }
+
+    return { layers, hasHat };
+  }
+
   const SHIFT_CACHE = new WeakMap();
   function shiftFrame(fr, dx, dy) {
     if (!fr || (!dx && !dy)) return fr;
@@ -908,7 +1067,11 @@
       if (eyeDx !== null) eyes = shiftFrame(blinkStage === 'half' ? p.eyes.half : p.eyes.blink, eyeDx, 0);
     }
 
-    const sh = (f) => (s.sink ? shiftFrame(f, 0, s.sink) : f);
+    const sh = (f) => (f && s.sink ? shiftFrame(f, 0, s.sink) : f);
+    const hasTopProp =
+      (typeof s.prop1 === 'string' && WINTER_TOP_PROP_RE.test(s.prop1)) ||
+      (typeof s.prop2 === 'string' && WINTER_TOP_PROP_RE.test(s.prop2));
+    const winterOn = Boolean(opts.winter);
     if (!isFelineRig) {
       let clawL = resolvePart(p.clawL, s.clawL), clawR = resolvePart(p.clawR, s.clawR);
       if (s.body === 'squash') {
@@ -919,11 +1082,25 @@
       if (opts.crystal && !CRYSTAL_HIDE_POSES.has(poseKey) && !(extraSym && !CRYSTAL_OK_SYMS.has(extraSym))) {
         crystal = opts.crystalBob ? PROPS.iceCrystalHi : PROPS.iceCrystal;
       }
-      return [backProp, shadow, legs, sh(body), sh(mouth), sh(eyes), sh(clawL), sh(clawR), prop1, prop2, crystal, extraSym].filter(Boolean);
+      const wRes = winterOn
+        ? buildWinterLayers({
+            kind, poseKey, bodyKey: s.body, body, reduced: opts.reduced, tickIdx,
+            hasTopProp, crystal: Boolean(crystal), clawLKey: s.clawL, clawRKey: s.clawR,
+          })
+        : { layers: [], hasHat: false };
+      return [backProp, shadow, legs, sh(body), sh(mouth), sh(eyes), sh(clawL), sh(clawR), ...wRes.layers.map(sh), prop1, prop2, crystal, extraSym].filter(Boolean);
     }
 
+    const wRes = winterOn
+      ? buildWinterLayers({
+          kind, poseKey, bodyKey: s.body, body, reduced: opts.reduced, tickIdx, hasTopProp,
+        })
+      : { layers: [], hasHat: false };
+    if (wRes.hasHat && isWhale && typeof s.prop1 === 'string' && s.prop1.startsWith('whaleSpout') && prop1) {
+      prop1 = shiftFrame(prop1, 0, -3);
+    }
     const ears = resolvePart(p.ears, s.ears), paws = resolvePart(p.paws, s.paws), tail = resolvePart(p.tail, s.tail);
-    return [backProp, shadow, sh(tail), legs, sh(body), sh(mouth), sh(ears), sh(eyes), sh(paws), prop1, prop2, extraSym].filter(Boolean);
+    return [backProp, shadow, sh(tail), legs, sh(body), sh(mouth), sh(ears), sh(eyes), sh(paws), ...wRes.layers.map(sh), prop1, prop2, extraSym].filter(Boolean);
   }
 
   const BLINK_SINGLE = ['half', 'closed', 'half'];
@@ -1271,6 +1448,35 @@
     return typeof raw === 'string' && parseMascotSpec(raw) !== null;
   }
 
+  const MASCOT_KINDS = Object.freeze(['whale', 'clawd', 'dragon', 'cat']);
+  const MASCOT_KEY_TO_KIND = Object.freeze({ w: 'whale', c: 'clawd', d: 'dragon', k: 'cat' });
+  const MASCOT_KIND_TO_KEY = Object.freeze({ whale: 'w', clawd: 'c', dragon: 'd', cat: 'k' });
+
+  function normalizeSquadOrder(raw, fallback = MASCOT_KINDS) {
+    const out = [];
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        const kind = MASCOT_KEY_TO_KIND[item] || item;
+        if (MASCOT_KINDS.includes(kind) && !out.includes(kind)) out.push(kind);
+        if (out.length >= MASCOT_MAX_TOTAL) break;
+      }
+    }
+    if (out.length > 0) return out;
+    return Array.isArray(fallback) && fallback.length > 0 ? [...fallback] : [...MASCOT_KINDS];
+  }
+
+  function normalizeWinterMap(raw) {
+    const out = { whale: false, clawd: false, dragon: false, cat: false };
+    if (raw === true) {
+      for (const k of MASCOT_KINDS) out[k] = true;
+      return out;
+    }
+    if (raw && typeof raw === 'object') {
+      for (const k of MASCOT_KINDS) out[k] = Boolean(raw[k]);
+    }
+    return out;
+  }
+
   function mountDualMascotStage(hostEl, options = {}) {
     if (!hostEl) return null;
     const doc = hostEl.ownerDocument;
@@ -1382,10 +1588,28 @@
       { key: 'd', kind: 'dragon', label: 'GPT Dragon', basePhase: 23 },
       { key: 'k', kind: 'cat', label: 'Gemini Cat', basePhase: 31 },
     ];
-    const buildRosterSpecs = (r) => {
+    const SPECIES_BY_KIND = Object.fromEntries(SPECIES_DEF.map((sd) => [sd.kind, sd]));
+    const orderFromRoster = (r) => {
+      const list = [];
+      for (const sd of SPECIES_DEF) if (Number(r[sd.key]) > 0) list.push(sd.kind);
+      return list;
+    };
+    const applySquadOrderToRoster = (baseRoster, order) => {
+      const next = { w: 0, c: 0, d: 0, k: 0, minis: Boolean(baseRoster?.minis) };
+      for (const kind of order) {
+        const key = MASCOT_KIND_TO_KEY[kind];
+        if (key) next[key] = 1;
+      }
+      return next;
+    };
+    const buildRosterSpecs = (r, order) => {
+      const orderedKinds = Array.isArray(order) && order.length ? order : orderFromRoster(r);
       const specs = [];
-      for (const sd of SPECIES_DEF) {
-        if (!(Number(r[sd.key]) > 0)) continue;
+      const seen = new Set();
+      for (const kind of orderedKinds) {
+        const sd = SPECIES_BY_KIND[kind];
+        if (!sd || seen.has(kind) || !(Number(r[sd.key]) > 0)) continue;
+        seen.add(kind);
         specs.push({
           id: sd.kind,
           kind: sd.kind,
@@ -1397,18 +1621,30 @@
       return specs;
     };
     const resolveInitialRoster = (opts) => {
-      if (opts.mascot !== undefined) {
-        const parsed = parseMascotSpec(opts.mascot);
-        if (parsed) return parsed;
+      const base = (() => {
+        if (opts.mascot !== undefined) {
+          const parsed = parseMascotSpec(opts.mascot);
+          if (parsed) return parsed;
+        }
+        const q = !!opts.quadEnabled;
+        return { w: 1, c: 1, d: q ? 1 : 0, k: q ? 1 : 0, minis: !!opts.miniPileEnabled };
+      })();
+      if (opts.miniPileEnabled !== undefined) base.minis = !!opts.miniPileEnabled;
+      if (Array.isArray(opts.squadOrder) && opts.squadOrder.length > 0) {
+        const ord = normalizeSquadOrder(opts.squadOrder);
+        return { roster: applySquadOrderToRoster(base, ord), order: ord };
       }
-      const q = !!opts.quadEnabled;
-      return { w: 1, c: 1, d: q ? 1 : 0, k: q ? 1 : 0, minis: !!opts.miniPileEnabled };
+      return { roster: base, order: orderFromRoster(base) };
     };
-    let roster = resolveInitialRoster(options);
+    const initRosterInfo = resolveInitialRoster(options);
+    let roster = initRosterInfo.roster;
+    let squadOrder = initRosterInfo.order;
+    let winterMap = normalizeWinterMap(options.winter);
+    const winterSigOf = (wm) => MASCOT_KINDS.map((k) => (wm[k] ? '1' : '0')).join('');
     let mascotSpec = encodeMascotSpec(roster);
     const actors = Object.create(null);
     let activeIds = [];
-    for (const sp of buildRosterSpecs(roster)) {
+    for (const sp of buildRosterSpecs(roster, squadOrder)) {
       actors[sp.id] = createActorState(sp.id, sp.kind, sp.label, sp.phaseTicks, sp.phaseOff);
       activeIds.push(sp.id);
     }
@@ -1466,6 +1702,9 @@
 
     const normalizeCamp = (c) => (c === 'claude' || c === 'gemini' || c === 'gpt' || c === 'deepseek' ? c : 'deepseek');
     let camp = normalizeCamp(options.camp);
+    // 手动自由编队/切换领队时 campOverride 为 null，优先由 activeIds[0]（用户 1 号领队）带队；
+    // 当对话切换模型阵营时激活 campOverride，沿用旧逻辑自动把对应模型阵营伙伴换到领队位。
+    let campOverride = Array.isArray(options.squadOrder) && options.squadOrder.length > 0 ? null : camp;
     let quadEnabled = roster.d > 0 || roster.k > 0;
     const activeMainIds = () => activeIds;
     const activeMainActors = () => activeIds.map((id) => actors[id]).filter(Boolean);
@@ -1475,8 +1714,10 @@
       return activeMainActors().filter((a) => a.kind === k);
     };
     const workingActors = () => {
-      const matched = campActors(camp);
-      if (matched.length) return matched;
+      if (campOverride) {
+        const matched = campActors(campOverride);
+        if (matched.length) return matched;
+      }
       const all = activeMainActors();
       return all.length ? [all[0]] : [];
     };
@@ -1515,6 +1756,7 @@
     const DOZE_AFTER_MS = 45000;
     const DOZE_AFTER_NIGHT_MS = 30000;
     const qMs = isFin(options.quietAfterMs) ? max(0, Number(options.quietAfterMs)) : 12000;
+    let sleepOnIdle = options.sleepOnIdle !== false;
     let dozing = false, dAt = 0;
     let lastActivityAt = nowMs();
     const setDozing = (next, now = nowMs()) => {
@@ -2187,18 +2429,16 @@
       if (n === 0) return {};
       const w = readStageWidth(), { maxX } = stageBoundsX(w), { minAx } = actorBoundsX(w);
       const safeRight = popoverRightWidth > 0 ? max(185, w - popoverRightWidth - 18) : rightReserveWidth > 0 ? maxX + 2 : w - 12;
-      const leaderX = clampActorX(safeRight - 82);
-      if (n === 1) return { [mains[0].id]: leaderX };
-      if (n === 2 && roster.w === 1 && roster.c === 1 && !roster.d && !roster.k) {
-        const partnerX = clampActorX(leaderX - 66);
-        return camp === 'claude' ? { clawd: leaderX, whale: partnerX } : { whale: leaderX, clawd: partnerX };
-      }
+      const rightSlotX = clampActorX(safeRight - 82);
+      if (n === 1) return { [mains[0].id]: rightSlotX };
       const lead = leaderActor() || mains[0];
-      const step = min(62, max(28, floor((leaderX - max(16, minAx)) / max(1, n - 1))));
-      const restOrder = mains.filter((a) => a !== lead);
-      const pos = { [lead.id]: leaderX };
-      restOrder.forEach((a, idx) => {
-        pos[a.id] = clampActorX(leaderX - step * (idx + 1));
+      const maxStep = n === 2 ? 66 : 62;
+      const step = min(maxStep, max(28, floor((rightSlotX - max(16, minAx)) / max(1, n - 1))));
+      // 舞台从左到右严格对应编队条 1 -> 2 -> 3 -> 4（1 号领队位于最左首位，对话切模型时对应阵营伙伴自动换到首位）。
+      const ordered = [lead, ...mains.filter((a) => a !== lead)];
+      const pos = {};
+      ordered.forEach((a, idx) => {
+        pos[a.id] = clampActorX(rightSlotX - step * (n - 1 - idx));
       });
       return pos;
     };
@@ -2734,13 +2974,14 @@
         const clawSnap = inspectState ? null : fx.clawSnap;
         const eyeScan = inspectState ? 0 : a.eyeScan || fx.glance;
         const isChromaHero = a.kind === 'whale' && prismaticCoat;
+        const isWinter = Boolean(winterMap[a.kind]);
         const phaseBucket = isChromaHero ? round(chromaPhase * 12) : 0;
         const crownSparkPhase = isChromaHero ? floor(tickIdx / 2) % 10 : -1;
         const flip = inspectState ? inspectState.mirror : !!a.mirror;
         const snappedTy = round(Number(nodOffset || 0) / PX) * PX;
         const rc = a.lastRender, cw = a.canvas.width, ch = a.canvas.height;
         const ek = !inspectState && !st && !a.dragging && !a.ballisticActive && !a.leap && !(a.y < -3) && (effectivePose === 'idle' || effectivePose === 'sleep' || effectivePose === 'loaf')
-          ? [effectivePose, effectivePose === 'idle' ? (a.kind === 'clawd' || reducedMotion ? 0 : floor(localTick / 3) & 1) : effectivePose === 'loaf' && (a.kind === 'cat' || a.kind === 'whale') ? (floor(localTick / 4) & 1) : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isChromaHero && `${phaseBucket}_${crownSparkPhase}`, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : (a.y || 0))].join('|')
+          ? [effectivePose, effectivePose === 'idle' ? (a.kind === 'clawd' || reducedMotion ? 0 : floor(localTick / 3) & 1) : effectivePose === 'loaf' && (a.kind === 'cat' || a.kind === 'whale') ? (floor(localTick / 4) & 1) : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isWinter ? 1 : 0, isChromaHero && `${phaseBucket}_${crownSparkPhase}`, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : (a.y || 0))].join('|')
           : null;
         if (ek && rc.poseKey === effectivePose && rc.ek === ek && rc.cw === cw && rc.ch === ch) {
           perfStats.canvasSkips += 1; perfStats.evalSkips += 1; continue;
@@ -2750,6 +2991,7 @@
           sym, blinkStage, breath, earTwitch, clawSnap,
           clipParam: a.clipParam, reduced: reducedMotion,
           crystal: crystalActive, crystalBob: cBob, eyeScan, noShadow: noSh,
+          winter: isWinter,
           dir: a.faceDir || (a.vx < 0 || a.patrolDir < 0 ? 'left' : 'right'),
         });
 
@@ -2765,7 +3007,7 @@
         const [bLv, bDir] = inspectState ? [0, 0] : evalRimQ(a);
         const hL = inspectState ? null : a.dragging || a.ballisticActive ? (a._habL || null) : evalActorHabLight(a, curHabMode, true);
         const hLv = hL ? hL.lv : 0, hDir = hL ? hL.dir : 0, hTone = hL ? hL.tone : 'amber', hDark = hL ? hL.dark : true;
-        const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaHero ? `p${phaseBucket}_${crownSparkPhase}` : '0'}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ''}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ''}`;
+        const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${isWinter ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaHero ? `p${phaseBucket}_${crownSparkPhase}` : '0'}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ''}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ''}`;
         const frameIdx = computeLayersFrameIdx(layers);
         rc.ek = ek;
         if (rc.poseKey === effectivePose && rc.frameIdx === frameIdx && rc.flip === flip && rc.tintState === tintState && rc.tyPx === snappedTy && rc.sqW === sqW && rc.sqH === sqH && rc.cw === cw && rc.ch === ch) {
@@ -3699,9 +3941,10 @@
     };
 
     const syncRosterActors = () => {
-      const nextSpecs = buildRosterSpecs(roster);
+      const nextSpecs = buildRosterSpecs(roster, squadOrder);
       const nextIds = nextSpecs.map((s) => s.id);
       const nextSet = new Set(nextIds);
+      const orderChanged = nextIds.length !== activeIds.length || nextIds.some((id, i) => id !== activeIds[i]);
       let domChanged = false;
       for (const oldId of activeIds) {
         if (!nextSet.has(oldId)) {
@@ -3725,12 +3968,13 @@
         }
       }
       activeIds = nextIds;
+      squadOrder = [...nextIds];
       quadEnabled = roster.d > 0 || roster.k > 0;
       miniPileEnabled = !!roster.minis;
       syncMiniDom(true);
       mascotSpec = encodeMascotSpec(roster);
       syncMascotDragRootAttr();
-      return domChanged;
+      return domChanged || orderChanged;
     };
 
     for (const a of activeMainActors()) bindEntityPointer(a);
@@ -3860,7 +4104,7 @@
         if (dozing) wakeUp();
         return;
       }
-      if (!dozing && now - lastActivityAt > (isLateNight() ? DOZE_AFTER_NIGHT_MS : DOZE_AFTER_MS)) {
+      if (sleepOnIdle && !dozing && now - lastActivityAt > (isLateNight() ? DOZE_AFTER_NIGHT_MS : DOZE_AFTER_MS)) {
         startDoze(false);
         return;
       }
@@ -4219,11 +4463,11 @@
     renderAllFrames();
     syncHeartbeat();
 
-    const stVec = () => [popoverRightWidth, camp, streaming, streamTier, hasError, yieldMode, leapOffsetY, miniPileEnabled, quadEnabled, orchestrator, reducedMotion, mascotSpec, leftReserveWidth, rightReserveWidth];
+    const stVec = () => [popoverRightWidth, camp, streaming, streamTier, hasError, yieldMode, leapOffsetY, miniPileEnabled, quadEnabled, orchestrator, reducedMotion, mascotSpec, leftReserveWidth, rightReserveWidth, squadOrder.join(','), winterSigOf(winterMap), sleepOnIdle];
     return {
       setState(next = {}) {
         const prev = stVec();
-        const { camp: c, streaming: st, streamTier: tr, hasError: er, yieldMode: ym, leapOffsetY: ly, popoverRightWidth: pw, leftReserveWidth: lw, rightReserveWidth: rw, orchestrator: or, reducedMotion: rm, mascot: ms, quadEnabled: qe, miniPileEnabled: mp } = next;
+        const { camp: c, streaming: st, streamTier: tr, hasError: er, yieldMode: ym, leapOffsetY: ly, popoverRightWidth: pw, leftReserveWidth: lw, rightReserveWidth: rw, orchestrator: or, reducedMotion: rm, mascot: ms, squadOrder: so, winter: wn, sleepOnIdle: soi, quadEnabled: qe, miniPileEnabled: mp } = next;
         if (c !== undefined) camp = normalizeCamp(c);
         if (st !== undefined) streaming = !!st;
         if (tr !== undefined) streamTier = Number(tr || 2);
@@ -4234,15 +4478,29 @@
         if (lw !== undefined) leftReserveWidth = nR(lw);
         if (rw !== undefined) rightReserveWidth = nR(rw);
         if (or !== undefined) orchestrator = !!or;
+        if (soi !== undefined) sleepOnIdle = !!soi;
         if (rm !== undefined) {
           reducedMotion = resolveRm(rm);
           if (reducedMotion && !prev[10]) freezeMotion();
           else if (!reducedMotion && prev[10]) lastActivityAt = nowMs();
         }
+        if (wn !== undefined) {
+          winterMap = normalizeWinterMap(wn);
+        }
         let nextRoster = { ...roster }, rosterFromSpec = false;
-        if (ms !== undefined) {
+        let nextSquadOrder = squadOrder;
+        if (Array.isArray(so) && so.length > 0) {
+          nextSquadOrder = normalizeSquadOrder(so);
+          nextRoster = applySquadOrderToRoster(nextRoster, nextSquadOrder);
+          if (mp !== undefined) nextRoster.minis = !!mp;
+          rosterFromSpec = true;
+        } else if (ms !== undefined) {
           const parsed = parseMascotSpec(ms);
-          if (parsed) { nextRoster = parsed; rosterFromSpec = true; }
+          if (parsed) {
+            nextRoster = parsed;
+            nextSquadOrder = orderFromRoster(parsed);
+            rosterFromSpec = true;
+          }
         }
         if (!rosterFromSpec) {
           if (qe !== undefined) {
@@ -4253,19 +4511,40 @@
               nextRoster.d = nextRoster.k = 0;
               if (!nextRoster.w && !nextRoster.c) nextRoster.w = nextRoster.c = 1;
             }
+            nextSquadOrder = orderFromRoster(nextRoster);
           }
           if (mp !== undefined) nextRoster.minis = !!mp;
         }
         if (miniPileEnabled && !nextRoster.minis) removeMiniSupports();
-        roster = nextRoster; mascotSpec = encodeMascotSpec(nextRoster);
+        roster = nextRoster;
+        squadOrder = nextSquadOrder;
+        mascotSpec = encodeMascotSpec(nextRoster);
         quadEnabled = nextRoster.d > 0 || nextRoster.k > 0; miniPileEnabled = !!nextRoster.minis;
         const cur = stVec();
         if (cur.every((v, i) => v === prev[i])) return;
-        if (mascotSpec !== prev[11] || quadEnabled !== prev[8]) {
-          if (syncRosterActors()) { resetHomePositions(false); syncPeekInteractivity(); }
+        const squadChanged = cur[14] !== prev[14];
+        const winterChanged = cur[15] !== prev[15];
+        if (squadChanged) {
+          // 用户主动增减成员、拖拽排序或更换领队时，优先按新编队 1 号领队站位。
+          campOverride = null;
+        }
+        if (camp !== prev[1]) {
+          // 保留旧逻辑：对话切换模型阵营时自动把对应模型阵营伙伴换到领队位。
+          campOverride = camp;
+        }
+        if (mascotSpec !== prev[11] || quadEnabled !== prev[8] || squadChanged) {
+          const memberCountChanged = mascotSpec !== prev[11];
+          if (syncRosterActors()) {
+            markActivity();
+            resetHomePositions(!memberCountChanged);
+            syncPeekInteractivity();
+          }
         } else if (miniPileEnabled !== prev[7]) {
           syncMiniDom(true);
           syncPeekInteractivity();
+        }
+        if (winterChanged) {
+          for (const a of activeMainActors()) if (a?.lastRender) a.lastRender.poseKey = null;
         }
         const leftChg = leftReserveWidth !== prev[12], rightChg = rightReserveWidth !== prev[13];
         const rChg = leftChg || rightChg;
@@ -4285,8 +4564,9 @@
           enforceGroundSeparation();
         }
         if (yieldMode !== prev[5] || leapOffsetY !== prev[6]) syncPeekInteractivity();
+        if (!sleepOnIdle && dozing && !isHostSleeping() && !isWindowBlurred()) wakeUp();
         if ((streaming || hasError) && dozing && !isHostSleeping() && !isWindowBlurred()) setDozing(false);
-        if (reducedMotion !== prev[10] || streaming !== prev[2] || hasError !== prev[4] || yieldMode !== prev[5] || orchestrator !== prev[9] || mascotSpec !== prev[11]) syncHeartbeat();
+        if (reducedMotion !== prev[10] || streaming !== prev[2] || hasError !== prev[4] || yieldMode !== prev[5] || orchestrator !== prev[9] || mascotSpec !== prev[11] || squadChanged || sleepOnIdle !== prev[16]) syncHeartbeat();
         renderAllFrames();
       },
       notify: handleNotify,
@@ -4468,7 +4748,7 @@
       getLayoutSnapshot() {
         const now = nowMs(), habMode = resolveHabitatMode(), habLight = evalActorHabLight(actors.clawd || activeMainActors()[0] || null, habMode);
         return {
-          camp, mascot: mascotSpec, roster: { ...roster }, miniPileEnabled, quadEnabled, reducedMotion, yieldMode, dozing, orchestrator,
+          camp, campOverride, mascot: mascotSpec, squadOrder: [...squadOrder], winter: { ...winterMap }, sleepOnIdle, roster: { ...roster }, miniPileEnabled, quadEnabled, reducedMotion, yieldMode, dozing, orchestrator,
           leftReserveWidth, rightReserveWidth,
           rimLight: { active: rim.on, strength: round(rim.s * 100) / 100, toneKey: rim.t },
           habitat: { mode: habMode, lightKind: HABITAT_LIGHT_KIND[habMode] || null, poolSize: HABITAT_MODES.length, clawdLightStrength: habLight.strength, scheduleActive: getWallNow() < scheduleWatchUntil },
@@ -4541,10 +4821,10 @@
   };
 
   return {
-    PX, TICK, DOZE_TICK, OFFICIAL_OPEN_REF, PALETTES, CLAWD_PARTS, CAT_PARTS, DRAGON_PARTS, WHALE_PARTS,
-    MINI_SPRITES, MINI_ANIM_FRAMES, PROPS, SYMS, mascotArt, MASCOT_SPECIES_ORDER, MASCOT_MAX_PER_SPECIES, MASCOT_MAX_TOTAL,
+    PX, TICK, DOZE_TICK, OFFICIAL_OPEN_REF, PALETTES, CLAWD_PARTS, CAT_PARTS, DRAGON_PARTS, WHALE_PARTS, WINTER_PARTS,
+    MINI_SPRITES, MINI_ANIM_FRAMES, PROPS, SYMS, mascotArt, MASCOT_SPECIES_ORDER, MASCOT_KINDS, MASCOT_MAX_PER_SPECIES, MASCOT_MAX_TOTAL,
     HABITAT_MODES, HABITAT_LIGHT_KIND, HABITAT_LIGHT_STYLE_ID, HABITAT_LIGHT_CSS, resolveHabitatModeForTime,
-    parseMascotSpec, encodeMascotSpec, normalizeMascotValue, isValidMascotValue, resolveClawdStandGrid,
+    parseMascotSpec, encodeMascotSpec, normalizeMascotValue, isValidMascotValue, normalizeSquadOrder, normalizeWinterMap, resolveClawdStandGrid,
     drawLayerSet, renderPixelLayers, buildClipLayers, classifyPairEncounter, stepMiniCrabCorridor,
     evalChromaColorAt, resolveGroundSeparation, chooseObstacleAction, mountDualMascotStage, dispose: disposeHabitatStyle,
   };

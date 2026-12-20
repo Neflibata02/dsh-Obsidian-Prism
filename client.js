@@ -315,6 +315,144 @@ var require_dual_mascot_rig = __commonJS({
         RIGID_LAYERS.add(l);
         SYM_LAYERS.add(l);
       });
+      const WINTER_STATIC_POSES = /* @__PURE__ */ new Set(["idle", "sleep", "loaf", "peek", "flat", "sulk", "gaze"]);
+      const WINTER_HAT_HIDE_POSES = /* @__PURE__ */ new Set(["siren", "onFire", "slashGoal", "slashBoost", "slashGrill", "slashLearnBulb", "rickroll"]);
+      const WINTER_TOP_PROP_RE = /^(?:siren|headband|goggles|bulb|goalFlame|spotlight|iceCrystalSpin)/;
+      const WINTER_CLAWD_HAT_A = Object.freeze([
+        "....RRRRr....",
+        "...RRrrrrrxV.",
+        "..RRrrrrrxxwV",
+        ".wVwwwwwwwbw."
+      ]);
+      const WINTER_CLAWD_HAT_B = Object.freeze([
+        "....RRRRr..V.",
+        "...RRrrrrrxwV",
+        "..RRrrrrrxx..",
+        ".wVwwwwwwwbw."
+      ]);
+      const WINTER_CLAWD_HAT_CRYSTAL = Object.freeze([
+        "..RRr....xwV.",
+        ".wVwwwwwwwbw."
+      ]);
+      const WINTER_SHELL_SNOW_STD = Object.freeze(["E..........E"]);
+      const WINTER_SHELL_SNOW_FLAT = Object.freeze(["E...aE..E..E"]);
+      const WINTER_CLAW_SNOW_L_STUB = Object.freeze({ rows: Object.freeze(["E"]), ox: 0, oy: 5 });
+      const WINTER_CLAW_SNOW_R_STUB = Object.freeze({ rows: Object.freeze(["E"]), ox: 15, oy: 5 });
+      const WINTER_CLAW_SNOW_L_OPEN = Object.freeze({ rows: Object.freeze(["E"]), ox: 0, oy: 4 });
+      const WINTER_CLAW_SNOW_R_OPEN = Object.freeze({ rows: Object.freeze(["E"]), ox: 15, oy: 4 });
+      const WINTER_CLAWD_SCARF_STD_A = Object.freeze([
+        ".rrRryrrRrrr.",
+        "..xxxxxxxxR..",
+        "..........rR.",
+        "...........y."
+      ]);
+      const WINTER_CLAWD_SCARF_STD_B = Object.freeze([
+        ".rrRryrrRrrr.",
+        "..xxxxxxxxRr.",
+        "...........Ry"
+      ]);
+      const WINTER_CLAWD_SCARF_SQ_A = Object.freeze([
+        ".rrRryrrRrrr.",
+        "..xxxxxxxxRy."
+      ]);
+      const WINTER_CLAWD_SCARF_SQ_B = Object.freeze([
+        ".rrRryrrRrrr.",
+        "..xxxxxxxxrRy"
+      ]);
+      const WINTER_COMPANION_OUTFITS = {
+        cat: {
+          top: Object.freeze(["....HHHHHHHH....", "...HP......PH...", "..HP........PH..", ".wHp........pHw.", ".pPH........HPp.", "..P..........P.."]),
+          neck: Object.freeze(["wwpPHppHPpww", "PPPHHyyHHPPP", "..pP.yV.....", "..HP........"]),
+          alt: Object.freeze(["wwpPHppHPpww", "PPPHHyyHHPPP", ".pP..yV.....", ".HP........."])
+        },
+        dragon: {
+          top: Object.freeze(["....yyyy.yyyy...", "...nVYwYyVYwYn..", "....YYYY.YYYY..."]),
+          neck: Object.freeze(["SSWSSWyySWSS", "SSSSSyySSSSS", ".........SW.", ".........WS."]),
+          alt: Object.freeze(["SSWSSWyySWSS", "SSSSSyySSSSS", "..........SW", "..........WS"])
+        },
+        whale: {
+          top: Object.freeze(["......Vw........", ".....wVw........", "....yyyyy.......", "...YyYyYyy......", "..wwVwwVwww....."]),
+          neck: Object.freeze([".wVwwrRwwVw.", "....wrxw....", ".....rR....."]),
+          alt: Object.freeze([".wVwwrRwwVw.", "....wrxw....", "....rR......"])
+        }
+      };
+      const WINTER_PARTS = WINTER_COMPANION_OUTFITS;
+      const WINTER_LAYER_CACHE = /* @__PURE__ */ new Map();
+      const cachedWinterLayer = (key, rows, ox, oy) => {
+        let hit = WINTER_LAYER_CACHE.get(key);
+        if (!hit) {
+          hit = Object.freeze({ rows, ox, oy });
+          WINTER_LAYER_CACHE.set(key, hit);
+        }
+        return hit;
+      };
+      function buildWinterLayers(ctx = {}) {
+        const kind = ctx.kind;
+        const poseKey = String(ctx.poseKey || "idle");
+        const bodyKey = String(ctx.bodyKey || "stand");
+        const body = ctx.body || null;
+        if (!body?.rows?.length) return { layers: [], hasHat: false };
+        const reduced = Boolean(ctx.reduced);
+        const tickIdx = Number(ctx.tickIdx) || 0;
+        const sway = !reduced && !WINTER_STATIC_POSES.has(poseKey) ? floor(tickIdx / 2) & 1 : 0;
+        if (kind !== "clawd") {
+          const art = WINTER_COMPANION_OUTFITS[kind];
+          if (!art) return { layers: [], hasHat: false };
+          const h2 = body.rows.length;
+          if (h2 < 4) return { layers: [], hasHat: false };
+          const x = body.ox + floor(body.rows[0].length / 2);
+          const y = body.oy;
+          const parts = [];
+          let hasHat2 = false;
+          const key = `${kind}:${x}:${y}:${h2}`;
+          if (!ctx.hasTopProp && !WINTER_HAT_HIDE_POSES.has(poseKey)) {
+            const offset = kind === "cat" ? 3 : kind === "dragon" ? 1 : 0;
+            parts.push(cachedWinterLayer(`top:${key}`, art.top, x - 8, y - art.top.length + offset));
+            hasHat2 = true;
+          }
+          if (h2 >= 6 && bodyKey !== "peek" && poseKey !== "peek") {
+            const scarf = sway ? art.alt : art.neck;
+            const neckY = y + h2 - (kind === "whale" ? 4 : 2);
+            const rows = max(1, min(scarf.length, 10 - neckY));
+            parts.push(cachedWinterLayer(`neck:${key}:${sway}:${rows}`, scarf.slice(0, rows), x - 6, neckY));
+          }
+          return { layers: parts, hasHat: hasHat2 };
+        }
+        const bodyTopY = isFin(body.oy) ? body.oy : 0;
+        const bodyH = body.rows.length || 8;
+        const bodyBottomY = bodyTopY + bodyH - 1;
+        const dx = bodyKey === "leanR" ? 1 : bodyKey === "leanL" ? -1 : 0;
+        const layers = [];
+        let hasHat = false;
+        if (bodyKey === "flat") {
+          layers.push(cachedWinterLayer(`sf:${bodyTopY}`, WINTER_SHELL_SNOW_FLAT, 2, bodyTopY));
+        } else if (bodyKey === "squash" || bodyKey === "squash2") {
+          layers.push(cachedWinterLayer(`sq:${bodyTopY}`, WINTER_SHELL_SNOW_STD, 2, bodyTopY));
+        } else {
+          layers.push(cachedWinterLayer(`ss:${dx}:${bodyTopY}`, WINTER_SHELL_SNOW_STD, 2 + dx, bodyTopY));
+        }
+        if (ctx.clawLKey === "stub" || ctx.clawLKey === "front") layers.push(WINTER_CLAW_SNOW_L_STUB);
+        else if (ctx.clawLKey === "open") layers.push(WINTER_CLAW_SNOW_L_OPEN);
+        if (ctx.clawRKey === "stub" || ctx.clawRKey === "front") layers.push(WINTER_CLAW_SNOW_R_STUB);
+        else if (ctx.clawRKey === "open") layers.push(WINTER_CLAW_SNOW_R_OPEN);
+        if (bodyKey !== "flat" && bodyKey !== "peek" && poseKey !== "peek" && bodyH >= 6) {
+          const scarfY = bodyBottomY - 1;
+          if (bodyH >= 8) {
+            layers.push(cachedWinterLayer(`sc:${dx}:${scarfY}:${sway}`, sway ? WINTER_CLAWD_SCARF_STD_B : WINTER_CLAWD_SCARF_STD_A, 2 + dx, scarfY));
+          } else {
+            layers.push(cachedWinterLayer(`scq:${scarfY}:${sway}`, sway ? WINTER_CLAWD_SCARF_SQ_B : WINTER_CLAWD_SCARF_SQ_A, 2, scarfY));
+          }
+        }
+        if (bodyKey !== "flat" && !ctx.hasTopProp && !WINTER_HAT_HIDE_POSES.has(poseKey)) {
+          if (ctx.crystal) {
+            layers.push(cachedWinterLayer(`hc:${dx}:${bodyTopY - 2}`, WINTER_CLAWD_HAT_CRYSTAL, 2 + dx, bodyTopY - 2));
+          } else {
+            layers.push(cachedWinterLayer(`ht:${dx}:${bodyTopY - 4}:${sway}`, sway ? WINTER_CLAWD_HAT_B : WINTER_CLAWD_HAT_A, 2 + dx, bodyTopY - 4));
+          }
+          hasHat = true;
+        }
+        return { layers, hasHat };
+      }
       const SHIFT_CACHE = /* @__PURE__ */ new WeakMap();
       function shiftFrame(fr, dx, dy) {
         if (!fr || !dx && !dy) return fr;
@@ -906,7 +1044,9 @@ var require_dual_mascot_rig = __commonJS({
           const eyeDx = eyes === p.eyes.open ? 0 : eyes === p.eyes.openL ? -1 : eyes === p.eyes.openR ? 1 : null;
           if (eyeDx !== null) eyes = shiftFrame(blinkStage === "half" ? p.eyes.half : p.eyes.blink, eyeDx, 0);
         }
-        const sh = (f) => s.sink ? shiftFrame(f, 0, s.sink) : f;
+        const sh = (f) => f && s.sink ? shiftFrame(f, 0, s.sink) : f;
+        const hasTopProp = typeof s.prop1 === "string" && WINTER_TOP_PROP_RE.test(s.prop1) || typeof s.prop2 === "string" && WINTER_TOP_PROP_RE.test(s.prop2);
+        const winterOn = Boolean(opts.winter);
         if (!isFelineRig) {
           let clawL = resolvePart(p.clawL, s.clawL), clawR = resolvePart(p.clawR, s.clawR);
           if (s.body === "squash") {
@@ -917,10 +1057,34 @@ var require_dual_mascot_rig = __commonJS({
           if (opts.crystal && !CRYSTAL_HIDE_POSES.has(poseKey) && !(extraSym && !CRYSTAL_OK_SYMS.has(extraSym))) {
             crystal = opts.crystalBob ? PROPS.iceCrystalHi : PROPS.iceCrystal;
           }
-          return [backProp, shadow, legs, sh(body), sh(mouth), sh(eyes), sh(clawL), sh(clawR), prop1, prop2, crystal, extraSym].filter(Boolean);
+          const wRes2 = winterOn ? buildWinterLayers({
+            kind,
+            poseKey,
+            bodyKey: s.body,
+            body,
+            reduced: opts.reduced,
+            tickIdx,
+            hasTopProp,
+            crystal: Boolean(crystal),
+            clawLKey: s.clawL,
+            clawRKey: s.clawR
+          }) : { layers: [], hasHat: false };
+          return [backProp, shadow, legs, sh(body), sh(mouth), sh(eyes), sh(clawL), sh(clawR), ...wRes2.layers.map(sh), prop1, prop2, crystal, extraSym].filter(Boolean);
+        }
+        const wRes = winterOn ? buildWinterLayers({
+          kind,
+          poseKey,
+          bodyKey: s.body,
+          body,
+          reduced: opts.reduced,
+          tickIdx,
+          hasTopProp
+        }) : { layers: [], hasHat: false };
+        if (wRes.hasHat && isWhale && typeof s.prop1 === "string" && s.prop1.startsWith("whaleSpout") && prop1) {
+          prop1 = shiftFrame(prop1, 0, -3);
         }
         const ears = resolvePart(p.ears, s.ears), paws = resolvePart(p.paws, s.paws), tail = resolvePart(p.tail, s.tail);
-        return [backProp, shadow, sh(tail), legs, sh(body), sh(mouth), sh(ears), sh(eyes), sh(paws), prop1, prop2, extraSym].filter(Boolean);
+        return [backProp, shadow, sh(tail), legs, sh(body), sh(mouth), sh(ears), sh(eyes), sh(paws), ...wRes.layers.map(sh), prop1, prop2, extraSym].filter(Boolean);
       }
       const BLINK_SINGLE = ["half", "closed", "half"];
       const BLINK_DOUBLE = ["half", "closed", "half", "closed", "half"];
@@ -1228,6 +1392,32 @@ var require_dual_mascot_rig = __commonJS({
       function isValidMascotValue(raw) {
         return typeof raw === "string" && parseMascotSpec(raw) !== null;
       }
+      const MASCOT_KINDS = Object.freeze(["whale", "clawd", "dragon", "cat"]);
+      const MASCOT_KEY_TO_KIND = Object.freeze({ w: "whale", c: "clawd", d: "dragon", k: "cat" });
+      const MASCOT_KIND_TO_KEY = Object.freeze({ whale: "w", clawd: "c", dragon: "d", cat: "k" });
+      function normalizeSquadOrder(raw, fallback = MASCOT_KINDS) {
+        const out = [];
+        if (Array.isArray(raw)) {
+          for (const item of raw) {
+            const kind = MASCOT_KEY_TO_KIND[item] || item;
+            if (MASCOT_KINDS.includes(kind) && !out.includes(kind)) out.push(kind);
+            if (out.length >= MASCOT_MAX_TOTAL) break;
+          }
+        }
+        if (out.length > 0) return out;
+        return Array.isArray(fallback) && fallback.length > 0 ? [...fallback] : [...MASCOT_KINDS];
+      }
+      function normalizeWinterMap(raw) {
+        const out = { whale: false, clawd: false, dragon: false, cat: false };
+        if (raw === true) {
+          for (const k of MASCOT_KINDS) out[k] = true;
+          return out;
+        }
+        if (raw && typeof raw === "object") {
+          for (const k of MASCOT_KINDS) out[k] = Boolean(raw[k]);
+        }
+        return out;
+      }
       function mountDualMascotStage(hostEl, options = {}) {
         if (!hostEl) return null;
         const doc = hostEl.ownerDocument;
@@ -1342,10 +1532,28 @@ var require_dual_mascot_rig = __commonJS({
           { key: "d", kind: "dragon", label: "GPT Dragon", basePhase: 23 },
           { key: "k", kind: "cat", label: "Gemini Cat", basePhase: 31 }
         ];
-        const buildRosterSpecs = (r) => {
+        const SPECIES_BY_KIND = Object.fromEntries(SPECIES_DEF.map((sd) => [sd.kind, sd]));
+        const orderFromRoster = (r) => {
+          const list = [];
+          for (const sd of SPECIES_DEF) if (Number(r[sd.key]) > 0) list.push(sd.kind);
+          return list;
+        };
+        const applySquadOrderToRoster = (baseRoster, order) => {
+          const next = { w: 0, c: 0, d: 0, k: 0, minis: Boolean(baseRoster?.minis) };
+          for (const kind of order) {
+            const key = MASCOT_KIND_TO_KEY[kind];
+            if (key) next[key] = 1;
+          }
+          return next;
+        };
+        const buildRosterSpecs = (r, order) => {
+          const orderedKinds = Array.isArray(order) && order.length ? order : orderFromRoster(r);
           const specs = [];
-          for (const sd of SPECIES_DEF) {
-            if (!(Number(r[sd.key]) > 0)) continue;
+          const seen = /* @__PURE__ */ new Set();
+          for (const kind of orderedKinds) {
+            const sd = SPECIES_BY_KIND[kind];
+            if (!sd || seen.has(kind) || !(Number(r[sd.key]) > 0)) continue;
+            seen.add(kind);
             specs.push({
               id: sd.kind,
               kind: sd.kind,
@@ -1357,18 +1565,30 @@ var require_dual_mascot_rig = __commonJS({
           return specs;
         };
         const resolveInitialRoster = (opts) => {
-          if (opts.mascot !== void 0) {
-            const parsed = parseMascotSpec(opts.mascot);
-            if (parsed) return parsed;
+          const base = (() => {
+            if (opts.mascot !== void 0) {
+              const parsed = parseMascotSpec(opts.mascot);
+              if (parsed) return parsed;
+            }
+            const q = !!opts.quadEnabled;
+            return { w: 1, c: 1, d: q ? 1 : 0, k: q ? 1 : 0, minis: !!opts.miniPileEnabled };
+          })();
+          if (opts.miniPileEnabled !== void 0) base.minis = !!opts.miniPileEnabled;
+          if (Array.isArray(opts.squadOrder) && opts.squadOrder.length > 0) {
+            const ord = normalizeSquadOrder(opts.squadOrder);
+            return { roster: applySquadOrderToRoster(base, ord), order: ord };
           }
-          const q = !!opts.quadEnabled;
-          return { w: 1, c: 1, d: q ? 1 : 0, k: q ? 1 : 0, minis: !!opts.miniPileEnabled };
+          return { roster: base, order: orderFromRoster(base) };
         };
-        let roster = resolveInitialRoster(options);
+        const initRosterInfo = resolveInitialRoster(options);
+        let roster = initRosterInfo.roster;
+        let squadOrder = initRosterInfo.order;
+        let winterMap = normalizeWinterMap(options.winter);
+        const winterSigOf = (wm) => MASCOT_KINDS.map((k) => wm[k] ? "1" : "0").join("");
         let mascotSpec = encodeMascotSpec(roster);
         const actors = /* @__PURE__ */ Object.create(null);
         let activeIds = [];
-        for (const sp of buildRosterSpecs(roster)) {
+        for (const sp of buildRosterSpecs(roster, squadOrder)) {
           actors[sp.id] = createActorState(sp.id, sp.kind, sp.label, sp.phaseTicks, sp.phaseOff);
           activeIds.push(sp.id);
         }
@@ -1417,6 +1637,7 @@ var require_dual_mascot_rig = __commonJS({
         };
         const normalizeCamp = (c) => c === "claude" || c === "gemini" || c === "gpt" || c === "deepseek" ? c : "deepseek";
         let camp = normalizeCamp(options.camp);
+        let campOverride = Array.isArray(options.squadOrder) && options.squadOrder.length > 0 ? null : camp;
         let quadEnabled = roster.d > 0 || roster.k > 0;
         const activeMainIds = () => activeIds;
         const activeMainActors = () => activeIds.map((id) => actors[id]).filter(Boolean);
@@ -1426,8 +1647,10 @@ var require_dual_mascot_rig = __commonJS({
           return activeMainActors().filter((a) => a.kind === k);
         };
         const workingActors = () => {
-          const matched = campActors(camp);
-          if (matched.length) return matched;
+          if (campOverride) {
+            const matched = campActors(campOverride);
+            if (matched.length) return matched;
+          }
           const all = activeMainActors();
           return all.length ? [all[0]] : [];
         };
@@ -1461,6 +1684,7 @@ var require_dual_mascot_rig = __commonJS({
         const DOZE_AFTER_MS = 45e3;
         const DOZE_AFTER_NIGHT_MS = 3e4;
         const qMs = isFin(options.quietAfterMs) ? max(0, Number(options.quietAfterMs)) : 12e3;
+        let sleepOnIdle = options.sleepOnIdle !== false;
         let dozing = false, dAt = 0;
         let lastActivityAt = nowMs();
         const setDozing = (next, now = nowMs()) => {
@@ -2201,18 +2425,15 @@ var require_dual_mascot_rig = __commonJS({
           if (n === 0) return {};
           const w = readStageWidth(), { maxX } = stageBoundsX(w), { minAx } = actorBoundsX(w);
           const safeRight = popoverRightWidth > 0 ? max(185, w - popoverRightWidth - 18) : rightReserveWidth > 0 ? maxX + 2 : w - 12;
-          const leaderX = clampActorX(safeRight - 82);
-          if (n === 1) return { [mains[0].id]: leaderX };
-          if (n === 2 && roster.w === 1 && roster.c === 1 && !roster.d && !roster.k) {
-            const partnerX = clampActorX(leaderX - 66);
-            return camp === "claude" ? { clawd: leaderX, whale: partnerX } : { whale: leaderX, clawd: partnerX };
-          }
+          const rightSlotX = clampActorX(safeRight - 82);
+          if (n === 1) return { [mains[0].id]: rightSlotX };
           const lead = leaderActor() || mains[0];
-          const step = min(62, max(28, floor((leaderX - max(16, minAx)) / max(1, n - 1))));
-          const restOrder = mains.filter((a) => a !== lead);
-          const pos = { [lead.id]: leaderX };
-          restOrder.forEach((a, idx) => {
-            pos[a.id] = clampActorX(leaderX - step * (idx + 1));
+          const maxStep = n === 2 ? 66 : 62;
+          const step = min(maxStep, max(28, floor((rightSlotX - max(16, minAx)) / max(1, n - 1))));
+          const ordered = [lead, ...mains.filter((a) => a !== lead)];
+          const pos = {};
+          ordered.forEach((a, idx) => {
+            pos[a.id] = clampActorX(rightSlotX - step * (n - 1 - idx));
           });
           return pos;
         };
@@ -2742,12 +2963,13 @@ var require_dual_mascot_rig = __commonJS({
             const clawSnap = inspectState ? null : fx.clawSnap;
             const eyeScan = inspectState ? 0 : a.eyeScan || fx.glance;
             const isChromaHero = a.kind === "whale" && prismaticCoat;
+            const isWinter = Boolean(winterMap[a.kind]);
             const phaseBucket = isChromaHero ? round(chromaPhase * 12) : 0;
             const crownSparkPhase = isChromaHero ? floor(tickIdx / 2) % 10 : -1;
             const flip = inspectState ? inspectState.mirror : !!a.mirror;
             const snappedTy = round(Number(nodOffset || 0) / PX) * PX;
             const rc = a.lastRender, cw = a.canvas.width, ch = a.canvas.height;
-            const ek = !inspectState && !st && !a.dragging && !a.ballisticActive && !a.leap && !(a.y < -3) && (effectivePose === "idle" || effectivePose === "sleep" || effectivePose === "loaf") ? [effectivePose, effectivePose === "idle" ? a.kind === "clawd" || reducedMotion ? 0 : floor(localTick / 3) & 1 : effectivePose === "loaf" && (a.kind === "cat" || a.kind === "whale") ? floor(localTick / 4) & 1 : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isChromaHero && `${phaseBucket}_${crownSparkPhase}`, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : a.y || 0)].join("|") : null;
+            const ek = !inspectState && !st && !a.dragging && !a.ballisticActive && !a.leap && !(a.y < -3) && (effectivePose === "idle" || effectivePose === "sleep" || effectivePose === "loaf") ? [effectivePose, effectivePose === "idle" ? a.kind === "clawd" || reducedMotion ? 0 : floor(localTick / 3) & 1 : effectivePose === "loaf" && (a.kind === "cat" || a.kind === "whale") ? floor(localTick / 4) & 1 : 0, sym, blinkStage, breath, earTwitch, clawSnap, eyeScan, crystalActive && (cBob ? 2 : 1), noSh, flip, hasRider, isWinter ? 1 : 0, isChromaHero && `${phaseBucket}_${crownSparkPhase}`, rimSig, eSig, round(a.x), round(a.stackedOn ? footYOf(a) : a.y || 0)].join("|") : null;
             if (ek && rc.poseKey === effectivePose && rc.ek === ek && rc.cw === cw && rc.ch === ch) {
               perfStats.canvasSkips += 1;
               perfStats.evalSkips += 1;
@@ -2766,6 +2988,7 @@ var require_dual_mascot_rig = __commonJS({
               crystalBob: cBob,
               eyeScan,
               noShadow: noSh,
+              winter: isWinter,
               dir: a.faceDir || (a.vx < 0 || a.patrolDir < 0 ? "left" : "right")
             });
             if (isChromaHero && !reducedMotion && (a.dragging || a.leap || a.y < -3 || st?.lift || effectivePose === "walk" && now < a.overrideUntil)) {
@@ -2775,7 +2998,7 @@ var require_dual_mascot_rig = __commonJS({
             const [bLv, bDir] = inspectState ? [0, 0] : evalRimQ(a);
             const hL = inspectState ? null : a.dragging || a.ballisticActive ? a._habL || null : evalActorHabLight(a, curHabMode, true);
             const hLv = hL ? hL.lv : 0, hDir = hL ? hL.dir : 0, hTone = hL ? hL.tone : "amber", hDark = hL ? hL.dark : true;
-            const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaHero ? `p${phaseBucket}_${crownSparkPhase}` : "0"}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ""}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ""}`;
+            const tintState = `${a.kind}:${crystalActive ? 1 : 0}:${isWinter ? 1 : 0}:${rulerOn ? 1 : 0}:${isChromaHero ? `p${phaseBucket}_${crownSparkPhase}` : "0"}${bLv ? `:r${bLv}_${bDir}_${rim.t}_${rim.d ? 1 : 0}` : ""}${hLv ? `:h${hLv}_${hDir}_${hTone}_${hDark ? 1 : 0}` : ""}`;
             const frameIdx = computeLayersFrameIdx(layers);
             rc.ek = ek;
             if (rc.poseKey === effectivePose && rc.frameIdx === frameIdx && rc.flip === flip && rc.tintState === tintState && rc.tyPx === snappedTy && rc.sqW === sqW && rc.sqH === sqH && rc.cw === cw && rc.ch === ch) {
@@ -3919,9 +4142,10 @@ var require_dual_mascot_rig = __commonJS({
           }
         };
         const syncRosterActors = () => {
-          const nextSpecs = buildRosterSpecs(roster);
+          const nextSpecs = buildRosterSpecs(roster, squadOrder);
           const nextIds = nextSpecs.map((s) => s.id);
           const nextSet = new Set(nextIds);
+          const orderChanged = nextIds.length !== activeIds.length || nextIds.some((id, i) => id !== activeIds[i]);
           let domChanged = false;
           for (const oldId of activeIds) {
             if (!nextSet.has(oldId)) {
@@ -3945,12 +4169,13 @@ var require_dual_mascot_rig = __commonJS({
             }
           }
           activeIds = nextIds;
+          squadOrder = [...nextIds];
           quadEnabled = roster.d > 0 || roster.k > 0;
           miniPileEnabled = !!roster.minis;
           syncMiniDom(true);
           mascotSpec = encodeMascotSpec(roster);
           syncMascotDragRootAttr();
-          return domChanged;
+          return domChanged || orderChanged;
         };
         for (const a of activeMainActors()) bindEntityPointer(a);
         if (miniPileEnabled) miniCrabs.forEach((mc) => mc.el && bindEntityPointer(mc));
@@ -4120,7 +4345,7 @@ var require_dual_mascot_rig = __commonJS({
             if (dozing) wakeUp();
             return;
           }
-          if (!dozing && now - lastActivityAt > (isLateNight() ? DOZE_AFTER_NIGHT_MS : DOZE_AFTER_MS)) {
+          if (sleepOnIdle && !dozing && now - lastActivityAt > (isLateNight() ? DOZE_AFTER_NIGHT_MS : DOZE_AFTER_MS)) {
             startDoze(false);
             return;
           }
@@ -4565,11 +4790,11 @@ var require_dual_mascot_rig = __commonJS({
         syncPeekInteractivity();
         renderAllFrames();
         syncHeartbeat();
-        const stVec = () => [popoverRightWidth, camp, streaming, streamTier, hasError, yieldMode, leapOffsetY, miniPileEnabled, quadEnabled, orchestrator, reducedMotion, mascotSpec, leftReserveWidth, rightReserveWidth];
+        const stVec = () => [popoverRightWidth, camp, streaming, streamTier, hasError, yieldMode, leapOffsetY, miniPileEnabled, quadEnabled, orchestrator, reducedMotion, mascotSpec, leftReserveWidth, rightReserveWidth, squadOrder.join(","), winterSigOf(winterMap), sleepOnIdle];
         return {
           setState(next = {}) {
             const prev = stVec();
-            const { camp: c, streaming: st, streamTier: tr, hasError: er, yieldMode: ym, leapOffsetY: ly, popoverRightWidth: pw, leftReserveWidth: lw, rightReserveWidth: rw, orchestrator: or, reducedMotion: rm, mascot: ms, quadEnabled: qe, miniPileEnabled: mp } = next;
+            const { camp: c, streaming: st, streamTier: tr, hasError: er, yieldMode: ym, leapOffsetY: ly, popoverRightWidth: pw, leftReserveWidth: lw, rightReserveWidth: rw, orchestrator: or, reducedMotion: rm, mascot: ms, squadOrder: so, winter: wn, sleepOnIdle: soi, quadEnabled: qe, miniPileEnabled: mp } = next;
             if (c !== void 0) camp = normalizeCamp(c);
             if (st !== void 0) streaming = !!st;
             if (tr !== void 0) streamTier = Number(tr || 2);
@@ -4580,16 +4805,27 @@ var require_dual_mascot_rig = __commonJS({
             if (lw !== void 0) leftReserveWidth = nR(lw);
             if (rw !== void 0) rightReserveWidth = nR(rw);
             if (or !== void 0) orchestrator = !!or;
+            if (soi !== void 0) sleepOnIdle = !!soi;
             if (rm !== void 0) {
               reducedMotion = resolveRm(rm);
               if (reducedMotion && !prev[10]) freezeMotion();
               else if (!reducedMotion && prev[10]) lastActivityAt = nowMs();
             }
+            if (wn !== void 0) {
+              winterMap = normalizeWinterMap(wn);
+            }
             let nextRoster = { ...roster }, rosterFromSpec = false;
-            if (ms !== void 0) {
+            let nextSquadOrder = squadOrder;
+            if (Array.isArray(so) && so.length > 0) {
+              nextSquadOrder = normalizeSquadOrder(so);
+              nextRoster = applySquadOrderToRoster(nextRoster, nextSquadOrder);
+              if (mp !== void 0) nextRoster.minis = !!mp;
+              rosterFromSpec = true;
+            } else if (ms !== void 0) {
               const parsed = parseMascotSpec(ms);
               if (parsed) {
                 nextRoster = parsed;
+                nextSquadOrder = orderFromRoster(parsed);
                 rosterFromSpec = true;
               }
             }
@@ -4602,24 +4838,39 @@ var require_dual_mascot_rig = __commonJS({
                   nextRoster.d = nextRoster.k = 0;
                   if (!nextRoster.w && !nextRoster.c) nextRoster.w = nextRoster.c = 1;
                 }
+                nextSquadOrder = orderFromRoster(nextRoster);
               }
               if (mp !== void 0) nextRoster.minis = !!mp;
             }
             if (miniPileEnabled && !nextRoster.minis) removeMiniSupports();
             roster = nextRoster;
+            squadOrder = nextSquadOrder;
             mascotSpec = encodeMascotSpec(nextRoster);
             quadEnabled = nextRoster.d > 0 || nextRoster.k > 0;
             miniPileEnabled = !!nextRoster.minis;
             const cur = stVec();
             if (cur.every((v, i) => v === prev[i])) return;
-            if (mascotSpec !== prev[11] || quadEnabled !== prev[8]) {
+            const squadChanged = cur[14] !== prev[14];
+            const winterChanged = cur[15] !== prev[15];
+            if (squadChanged) {
+              campOverride = null;
+            }
+            if (camp !== prev[1]) {
+              campOverride = camp;
+            }
+            if (mascotSpec !== prev[11] || quadEnabled !== prev[8] || squadChanged) {
+              const memberCountChanged = mascotSpec !== prev[11];
               if (syncRosterActors()) {
-                resetHomePositions(false);
+                markActivity();
+                resetHomePositions(!memberCountChanged);
                 syncPeekInteractivity();
               }
             } else if (miniPileEnabled !== prev[7]) {
               syncMiniDom(true);
               syncPeekInteractivity();
+            }
+            if (winterChanged) {
+              for (const a of activeMainActors()) if (a?.lastRender) a.lastRender.poseKey = null;
             }
             const leftChg = leftReserveWidth !== prev[12], rightChg = rightReserveWidth !== prev[13];
             const rChg = leftChg || rightChg;
@@ -4648,8 +4899,9 @@ var require_dual_mascot_rig = __commonJS({
               enforceGroundSeparation();
             }
             if (yieldMode !== prev[5] || leapOffsetY !== prev[6]) syncPeekInteractivity();
+            if (!sleepOnIdle && dozing && !isHostSleeping() && !isWindowBlurred()) wakeUp();
             if ((streaming || hasError) && dozing && !isHostSleeping() && !isWindowBlurred()) setDozing(false);
-            if (reducedMotion !== prev[10] || streaming !== prev[2] || hasError !== prev[4] || yieldMode !== prev[5] || orchestrator !== prev[9] || mascotSpec !== prev[11]) syncHeartbeat();
+            if (reducedMotion !== prev[10] || streaming !== prev[2] || hasError !== prev[4] || yieldMode !== prev[5] || orchestrator !== prev[9] || mascotSpec !== prev[11] || squadChanged || sleepOnIdle !== prev[16]) syncHeartbeat();
             renderAllFrames();
           },
           notify: handleNotify,
@@ -4891,7 +5143,11 @@ var require_dual_mascot_rig = __commonJS({
             const now = nowMs(), habMode = resolveHabitatMode(), habLight = evalActorHabLight(actors.clawd || activeMainActors()[0] || null, habMode);
             return {
               camp,
+              campOverride,
               mascot: mascotSpec,
+              squadOrder: [...squadOrder],
+              winter: { ...winterMap },
+              sleepOnIdle,
               roster: { ...roster },
               miniPileEnabled,
               quadEnabled,
@@ -5046,12 +5302,14 @@ var require_dual_mascot_rig = __commonJS({
         CAT_PARTS,
         DRAGON_PARTS,
         WHALE_PARTS,
+        WINTER_PARTS,
         MINI_SPRITES,
         MINI_ANIM_FRAMES,
         PROPS,
         SYMS,
         mascotArt,
         MASCOT_SPECIES_ORDER,
+        MASCOT_KINDS,
         MASCOT_MAX_PER_SPECIES,
         MASCOT_MAX_TOTAL,
         HABITAT_MODES,
@@ -5063,6 +5321,8 @@ var require_dual_mascot_rig = __commonJS({
         encodeMascotSpec,
         normalizeMascotValue,
         isValidMascotValue,
+        normalizeSquadOrder,
+        normalizeWinterMap,
         resolveClawdStandGrid,
         drawLayerSet,
         renderPixelLayers,
@@ -8286,8 +8546,19 @@ function syncGlassStyle(theme, level) {
 }
 
 // src/settings.js
+var import_dual_mascot_rig = __toESM(require_dual_mascot_rig(), 1);
 var AUTO_PAIR_MODES = ["off", "cool", "warm"];
 var PET_ROSTERS = ["quad", "crab", "quad-minis"];
+var PET_KINDS = ["whale", "clawd", "dragon", "cat"];
+var PET_SIZES = ["sm", "md"];
+var PET_HABITATS = ["auto", ...import_dual_mascot_rig.default?.HABITAT_MODES || []];
+var PET_META = {
+  whale: { color: "#4e6fff" },
+  clawd: { color: "#d97757" },
+  dragon: { color: "#7e95cc" },
+  cat: { color: "#947fd6" }
+};
+var DEFAULT_WINTER_PETS = { whale: true, clawd: true, dragon: true, cat: true };
 var PREF_KEY = "dsh-obsidian-prism:prefs";
 var LAYER_SOURCE = "dsh-obsidian-prism/layers";
 var COPY = {
@@ -8326,6 +8597,36 @@ var COPY = {
     "pet.roster.quad": "四宠同台",
     "pet.roster.crab": "双宠经典",
     "pet.roster.quad-minis": "四宠 + 迷你蟹",
+    "pet.kind.whale": "蓝鲸",
+    "pet.kind.clawd": "Clawd",
+    "pet.kind.dragon": "小龙",
+    "pet.kind.cat": "紫猫",
+    "pet.order.title": "出场顺序",
+    "pet.order.hint": "点头像增减成员，拖动名字排序，点名字设为领队。",
+    "pet.order.leader": "当前领队",
+    "pet.order.setLeader": "设为领队",
+    "pet.order.minOne": "至少保留 1 只伙伴",
+    "pet.winter.all": "全员冬装",
+    "pet.winter.togglePet": "切换单宠冬装",
+    "pet.snow": "打字落雪",
+    "pet.size": "尺寸",
+    "pet.size.sm": "小巧",
+    "pet.size.md": "标准",
+    "pet.minis": "迷你蟹",
+    "pet.sleepOnIdle": "空闲时打盹",
+    "pet.habitat": "桌面摆件",
+    "pet.habitat.auto": "昼夜自动",
+    "pet.habitat.lamp": "台灯",
+    "pet.habitat.lantern": "灯笼",
+    "pet.habitat.candle": "蜡烛",
+    "pet.habitat.campfire": "篝火",
+    "pet.habitat.crystal": "水晶",
+    "pet.habitat.starjar": "星光瓶",
+    "pet.habitat.cactus": "仙人掌",
+    "pet.habitat.hourglass": "沙漏",
+    "pet.habitat.coffee": "咖啡",
+    "pet.habitat.books": "书堆",
+    "pet.habitat.vinyl": "黑胶",
     "heroSweep.label": "首页流体色散",
     "heatmap.setting": "首页活跃热力图",
     "sessionManager.setting": "会话管理",
@@ -8397,6 +8698,36 @@ var COPY = {
     "pet.roster.quad": "Quad squad",
     "pet.roster.crab": "Classic duo",
     "pet.roster.quad-minis": "Quad + Minis",
+    "pet.kind.whale": "Whale",
+    "pet.kind.clawd": "Clawd",
+    "pet.kind.dragon": "Dragon",
+    "pet.kind.cat": "Cat",
+    "pet.order.title": "Lineup order",
+    "pet.order.hint": "Click avatars to add/remove, drag names to reorder, click a name to set leader.",
+    "pet.order.leader": "Leader",
+    "pet.order.setLeader": "Set as leader",
+    "pet.order.minOne": "Keep at least 1 companion",
+    "pet.winter.all": "Winter outfits",
+    "pet.winter.togglePet": "Toggle winter outfit",
+    "pet.snow": "Typing snow",
+    "pet.size": "Size",
+    "pet.size.sm": "Small",
+    "pet.size.md": "Regular",
+    "pet.minis": "Mini crabs",
+    "pet.sleepOnIdle": "Nap when idle",
+    "pet.habitat": "Desk ornament",
+    "pet.habitat.auto": "Auto",
+    "pet.habitat.lamp": "Lamp",
+    "pet.habitat.lantern": "Lantern",
+    "pet.habitat.candle": "Candle",
+    "pet.habitat.campfire": "Campfire",
+    "pet.habitat.crystal": "Crystal",
+    "pet.habitat.starjar": "Star jar",
+    "pet.habitat.cactus": "Cactus",
+    "pet.habitat.hourglass": "Hourglass",
+    "pet.habitat.coffee": "Coffee",
+    "pet.habitat.books": "Books",
+    "pet.habitat.vinyl": "Vinyl",
     "heroSweep.label": "Fluid prism backdrop",
     "heatmap.setting": "Home activity heatmap",
     "sessionManager.setting": "Session management",
@@ -8460,8 +8791,68 @@ var ROW_CSS = [
   ".facet-switch[aria-checked=true] .facet-switch-track{border-color:transparent;background:var(--dsw-alias-brand-primary)}",
   ".facet-switch[aria-checked=true] .facet-switch-track::before{transform:translateX(13px);background:var(--dsw-alias-label-primary-foreground,#fff)}",
   ".facet-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
-  "@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before{transition:none}}"
+  ".facet-pet-panel{display:flex;flex-direction:column;gap:10px;padding:12px;margin-top:2px;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform))}",
+  ".facet-pet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}",
+  ".facet-pet-head-title{font-size:13px;font-weight:500;line-height:20px;color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}",
+  "@media(max-width:460px){.facet-pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+  ".facet-pet-card{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px 8px;border:1px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-base,transparent);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:16px;cursor:pointer;transition:border-color .16s,background-color .16s,color .16s,transform .12s}",
+  ".facet-pet-card:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-card[aria-pressed=true]{border-color:color-mix(in srgb,var(--pet-color) 72%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--pet-color) 11%,var(--dsw-alias-bg-base,transparent));color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-card:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+  ".facet-pet-canvas{display:block;width:60px;height:54px;image-rendering:pixelated;pointer-events:none;transition:opacity .16s,filter .16s}",
+  ".facet-pet-card[aria-pressed=false] .facet-pet-canvas{opacity:.48;filter:saturate(.65)}",
+  ".facet-pet-card[aria-pressed=false]:hover .facet-pet-canvas{opacity:.75;filter:saturate(.85)}",
+  ".facet-pet-name{font-size:12px;font-weight:500;line-height:16px;white-space:nowrap}",
+  ".facet-pet-badge{position:absolute;top:5px;right:5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;corner-shape:round;font-size:10px;font-weight:600;line-height:1;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform));color:var(--dsw-alias-label-primary);border:.5px solid var(--dsw-alias-border-l3)}",
+  ".facet-pet-badge[data-leader=true]{background:var(--pet-color);border-color:transparent;color:#fff}",
+  ".facet-pet-sub{display:flex;flex-direction:column;gap:8px;padding:10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-base,transparent)}",
+  ".facet-pet-sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-quota{font-size:11px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}",
+  ".facet-pet-order-track{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform));border:.5px solid var(--dsw-alias-border-l3)}",
+  ".facet-pet-chip{flex:1 1 0;min-width:64px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px;border:1px solid transparent;border-radius:var(--dsw-radius-xs,6px);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:16px;cursor:grab;user-select:none;transition:background-color .14s,border-color .14s,color .14s,opacity .14s}",
+  ".facet-pet-chip:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-chip[data-leader=true]{background:color-mix(in srgb,var(--pet-color) 14%,var(--dsw-alias-bg-base,transparent));border-color:color-mix(in srgb,var(--pet-color) 55%,var(--dsw-alias-border-l2));color:var(--dsw-alias-label-primary);font-weight:500}",
+  ".facet-pet-chip[data-dragging=true]{opacity:.45;cursor:grabbing}",
+  ".facet-pet-chip[data-drop-target=true]{border-color:var(--dsw-alias-brand-primary);box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary)}",
+  ".facet-pet-chip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
+  ".facet-pet-chip-dot{width:7px;height:7px;border-radius:50%;corner-shape:round;flex:none;background:var(--pet-color)}",
+  ".facet-pet-hint{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}",
+  ".facet-pet-winter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}",
+  ".facet-pet-winter-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}",
+  "@media(max-width:460px){.facet-pet-winter-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+  ".facet-pet-pill{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border:.5px solid var(--dsw-alias-border-l3);border-radius:999px;corner-shape:round;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;cursor:pointer;transition:background-color .14s,border-color .14s,color .14s}",
+  ".facet-pet-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-pill[aria-pressed=true]{border-color:color-mix(in srgb,var(--pet-color) 62%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--pet-color) 13%,transparent);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
+  ".facet-pet-opts{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}",
+  ".facet-pet-size-row{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+  ".facet-pet-size-row .facet-seg button{padding:3px 10px;font-size:11px;line-height:16px}",
+  ".facet-pet-habitats{display:flex;flex-wrap:wrap;gap:5px}",
+  ".facet-pet-hab-chip{box-sizing:border-box;padding:3px 8px;border:.5px solid var(--dsw-alias-border-l3);border-radius:999px;corner-shape:round;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;cursor:pointer;transition:background-color .14s,border-color .14s,color .14s}",
+  ".facet-pet-hab-chip:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-hab-chip[aria-pressed=true]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 13%,transparent);color:var(--dsw-alias-label-primary)}",
+  ".facet-pet-hab-chip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
+  "@media(prefers-reduced-motion:reduce){.facet-switch-track,.facet-switch-track::before,.facet-pet-card,.facet-pet-canvas,.facet-pet-chip,.facet-pet-pill,.facet-pet-hab-chip{transition:none}}"
 ].join("");
+function deriveLegacyRoster(squad, minis) {
+  const hasW = squad.includes("whale");
+  const hasC = squad.includes("clawd");
+  const hasD = squad.includes("dragon");
+  const hasK = squad.includes("cat");
+  if (hasW && hasC && hasD && hasK) return minis ? "quad-minis" : "quad";
+  if (hasW && hasC && !hasD && !hasK && !minis) return "crab";
+  return "quad";
+}
+function normalizeWinterPets(raw) {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_WINTER_PETS };
+  return {
+    whale: typeof raw.whale === "boolean" ? raw.whale : true,
+    clawd: typeof raw.clawd === "boolean" ? raw.clawd : true,
+    dragon: typeof raw.dragon === "boolean" ? raw.dragon : true,
+    cat: typeof raw.cat === "boolean" ? raw.cat : true
+  };
+}
 function readPrefs() {
   const fallback = {
     palette: "auto",
@@ -8471,6 +8862,14 @@ function readPrefs() {
     glass: "standard",
     showPet: true,
     petRoster: "quad",
+    petSquad: [...PET_KINDS],
+    petMinis: false,
+    petSnow: false,
+    petSize: "md",
+    petSleepOnIdle: true,
+    petHabitat: "auto",
+    petWinterEnabled: false,
+    petWinterPets: { ...DEFAULT_WINTER_PETS },
     heroSweep: true,
     showHeatmap: true,
     heatmapCollapsed: null,
@@ -8480,6 +8879,12 @@ function readPrefs() {
     const raw = window.localStorage.getItem(PREF_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
+    const legacyRoster = PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster;
+    const migratedSquad = legacyRoster === "crab" ? ["whale", "clawd"] : [...PET_KINDS];
+    const petSquad = Array.isArray(parsed.petSquad) && parsed.petSquad.length > 0 ? import_dual_mascot_rig.default.normalizeSquadOrder(parsed.petSquad, migratedSquad) : migratedSquad;
+    const petMinis = typeof parsed.petMinis === "boolean" ? parsed.petMinis : legacyRoster === "quad-minis";
+    const petWinterEnabled = typeof parsed.petWinterEnabled === "boolean" ? parsed.petWinterEnabled : fallback.petWinterEnabled;
+    const petWinterPets = normalizeWinterPets(parsed.petWinterPets);
     return {
       palette: THEMES.some((theme) => theme.id === parsed.palette) ? parsed.palette : fallback.palette,
       autoPair: AUTO_PAIR_MODES.includes(parsed.autoPair) ? parsed.autoPair : fallback.autoPair,
@@ -8487,7 +8892,15 @@ function readPrefs() {
       radius: typeof parsed.radius === "string" ? parsed.radius : fallback.radius,
       glass: GLASS_LEVELS.includes(parsed.glass) ? parsed.glass : fallback.glass,
       showPet: typeof parsed.showPet === "boolean" ? parsed.showPet : fallback.showPet,
-      petRoster: PET_ROSTERS.includes(parsed.petRoster) ? parsed.petRoster : fallback.petRoster,
+      petRoster: deriveLegacyRoster(petSquad, petMinis),
+      petSquad,
+      petMinis,
+      petSnow: typeof parsed.petSnow === "boolean" ? parsed.petSnow : fallback.petSnow,
+      petSize: PET_SIZES.includes(parsed.petSize) ? parsed.petSize : fallback.petSize,
+      petSleepOnIdle: typeof parsed.petSleepOnIdle === "boolean" ? parsed.petSleepOnIdle : fallback.petSleepOnIdle,
+      petHabitat: PET_HABITATS.includes(parsed.petHabitat) ? parsed.petHabitat : fallback.petHabitat,
+      petWinterEnabled,
+      petWinterPets,
       heroSweep: typeof parsed.heroSweep === "boolean" ? parsed.heroSweep : fallback.heroSweep,
       showHeatmap: typeof parsed.showHeatmap === "boolean" ? parsed.showHeatmap : fallback.showHeatmap,
       heatmapCollapsed: typeof parsed.heatmapCollapsed === "boolean" ? parsed.heatmapCollapsed : fallback.heatmapCollapsed,
@@ -8778,7 +9191,11 @@ function createController(ctx) {
   }
   const themeDisposer = ctx.on("theme/change", onThemeChange);
   return {
-    get: () => ({ ...prefs }),
+    get: () => ({
+      ...prefs,
+      petSquad: [...prefs.petSquad],
+      petWinterPets: { ...prefs.petWinterPets }
+    }),
     getColorScheme,
     getResolvedPalette,
     isFacetActive,
@@ -8823,8 +9240,104 @@ function createController(ctx) {
       commit({ syncTheme: false });
     },
     setPetRoster(roster) {
-      if (!PET_ROSTERS.includes(roster) || prefs.petRoster === roster) return;
-      prefs.petRoster = roster;
+      if (!PET_ROSTERS.includes(roster)) return;
+      prefs.petSquad = roster === "crab" ? ["whale", "clawd"] : [...PET_KINDS];
+      prefs.petMinis = roster === "quad-minis";
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    togglePetMember(kind) {
+      if (!PET_KINDS.includes(kind)) return;
+      const idx = prefs.petSquad.indexOf(kind);
+      if (idx >= 0) {
+        if (prefs.petSquad.length <= 1) return;
+        prefs.petSquad = prefs.petSquad.filter((item) => item !== kind);
+      } else {
+        if (prefs.petSquad.length >= PET_KINDS.length) return;
+        prefs.petSquad = [...prefs.petSquad, kind];
+      }
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    setPetLeader(kind) {
+      if (!PET_KINDS.includes(kind)) return;
+      if (!prefs.petSquad.includes(kind)) return;
+      if (prefs.petSquad[0] === kind) return;
+      prefs.petSquad = [kind, ...prefs.petSquad.filter((item) => item !== kind)];
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    reorderPetSquad(fromKind, toKind) {
+      if (!fromKind || !toKind || fromKind === toKind) return;
+      const fromIdx = prefs.petSquad.indexOf(fromKind);
+      const toIdx = prefs.petSquad.indexOf(toKind);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const next = [...prefs.petSquad];
+      next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, fromKind);
+      prefs.petSquad = next;
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    movePetByOffset(kind, delta) {
+      const idx = prefs.petSquad.indexOf(kind);
+      if (idx < 0) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= prefs.petSquad.length) return;
+      const next = [...prefs.petSquad];
+      next.splice(idx, 1);
+      next.splice(targetIdx, 0, kind);
+      prefs.petSquad = next;
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    setPetMinis(enabled) {
+      const next = Boolean(enabled);
+      if (prefs.petMinis === next) return;
+      prefs.petMinis = next;
+      prefs.petRoster = deriveLegacyRoster(prefs.petSquad, prefs.petMinis);
+      commit({ syncTheme: false });
+    },
+    setPetSnow(enabled) {
+      const next = Boolean(enabled);
+      if (prefs.petSnow === next) return;
+      prefs.petSnow = next;
+      commit({ syncTheme: false });
+    },
+    setPetSize(size) {
+      if (!PET_SIZES.includes(size) || prefs.petSize === size) return;
+      prefs.petSize = size;
+      commit({ syncTheme: false });
+    },
+    setPetSleepOnIdle(enabled) {
+      const next = Boolean(enabled);
+      if (prefs.petSleepOnIdle === next) return;
+      prefs.petSleepOnIdle = next;
+      commit({ syncTheme: false });
+    },
+    setPetHabitat(mode) {
+      if (!PET_HABITATS.includes(mode) || prefs.petHabitat === mode) return;
+      prefs.petHabitat = mode;
+      commit({ syncTheme: false });
+    },
+    setPetWinterEnabled(enabled) {
+      const next = Boolean(enabled);
+      if (prefs.petWinterEnabled === next) return;
+      prefs.petWinterEnabled = next;
+      if (next && !PET_KINDS.some((kind) => prefs.petWinterPets[kind])) {
+        prefs.petWinterPets = { ...DEFAULT_WINTER_PETS };
+      }
+      commit({ syncTheme: false });
+    },
+    togglePetWinterFor(kind) {
+      if (!PET_KINDS.includes(kind)) return;
+      const nextPets = { ...prefs.petWinterPets, [kind]: !prefs.petWinterPets[kind] };
+      prefs.petWinterPets = nextPets;
+      if (!PET_KINDS.some((k) => nextPets[k])) {
+        prefs.petWinterEnabled = false;
+      } else if (!prefs.petWinterEnabled) {
+        prefs.petWinterEnabled = true;
+      }
       commit({ syncTheme: false });
     },
     setHeroSweep(enabled) {
@@ -8864,12 +9377,50 @@ function createController(ctx) {
   };
 }
 function createFacetRow(React3) {
+  function PetAvatarCanvas({ kind, winter }) {
+    const canvasRef = React3.useRef(null);
+    React3.useEffect(() => {
+      const cv = canvasRef.current;
+      if (!cv || typeof import_dual_mascot_rig.default?.mascotArt?.drawMainActor !== "function") return void 0;
+      const cssW = 60;
+      const cssH = 54;
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+      cv.width = Math.round(cssW * dpr);
+      cv.height = Math.round(cssH * dpr);
+      const ctx = cv.getContext("2d");
+      if (!ctx) return void 0;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.imageSmoothingEnabled = false;
+      import_dual_mascot_rig.default.mascotArt.drawMainActor(ctx, kind, "idle", 0, 2, 6, 3, {
+        winter: Boolean(winter),
+        noShadow: true,
+        reduced: true
+      });
+      ctx.restore();
+      return () => {
+        cv.width = 0;
+        cv.height = 0;
+      };
+    }, [kind, winter]);
+    return React3.createElement("canvas", {
+      ref: canvasRef,
+      className: "facet-pet-canvas",
+      "aria-hidden": true
+    });
+  }
   return function FacetRow2({ controller, t }) {
     const [prefs, setPrefs] = React3.useState(controller.get());
+    const [dragKind, setDragKind] = React3.useState(null);
+    const [dropKind, setDropKind] = React3.useState(null);
+    const suppressClickUntilRef = React3.useRef(0);
     React3.useEffect(() => controller.subscribe(() => setPrefs(controller.get())), [controller]);
     const resolvedPalette = controller.getResolvedPalette();
     const followsHost = !controller.isFacetActive();
     const scheme = controller.getColorScheme();
+    const squad = prefs.petSquad || PET_KINDS;
+    const winterPets = prefs.petWinterPets || DEFAULT_WINTER_PETS;
     const palette = [{ id: "auto", title: t("auto"), swatch: null }].concat(
       THEMES.map((theme) => ({
         id: theme.id,
@@ -9024,22 +9575,229 @@ function createFacetRow(React3) {
         ),
         React3.createElement(
           "div",
-          { className: "facet-row" },
-          React3.createElement("span", { className: "facet-key" }, t("pet.roster")),
+          { className: "facet-pet-panel" },
           React3.createElement(
             "div",
-            { className: "facet-seg", role: "group", "aria-label": t("pet.roster") },
-            PET_ROSTERS.map(
-              (roster) => React3.createElement(
-                "button",
-                {
-                  key: roster,
-                  type: "button",
-                  disabled: !prefs.showPet,
-                  "aria-pressed": prefs.petRoster === roster,
-                  onClick: () => controller.setPetRoster(roster)
-                },
-                t(`pet.roster.${roster}`)
+            { className: "facet-pet-head" },
+            React3.createElement("span", { className: "facet-pet-head-title" }, t("pet.label")),
+            React3.createElement(
+              "button",
+              {
+                type: "button",
+                className: "facet-switch",
+                role: "switch",
+                "aria-checked": prefs.showPet,
+                "aria-label": t("pet.label"),
+                onClick: () => controller.setPetVisible(!controller.get().showPet)
+              },
+              React3.createElement("span", { className: "facet-switch-track", "aria-hidden": true })
+            )
+          ),
+          prefs.showPet && React3.createElement(
+            React3.Fragment,
+            null,
+            React3.createElement(
+              "div",
+              { className: "facet-pet-grid", role: "group", "aria-label": t("pet.roster") },
+              PET_KINDS.map((kind) => {
+                const slotIdx = squad.indexOf(kind);
+                const selected = slotIdx >= 0;
+                const isLastOne = selected && squad.length <= 1;
+                const winterOn = Boolean(prefs.petWinterEnabled && winterPets[kind]);
+                const label = t(`pet.kind.${kind}`);
+                return React3.createElement(
+                  "button",
+                  {
+                    key: kind,
+                    type: "button",
+                    className: "facet-pet-card",
+                    "aria-pressed": selected,
+                    "data-pet-kind": kind,
+                    style: { "--pet-color": PET_META[kind].color },
+                    title: isLastOne ? t("pet.order.minOne") : label,
+                    onClick: () => controller.togglePetMember(kind)
+                  },
+                  selected && React3.createElement(
+                    "span",
+                    {
+                      className: "facet-pet-badge",
+                      "data-leader": slotIdx === 0 ? "true" : void 0,
+                      "aria-hidden": true
+                    },
+                    String(slotIdx + 1)
+                  ),
+                  React3.createElement(PetAvatarCanvas, { kind, winter: winterOn }),
+                  React3.createElement("span", { className: "facet-pet-name" }, label)
+                );
+              })
+            ),
+            React3.createElement(
+              "div",
+              { className: "facet-pet-sub" },
+              React3.createElement(
+                "div",
+                { className: "facet-pet-sub-head" },
+                React3.createElement("span", null, t("pet.order.title")),
+                React3.createElement("span", { className: "facet-pet-quota" }, `${squad.length} / ${PET_KINDS.length}`)
+              ),
+              React3.createElement(
+                "div",
+                { className: "facet-pet-order-track", role: "list", "aria-label": t("pet.order.title") },
+                squad.map((kind, idx) => {
+                  const isLeader = idx === 0;
+                  const label = t(`pet.kind.${kind}`);
+                  return React3.createElement(
+                    "button",
+                    {
+                      key: kind,
+                      type: "button",
+                      role: "listitem",
+                      draggable: squad.length > 1,
+                      className: "facet-pet-chip",
+                      "data-pet-chip": kind,
+                      "data-leader": isLeader ? "true" : void 0,
+                      "data-dragging": dragKind === kind ? "true" : void 0,
+                      "data-drop-target": dropKind === kind && dragKind !== kind ? "true" : void 0,
+                      style: { "--pet-color": PET_META[kind].color },
+                      title: isLeader ? `${label} · ${t("pet.order.leader")}` : `${label} · ${t("pet.order.setLeader")}`,
+                      onClick: () => {
+                        if (Date.now() < suppressClickUntilRef.current) return;
+                        controller.setPetLeader(kind);
+                      },
+                      onDragStart: (event) => {
+                        suppressClickUntilRef.current = Date.now() + 300;
+                        setDragKind(kind);
+                        try {
+                          event.dataTransfer.effectAllowed = "move";
+                          event.dataTransfer.setData("text/plain", kind);
+                        } catch {
+                        }
+                      },
+                      onDragOver: (event) => {
+                        if (!dragKind || dragKind === kind) return;
+                        event.preventDefault();
+                        if (dropKind !== kind) setDropKind(kind);
+                      },
+                      onDragLeave: () => {
+                        if (dropKind === kind) setDropKind(null);
+                      },
+                      onDrop: (event) => {
+                        event.preventDefault();
+                        suppressClickUntilRef.current = Date.now() + 200;
+                        const from = dragKind || event.dataTransfer?.getData?.("text/plain");
+                        if (from && from !== kind) controller.reorderPetSquad(from, kind);
+                        setDragKind(null);
+                        setDropKind(null);
+                      },
+                      onDragEnd: () => {
+                        suppressClickUntilRef.current = Date.now() + 200;
+                        setDragKind(null);
+                        setDropKind(null);
+                      },
+                      onKeyDown: (event) => {
+                        if (event.key === "ArrowLeft") {
+                          event.preventDefault();
+                          controller.movePetByOffset(kind, -1);
+                        } else if (event.key === "ArrowRight") {
+                          event.preventDefault();
+                          controller.movePetByOffset(kind, 1);
+                        }
+                      }
+                    },
+                    React3.createElement("span", { className: "facet-pet-chip-dot", "aria-hidden": true }),
+                    React3.createElement("span", null, label)
+                  );
+                })
+              ),
+              React3.createElement("div", { className: "facet-pet-hint" }, t("pet.order.hint"))
+            ),
+            React3.createElement(
+              "div",
+              { className: "facet-pet-sub" },
+              React3.createElement(
+                "div",
+                { className: "facet-pet-winter-row" },
+                featureSwitch("pet.winter.all", Boolean(prefs.petWinterEnabled), () => controller.setPetWinterEnabled(!controller.get().petWinterEnabled)),
+                featureSwitch("pet.snow", Boolean(prefs.petSnow), () => controller.setPetSnow(!controller.get().petSnow))
+              ),
+              prefs.petWinterEnabled && React3.createElement(
+                "div",
+                { className: "facet-pet-winter-pills", role: "group", "aria-label": t("pet.winter.togglePet") },
+                PET_KINDS.map((kind) => {
+                  const on = Boolean(winterPets[kind]);
+                  const label = t(`pet.kind.${kind}`);
+                  return React3.createElement(
+                    "button",
+                    {
+                      key: kind,
+                      type: "button",
+                      className: "facet-pet-pill",
+                      "aria-pressed": on,
+                      "data-winter-pet": kind,
+                      style: { "--pet-color": PET_META[kind].color },
+                      onClick: () => controller.togglePetWinterFor(kind)
+                    },
+                    on ? `✓ ${label}` : label
+                  );
+                })
+              )
+            ),
+            React3.createElement(
+              "div",
+              { className: "facet-pet-sub" },
+              React3.createElement(
+                "div",
+                { className: "facet-pet-opts" },
+                React3.createElement(
+                  "div",
+                  { className: "facet-pet-size-row" },
+                  React3.createElement("span", null, t("pet.size")),
+                  React3.createElement(
+                    "div",
+                    { className: "facet-seg", role: "group", "aria-label": t("pet.size") },
+                    PET_SIZES.map(
+                      (sz) => React3.createElement(
+                        "button",
+                        {
+                          key: sz,
+                          type: "button",
+                          "aria-pressed": (prefs.petSize || "md") === sz,
+                          onClick: () => controller.setPetSize(sz)
+                        },
+                        t(`pet.size.${sz}`)
+                      )
+                    )
+                  )
+                ),
+                featureSwitch("pet.minis", Boolean(prefs.petMinis), () => controller.setPetMinis(!controller.get().petMinis)),
+                featureSwitch("pet.sleepOnIdle", prefs.petSleepOnIdle !== false, () => controller.setPetSleepOnIdle(!(controller.get().petSleepOnIdle !== false)))
+              )
+            ),
+            React3.createElement(
+              "div",
+              { className: "facet-pet-sub" },
+              React3.createElement(
+                "div",
+                { className: "facet-pet-sub-head" },
+                React3.createElement("span", null, t("pet.habitat"))
+              ),
+              React3.createElement(
+                "div",
+                { className: "facet-pet-habitats", role: "group", "aria-label": t("pet.habitat") },
+                PET_HABITATS.map(
+                  (mode) => React3.createElement(
+                    "button",
+                    {
+                      key: mode,
+                      type: "button",
+                      className: "facet-pet-hab-chip",
+                      "aria-pressed": (prefs.petHabitat || "auto") === mode,
+                      "data-pet-habitat": mode,
+                      onClick: () => controller.setPetHabitat(mode)
+                    },
+                    t(`pet.habitat.${mode}`)
+                  )
+                )
               )
             )
           )
@@ -9047,7 +9805,6 @@ function createFacetRow(React3) {
         React3.createElement(
           "div",
           { className: "facet-row facet-switches" },
-          featureSwitch("pet.label", prefs.showPet, () => controller.setPetVisible(!controller.get().showPet)),
           featureSwitch("heroSweep.label", prefs.heroSweep, () => controller.setHeroSweep(!controller.get().heroSweep)),
           featureSwitch("heatmap.setting", prefs.showHeatmap, () => controller.setHeatmapVisible(!controller.get().showHeatmap)),
           featureSwitch(
@@ -9928,7 +10685,7 @@ function createCrystalModelLabel(React3) {
 }
 
 // src/pet.js
-var import_dual_mascot_rig = __toESM(require_dual_mascot_rig(), 1);
+var import_dual_mascot_rig2 = __toESM(require_dual_mascot_rig(), 1);
 var STAGE_CSS = `
 .facet-pet-overlay {
   position: absolute;
@@ -10046,6 +10803,32 @@ var STAGE_CSS = `
 }
 .facet-mascot-stage[data-ag-mascot-peek="1"] .ag-v2-mascot-actor::after {
   opacity: 0 !important;
+}
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mascot-canvas {
+  transform: scale(0.84);
+  transform-origin: 50% 92%;
+}
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mascot-actor::after {
+  transform: translateX(-50%) scale(0.84);
+}
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mini-pile {
+  transform: scale(0.84);
+  transform-origin: left bottom;
+}
+.facet-mascot-stage .facet-pet-flake {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: rgba(235, 245, 255, 0.92);
+  box-shadow: 0 0 4px rgba(190, 220, 255, 0.55);
+  pointer-events: none;
+  z-index: 25;
+}
+.facet-mascot-stage[data-facet-scheme="light"] .facet-pet-flake {
+  background: rgba(120, 170, 240, 0.88);
+  box-shadow: 0 0 4px rgba(100, 150, 230, 0.35);
 }
 `;
 function selectSessionState(session) {
@@ -10211,18 +10994,44 @@ function createComposerMascotOverlay(React3) {
   }
   function OverlayInner({ controller, t }) {
     const enabled = React3.useSyncExternalStore(controller.subscribe, () => controller.get().showPet);
-    const roster = React3.useSyncExternalStore(controller.subscribe, () => controller.get().petRoster);
+    const squadKey = React3.useSyncExternalStore(controller.subscribe, () => (controller.get().petSquad || []).join(","));
+    const minisEnabled = React3.useSyncExternalStore(controller.subscribe, () => Boolean(controller.get().petMinis));
+    const snowEnabled = React3.useSyncExternalStore(controller.subscribe, () => Boolean(controller.get().petSnow));
+    const petSize = React3.useSyncExternalStore(controller.subscribe, () => controller.get().petSize || "md");
+    const sleepOnIdle = React3.useSyncExternalStore(controller.subscribe, () => controller.get().petSleepOnIdle !== false);
+    const petHabitat = React3.useSyncExternalStore(controller.subscribe, () => controller.get().petHabitat || "auto");
+    const winterKey = React3.useSyncExternalStore(controller.subscribe, () => {
+      const p = controller.get();
+      if (!p.petWinterEnabled) return "0000";
+      const wp = p.petWinterPets || {};
+      return `${wp.whale ? 1 : 0}${wp.clawd ? 1 : 0}${wp.dragon ? 1 : 0}${wp.cat ? 1 : 0}`;
+    });
     const scheme = React3.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme());
     const accent = React3.useSyncExternalStore(controller.subscribe, () => controller.get().accent);
     const resolvedPalette = React3.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette());
+    const squadOrder = React3.useMemo(
+      () => squadKey ? squadKey.split(",").filter(Boolean) : ["whale", "clawd", "dragon", "cat"],
+      [squadKey]
+    );
+    const winterMap = React3.useMemo(() => ({
+      whale: winterKey[0] === "1",
+      clawd: winterKey[1] === "1",
+      dragon: winterKey[2] === "1",
+      cat: winterKey[3] === "1"
+    }), [winterKey]);
     const [sessionInfo, setSessionInfo] = React3.useState({ state: "idle", camp: "deepseek" });
     const overlayRef = React3.useRef(null);
     const stageRef = React3.useRef(null);
     const rigRef = React3.useRef(null);
     const alignRef = React3.useRef(null);
     const prevRunningRef = React3.useRef(false);
-    const initialRef = React3.useRef({ roster, camp: "deepseek" });
-    initialRef.current.roster = roster;
+    const initialRef = React3.useRef({ squadOrder, minisEnabled, snowEnabled, sleepOnIdle, petHabitat, winterMap, camp: "deepseek" });
+    initialRef.current.squadOrder = squadOrder;
+    initialRef.current.minisEnabled = minisEnabled;
+    initialRef.current.snowEnabled = snowEnabled;
+    initialRef.current.sleepOnIdle = sleepOnIdle;
+    initialRef.current.petHabitat = petHabitat;
+    initialRef.current.winterMap = winterMap;
     const paletteTone = resolvedPalette === "facet-charcoal" || resolvedPalette === "facet-alabaster" ? "warm" : "default";
     const state = sessionInfo.state;
     const camp = sessionInfo.camp;
@@ -10233,7 +11042,7 @@ function createComposerMascotOverlay(React3) {
       if (!enabled) return void 0;
       const overlayEl = overlayRef.current;
       const hostEl = stageRef.current;
-      if (!overlayEl || !hostEl || typeof import_dual_mascot_rig.default?.mountDualMascotStage !== "function") return void 0;
+      if (!overlayEl || !hostEl || typeof import_dual_mascot_rig2.default?.mountDualMascotStage !== "function") return void 0;
       const chatEl = overlayEl.closest('[data-conversation-region="chat"]');
       if (chatEl?.getAttribute("data-conversation-variant") === "embedded") return void 0;
       let disposed = false;
@@ -10276,7 +11085,8 @@ function createComposerMascotOverlay(React3) {
         const baseTop = aboveDock ? Math.min(cr.top, dockInfo.top) : cr.top;
         const heroRow = measureHeroWorkspaceRow(chatEl, cr, baseTop);
         observeLayout(seat, card, heroRow.rowEl, ...dockInfo.elements);
-        const minFreeSpan = initialRef.current.roster === "crab" ? 176 : 248;
+        const squadCount = initialRef.current.squadOrder?.length || 4;
+        const minFreeSpan = squadCount <= 1 ? 120 : squadCount === 2 ? 176 : squadCount === 3 ? 216 : 248;
         const freeSpan = cr.width - heroRow.leftReserve - heroRow.rightReserve;
         let anchorTop = baseTop;
         let lifted = aboveDock;
@@ -10314,14 +11124,20 @@ function createComposerMascotOverlay(React3) {
       const ro = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleAlign) : null;
       if (chatEl) ro?.observe(chatEl);
       const initialLayout = alignToCard();
-      const rig = import_dual_mascot_rig.default.mountDualMascotStage(hostEl, {
-        mascot: initialRef.current.roster || "quad",
+      const rig = import_dual_mascot_rig2.default.mountDualMascotStage(hostEl, {
+        squadOrder: initialRef.current.squadOrder,
+        miniPileEnabled: initialRef.current.minisEnabled,
+        winter: initialRef.current.winterMap,
+        sleepOnIdle: initialRef.current.sleepOnIdle,
         camp: initialRef.current.camp || "deepseek",
         streaming: false,
         hasError: false,
         leftReserveWidth: initialLayout.leftReserve,
         rightReserveWidth: initialLayout.rightReserve
       });
+      if (initialRef.current.petHabitat && initialRef.current.petHabitat !== "auto") {
+        rig?.setHabitatPreview?.(initialRef.current.petHabitat);
+      }
       rigRef.current = rig;
       scheduleAlign();
       const onScroll = () => scheduleAlign();
@@ -10352,11 +11168,59 @@ function createComposerMascotOverlay(React3) {
           subtree: true
         });
       }
+      let lastSnowAt = 0;
+      const spawnTypingSnow = () => {
+        if (!initialRef.current.snowEnabled || !hostEl.isConnected) return;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+        const now = performance.now();
+        if (now - lastSnowAt < 56) return;
+        lastSnowAt = now;
+        if (hostEl.querySelectorAll(".facet-pet-flake").length >= 26) return;
+        const stageRect = hostEl.getBoundingClientRect();
+        if (stageRect.width < 40) return;
+        let x = null;
+        try {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            const r = sel.getRangeAt(0).getBoundingClientRect();
+            if (r && r.left > 0) x = r.left - stageRect.left;
+          }
+        } catch {
+        }
+        const right = stageRect.width - 12;
+        if (x === null || x < 8 || x > right) {
+          x = Math.max(16, right - 24 - Math.random() * Math.min(220, stageRect.width * 0.45));
+        }
+        for (let i = 0; i < 3; i++) {
+          const dot = document.createElement("i");
+          dot.className = "facet-pet-flake";
+          dot.setAttribute("aria-hidden", "true");
+          const startX = Math.max(10, Math.min(right, x + (Math.random() * 36 - 18)));
+          const drift = Math.round(Math.random() * 32 - 16);
+          dot.style.left = `${startX.toFixed(1)}px`;
+          hostEl.appendChild(dot);
+          if (typeof dot.animate === "function") {
+            const anim = dot.animate([
+              { transform: "translate(0px, -46px)", opacity: 0 },
+              { opacity: 0.95, offset: 0.28 },
+              { transform: `translate(${drift}px, 2px)`, opacity: 0 }
+            ], {
+              duration: 480 + Math.random() * 440,
+              easing: "ease-in"
+            });
+            anim.oncancel = anim.onfinish = () => dot.remove();
+          } else {
+            dot.remove();
+          }
+        }
+      };
       const onInput = (event) => {
+        if (event.isComposing) return;
         const target = event.target;
         if (!(target instanceof Element) || !target.closest("[data-composer-card]")) return;
         const text = typeof target.value === "string" ? target.value : target.textContent || "";
         rigRef.current?.onUserType?.(text);
+        spawnTypingSnow();
       };
       const onKeyDown = (event) => {
         if (event.key !== "Enter" || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
@@ -10372,6 +11236,7 @@ function createComposerMascotOverlay(React3) {
         }
       };
       chatEl?.addEventListener("input", onInput, true);
+      chatEl?.addEventListener("compositionend", onInput, true);
       chatEl?.addEventListener("keydown", onKeyDown, true);
       window.addEventListener("resize", scheduleAlign, { passive: true });
       chatEl?.addEventListener("transitionend", scheduleAlign, true);
@@ -10413,9 +11278,11 @@ function createComposerMascotOverlay(React3) {
         mo?.disconnect();
         observedScroller?.removeEventListener("scroll", onScroll);
         chatEl?.removeEventListener("input", onInput, true);
+        chatEl?.removeEventListener("compositionend", onInput, true);
         chatEl?.removeEventListener("keydown", onKeyDown, true);
         chatEl?.removeEventListener("transitionend", scheduleAlign, true);
         window.removeEventListener("resize", scheduleAlign);
+        hostEl.querySelectorAll(".facet-pet-flake").forEach((dot) => dot.remove());
         unsubs.forEach((off) => off());
         alignRef.current = null;
         rigRef.current = null;
@@ -10426,7 +11293,10 @@ function createComposerMascotOverlay(React3) {
       const rig = rigRef.current;
       if (!rig) return;
       rig.setState({
-        mascot: roster || "quad",
+        squadOrder,
+        miniPileEnabled: minisEnabled,
+        winter: winterMap,
+        sleepOnIdle,
         camp: camp || "deepseek",
         streaming: isRunning,
         streamTier,
@@ -10437,7 +11307,15 @@ function createComposerMascotOverlay(React3) {
         rig.notify("streamDone", { error: isError });
       }
       prevRunningRef.current = isRunning;
-    }, [roster, camp, isRunning, streamTier, isError]);
+    }, [squadOrder, minisEnabled, winterMap, sleepOnIdle, camp, isRunning, streamTier, isError]);
+    React3.useEffect(() => {
+      rigRef.current?.setHabitatPreview?.(petHabitat || "auto");
+    }, [petHabitat]);
+    React3.useEffect(() => {
+      if (!snowEnabled && stageRef.current) {
+        stageRef.current.querySelectorAll(".facet-pet-flake").forEach((dot) => dot.remove());
+      }
+    }, [snowEnabled]);
     React3.useEffect(() => {
       rigRef.current?.refreshTheme?.();
     }, [scheme, accent, paletteTone]);
@@ -10460,6 +11338,7 @@ function createComposerMascotOverlay(React3) {
           "data-facet-scheme": scheme,
           "data-facet-accent": accent,
           "data-facet-palette": paletteTone,
+          "data-pet-size": petSize,
           "aria-label": t("pet.label")
         })
       )

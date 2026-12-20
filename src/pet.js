@@ -119,6 +119,32 @@ const STAGE_CSS = `
 .facet-mascot-stage[data-ag-mascot-peek="1"] .ag-v2-mascot-actor::after {
   opacity: 0 !important;
 }
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mascot-canvas {
+  transform: scale(0.84);
+  transform-origin: 50% 92%;
+}
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mascot-actor::after {
+  transform: translateX(-50%) scale(0.84);
+}
+.facet-mascot-stage[data-pet-size="sm"] .ag-v2-mini-pile {
+  transform: scale(0.84);
+  transform-origin: left bottom;
+}
+.facet-mascot-stage .facet-pet-flake {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: rgba(235, 245, 255, 0.92);
+  box-shadow: 0 0 4px rgba(190, 220, 255, 0.55);
+  pointer-events: none;
+  z-index: 25;
+}
+.facet-mascot-stage[data-facet-scheme="light"] .facet-pet-flake {
+  background: rgba(120, 170, 240, 0.88);
+  box-shadow: 0 0 4px rgba(100, 150, 230, 0.35);
+}
 `
 
 function selectSessionState(session) {
@@ -338,10 +364,32 @@ export function createComposerMascotOverlay(React) {
 
   function OverlayInner({ controller, t }) {
     const enabled = React.useSyncExternalStore(controller.subscribe, () => controller.get().showPet)
-    const roster = React.useSyncExternalStore(controller.subscribe, () => controller.get().petRoster)
+    const squadKey = React.useSyncExternalStore(controller.subscribe, () => (controller.get().petSquad || []).join(','))
+    const minisEnabled = React.useSyncExternalStore(controller.subscribe, () => Boolean(controller.get().petMinis))
+    const snowEnabled = React.useSyncExternalStore(controller.subscribe, () => Boolean(controller.get().petSnow))
+    const petSize = React.useSyncExternalStore(controller.subscribe, () => controller.get().petSize || 'md')
+    const sleepOnIdle = React.useSyncExternalStore(controller.subscribe, () => controller.get().petSleepOnIdle !== false)
+    const petHabitat = React.useSyncExternalStore(controller.subscribe, () => controller.get().petHabitat || 'auto')
+    const winterKey = React.useSyncExternalStore(controller.subscribe, () => {
+      const p = controller.get()
+      if (!p.petWinterEnabled) return '0000'
+      const wp = p.petWinterPets || {}
+      return `${wp.whale ? 1 : 0}${wp.clawd ? 1 : 0}${wp.dragon ? 1 : 0}${wp.cat ? 1 : 0}`
+    })
     const scheme = React.useSyncExternalStore(controller.subscribe, () => controller.getColorScheme())
     const accent = React.useSyncExternalStore(controller.subscribe, () => controller.get().accent)
     const resolvedPalette = React.useSyncExternalStore(controller.subscribe, () => controller.getResolvedPalette())
+
+    const squadOrder = React.useMemo(
+      () => (squadKey ? squadKey.split(',').filter(Boolean) : ['whale', 'clawd', 'dragon', 'cat']),
+      [squadKey],
+    )
+    const winterMap = React.useMemo(() => ({
+      whale: winterKey[0] === '1',
+      clawd: winterKey[1] === '1',
+      dragon: winterKey[2] === '1',
+      cat: winterKey[3] === '1',
+    }), [winterKey])
 
     const [sessionInfo, setSessionInfo] = React.useState({ state: 'idle', camp: 'deepseek' })
     const overlayRef = React.useRef(null)
@@ -349,8 +397,13 @@ export function createComposerMascotOverlay(React) {
     const rigRef = React.useRef(null)
     const alignRef = React.useRef(null)
     const prevRunningRef = React.useRef(false)
-    const initialRef = React.useRef({ roster, camp: 'deepseek' })
-    initialRef.current.roster = roster
+    const initialRef = React.useRef({ squadOrder, minisEnabled, snowEnabled, sleepOnIdle, petHabitat, winterMap, camp: 'deepseek' })
+    initialRef.current.squadOrder = squadOrder
+    initialRef.current.minisEnabled = minisEnabled
+    initialRef.current.snowEnabled = snowEnabled
+    initialRef.current.sleepOnIdle = sleepOnIdle
+    initialRef.current.petHabitat = petHabitat
+    initialRef.current.winterMap = winterMap
 
     const paletteTone = resolvedPalette === 'facet-charcoal' || resolvedPalette === 'facet-alabaster'
       ? 'warm'
@@ -415,7 +468,8 @@ export function createComposerMascotOverlay(React) {
         const heroRow = measureHeroWorkspaceRow(chatEl, cr, baseTop)
         observeLayout(seat, card, heroRow.rowEl, ...dockInfo.elements)
 
-        const minFreeSpan = initialRef.current.roster === 'crab' ? 176 : 248
+        const squadCount = initialRef.current.squadOrder?.length || 4
+        const minFreeSpan = squadCount <= 1 ? 120 : squadCount === 2 ? 176 : squadCount === 3 ? 216 : 248
         const freeSpan = cr.width - heroRow.leftReserve - heroRow.rightReserve
         let anchorTop = baseTop
         let lifted = aboveDock
@@ -461,13 +515,19 @@ export function createComposerMascotOverlay(React) {
       // 先做一次几何对齐，让 dual-mascot-rig 初始化时就能读到真实舞台宽度与左右避让宽度。
       const initialLayout = alignToCard()
       const rig = mascotRig.mountDualMascotStage(hostEl, {
-        mascot: initialRef.current.roster || 'quad',
+        squadOrder: initialRef.current.squadOrder,
+        miniPileEnabled: initialRef.current.minisEnabled,
+        winter: initialRef.current.winterMap,
+        sleepOnIdle: initialRef.current.sleepOnIdle,
         camp: initialRef.current.camp || 'deepseek',
         streaming: false,
         hasError: false,
         leftReserveWidth: initialLayout.leftReserve,
         rightReserveWidth: initialLayout.rightReserve,
       })
+      if (initialRef.current.petHabitat && initialRef.current.petHabitat !== 'auto') {
+        rig?.setHabitatPreview?.(initialRef.current.petHabitat)
+      }
       rigRef.current = rig
       scheduleAlign()
 
@@ -501,11 +561,62 @@ export function createComposerMascotOverlay(React) {
         })
       }
 
+      let lastSnowAt = 0
+      const spawnTypingSnow = () => {
+        if (!initialRef.current.snowEnabled || !hostEl.isConnected) return
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return
+        const now = performance.now()
+        if (now - lastSnowAt < 56) return
+        lastSnowAt = now
+        if (hostEl.querySelectorAll('.facet-pet-flake').length >= 26) return
+        const stageRect = hostEl.getBoundingClientRect()
+        if (stageRect.width < 40) return
+        let x = null
+        try {
+          const sel = window.getSelection()
+          if (sel && sel.rangeCount > 0) {
+            const r = sel.getRangeAt(0).getBoundingClientRect()
+            if (r && r.left > 0) x = r.left - stageRect.left
+          }
+        } catch {
+          /* textarea 下走桌宠区域兜底 */
+        }
+        const right = stageRect.width - 12
+        if (x === null || x < 8 || x > right) {
+          // 无有效选区坐标时落在右侧活跃桌宠栖息区上方
+          x = Math.max(16, right - 24 - Math.random() * Math.min(220, stageRect.width * 0.45))
+        }
+        for (let i = 0; i < 3; i++) {
+          const dot = document.createElement('i')
+          dot.className = 'facet-pet-flake'
+          dot.setAttribute('aria-hidden', 'true')
+          const startX = Math.max(10, Math.min(right, x + (Math.random() * 36 - 18)))
+          const drift = Math.round(Math.random() * 32 - 16)
+          dot.style.left = `${startX.toFixed(1)}px`
+          hostEl.appendChild(dot)
+          if (typeof dot.animate === 'function') {
+            const anim = dot.animate([
+              { transform: 'translate(0px, -46px)', opacity: 0 },
+              { opacity: 0.95, offset: 0.28 },
+              { transform: `translate(${drift}px, 2px)`, opacity: 0 },
+            ], {
+              duration: 480 + Math.random() * 440,
+              easing: 'ease-in',
+            })
+            anim.oncancel = anim.onfinish = () => dot.remove()
+          } else {
+            dot.remove()
+          }
+        }
+      }
+
       const onInput = event => {
+        if (event.isComposing) return
         const target = event.target
         if (!(target instanceof Element) || !target.closest('[data-composer-card]')) return
         const text = typeof target.value === 'string' ? target.value : (target.textContent || '')
         rigRef.current?.onUserType?.(text)
+        spawnTypingSnow()
       }
       const onKeyDown = event => {
         if (event.key !== 'Enter' || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
@@ -521,6 +632,7 @@ export function createComposerMascotOverlay(React) {
         }
       }
       chatEl?.addEventListener('input', onInput, true)
+      chatEl?.addEventListener('compositionend', onInput, true)
       chatEl?.addEventListener('keydown', onKeyDown, true)
       window.addEventListener('resize', scheduleAlign, { passive: true })
       chatEl?.addEventListener('transitionend', scheduleAlign, true)
@@ -569,9 +681,11 @@ export function createComposerMascotOverlay(React) {
         mo?.disconnect()
         observedScroller?.removeEventListener('scroll', onScroll)
         chatEl?.removeEventListener('input', onInput, true)
+        chatEl?.removeEventListener('compositionend', onInput, true)
         chatEl?.removeEventListener('keydown', onKeyDown, true)
         chatEl?.removeEventListener('transitionend', scheduleAlign, true)
         window.removeEventListener('resize', scheduleAlign)
+        hostEl.querySelectorAll('.facet-pet-flake').forEach(dot => dot.remove())
         unsubs.forEach(off => off())
         alignRef.current = null
         rigRef.current = null
@@ -583,7 +697,10 @@ export function createComposerMascotOverlay(React) {
       const rig = rigRef.current
       if (!rig) return
       rig.setState({
-        mascot: roster || 'quad',
+        squadOrder,
+        miniPileEnabled: minisEnabled,
+        winter: winterMap,
+        sleepOnIdle,
         camp: camp || 'deepseek',
         streaming: isRunning,
         streamTier,
@@ -594,7 +711,17 @@ export function createComposerMascotOverlay(React) {
         rig.notify('streamDone', { error: isError })
       }
       prevRunningRef.current = isRunning
-    }, [roster, camp, isRunning, streamTier, isError])
+    }, [squadOrder, minisEnabled, winterMap, sleepOnIdle, camp, isRunning, streamTier, isError])
+
+    React.useEffect(() => {
+      rigRef.current?.setHabitatPreview?.(petHabitat || 'auto')
+    }, [petHabitat])
+
+    React.useEffect(() => {
+      if (!snowEnabled && stageRef.current) {
+        stageRef.current.querySelectorAll('.facet-pet-flake').forEach(dot => dot.remove())
+      }
+    }, [snowEnabled])
 
     React.useEffect(() => {
       rigRef.current?.refreshTheme?.()
@@ -620,6 +747,7 @@ export function createComposerMascotOverlay(React) {
           'data-facet-scheme': scheme,
           'data-facet-accent': accent,
           'data-facet-palette': paletteTone,
+          'data-pet-size': petSize,
           'aria-label': t('pet.label'),
         }),
       ),

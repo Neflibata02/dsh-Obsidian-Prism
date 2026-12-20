@@ -73,6 +73,11 @@ Obsidian Prism acknowledges the UI/UX concepts and interaction patterns establis
 - **Original License**: MIT License (compatible with `GPL-3.0-only`)
 - **Contribution**: Visual silhouette, cobalt-blue + white-belly palette, and water-spout animation concept of the **Deepy** DeepSeek pixel whale mascot, adapted cleanly into this repository's `16×10` zero-outline `PX=3` Clawd pixel grammar inside `dual-mascot-rig.js` alongside the original silver-white GPT Dragon (`dragon`, inspired by the community white-dragon motif with zero copied artwork).
 
+### 2.6 `XiGuaOhh/codex-prism`
+- **Repository**: <https://github.com/XiGuaOhh/codex-prism>
+- **Original License**: GNU General Public License v3.0 (`GPL-3.0-only`)
+- **Contribution**: Custom companion team selection UX (portrait cards, drag-to-reorder lineup bar, click-to-lead interaction, left-to-right stage order), differentiated four-companion pixel winter outfits with two-frame sway (`winterDecor`), lightweight Web Animations API typing snow, and desk ornament selector adapted for DSH's native settings slot inside `src/vendor/dual-mascot-rig.cjs`, `src/pet.js`, and `src/settings.js`.
+
 ---
 
 ## 3. Preserved Upstream MIT License Text
