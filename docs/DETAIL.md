@@ -16,4 +16,4 @@ Obsidian Prism 为 DeepSeek Harness 提供四套深浅配色、强调色、连�
 
 选择保存在浏览器本地：主题 id 进不了宿主内置的设置 schema（那里只认 light / dark / system），因此由本插件自己记住并在启动时重新应用。换浏览器或清空站点数据会回到默认。
 
-本插件于 2026 年 12 月 3 日将 RMvdesi 的 Obsidian Prism 波纹、近场追光与像素伙伴适配到 DeepSeek Harness。许可与署名见 [GPL-3.0-only](../LICENSE)、[NOTICE](../NOTICE) 和 [第三方许可](../THIRD_PARTY_NOTICES.md)。完整源码与构建脚本位于 [项目仓库](https://github.com/Neflibata02/dsh-Obsidian-Prism)。
+本插件于 2026 年 12 月 3 日将 RMvdesi 的 Obsidian Prism 波纹、近场追光与像素伙伴适配到 DeepSeek Harness，并于 2026 年 12 月 20 日参考适配 [XiGuaOhh/codex-prism](https://github.com/XiGuaOhh/codex-prism)（`GPL-3.0-only`）的自由编队、差异化冬装、打字落雪与摆件自选设计。许可与署名见 [GPL-3.0-only](../LICENSE)、[NOTICE](../NOTICE) 和 [第三方许可](../THIRD_PARTY_NOTICES.md)。完整源码与构建脚本位于 [项目仓库](https://github.com/Neflibata02/dsh-Obsidian-Prism)。

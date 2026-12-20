@@ -60,6 +60,7 @@ notices are preserved in full in `THIRD_PARTY_NOTICES.md`:
     dictionary & DOM translation reference re-architected into pure CDP Channel 4 in `vendor/host-i18n/`
 
 Design & interaction inspiration is also gratefully credited to:
+  - XiGuaOhh/codex-prism (https://github.com/XiGuaOhh/codex-prism — GPL-3.0-only; custom companion squad UX, differentiated dynamic winter outfits, typing snow & desk ornament controls)
   - Nwflower/dsh-claude-style
   - Microqian2th/dsh-codex-effort-slider
   - mobius/dsh-performance-slider

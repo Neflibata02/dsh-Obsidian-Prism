@@ -301,10 +301,11 @@ ObsidianPrismDSH/
 衷心感谢以下开源项目与作者提供的视觉体系、物理交互引擎与设计灵感：
 
 1. **[RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)** — `GPL-3.0-only`（Smoked Obsidian 四套配色视觉语言、2D 浅水流体色散字符波纹、近场追光边框、切工水晶胶囊及五层叠塔多宠舞台核心源码与美术资产来源）。
-2. **[0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style)** — `MIT License`（基础配色框架、WebGL2 地平线/字符波纹矩阵与像素宠物底座灵感）。
-3. **[LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider](https://github.com/LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider)** — `MIT License`（模型菜单内嵌推理等级滑块交互设计参考）。
-4. **[wp3171216237/dsh-TUI](https://github.com/wp3171216237/dsh-TUI)** — `MIT License`（**Deepy** DeepSeek 蓝鲸像素桌宠轮廓配色与喷水动画设计参考）。
-5. **[Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style)** — Studio 极简排版、输入框边框结构与暖白浅色配色参考。
-6. **[Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)** — 星空能量轨道、刻度分档与阻尼滑动手感参考。
-7. **[mobius/dsh-performance-slider](https://github.com/mobius/dsh-performance-slider)** — 档位滑块交互与实时反馈设计参考。
-8. **[claudenoshujin/claude-web](https://github.com/claudenoshujin/claude-web)** (by `lulu`) — 桌面宠物叠塔微生态交互灵感。
+2. **[XiGuaOhh/codex-prism](https://github.com/XiGuaOhh/codex-prism)** — `GPL-3.0-only`（像素伙伴自由编队 1~4 只头像选择、拖拽排序/点名字设领队与从左到右站位交互设计，四宠差异化动态冬装像素设计 `winterDecor`，Web Animations API 轻量打字落雪以及桌面摆件自选参考与适配）。
+3. **[0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style)** — `MIT License`（基础配色框架、WebGL2 地平线/字符波纹矩阵与像素宠物底座灵感）。
+4. **[LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider](https://github.com/LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider)** — `MIT License`（模型菜单内嵌推理等级滑块交互设计参考）。
+5. **[wp3171216237/dsh-TUI](https://github.com/wp3171216237/dsh-TUI)** — `MIT License`（**Deepy** DeepSeek 蓝鲸像素桌宠轮廓配色与喷水动画设计参考）。
+6. **[Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style)** — Studio 极简排版、输入框边框结构与暖白浅色配色参考。
+7. **[Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)** — 星空能量轨道、刻度分档与阻尼滑动手感参考。
+8. **[mobius/dsh-performance-slider](https://github.com/mobius/dsh-performance-slider)** — 档位滑块交互与实时反馈设计参考。
+9. **[claudenoshujin/claude-web](https://github.com/claudenoshujin/claude-web)** (by `lulu`) — 桌面宠物叠塔微生态交互灵感。
