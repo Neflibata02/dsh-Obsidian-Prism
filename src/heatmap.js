@@ -91,6 +91,12 @@ const HEATMAP_CSS = `
   justify-content: flex-start;
 }
 
+/* DSH 0.4+ 账号问候语（HeroGreeting）自带 text-align: center，Studio 三段式布局下保持与卡片左缘对齐。 */
+.facet-hero-stage[data-facet-studio="1"] [data-slot="conversation.hero.headline"],
+.facet-hero-stage[data-facet-studio="1"] [data-slot="conversation.hero.headline"] * {
+  text-align: left;
+}
+
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) :is(button, a, [role="button"]) {
   pointer-events: auto;
 }

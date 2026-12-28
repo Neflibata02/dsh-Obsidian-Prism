@@ -2,7 +2,7 @@
 
 > 这份文件是给"下一个会话"看的。会话日志会消失，这里保留结论、源码依据和待办。
 
-最后更新：2026-12-20
+最后更新：2026-12-28
 
 ## 一、交付物
 
@@ -415,3 +415,26 @@ tool      = running && live !== null && live.hasRunningTool
 3. **验证结果（2026-12-20，隔离 DSH `0.3.0-rc.4` Web）**：
    - `npm run build`、`node --check client.js index.js session-manager.js`、`check-plugin-closure.mjs .`（6/6 通过）及引擎冬装/摆动/喷水单测全部通过；
    - 隔离 DSH Web 实机截图核对黑曜暗色与晶石浅色主题下 4 格头像卡、四套新冬装、从左到右站位同步、篝火摆件、小巧尺寸、唤醒打盹与打字落雪均生效；关闭像素伙伴并切回「跟随宿主」后 DOM、样式表、根属性与控制台均为 0 残留 / 0 报错。
+
+## 二十三、2026-12-28 v0.8.1 DeepSeek Harness `0.4.0-rc.1` 升级适配
+
+1. **宿主变更全量审计（对比 `0.3.0-rc.4` vs `/Applications/DeepSeek Harness.app` 内置 `0.4.0-rc.1`，388 → 395 个 `@deepseek-ai/*` 包）**：
+   - **`engines.dsh` 兼容门禁**：`dsh-app-boot/src/plugin-compatibility.ts` 对 `0.4.0-rc.1` 执行 semver 校验，原 `<0.4.0-0` 上限会直接拦阻加载。
+   - **非对话视图标记变更（`dsh-client-ui-conversation` / `dsh-client-ui-trajectory`）**：`0.4.0-rc.1` 移除了 `TrajectoryView`、`StatsView` 与 `ConversationRoot.module.css` 中的 `data-conversation-composer-overlay` 属性，输入框保持在底部显示，非对话视图以 `[data-slot="conversation.view"] > [data-slot-item][data-plugin]` 挂载（如 `@deepseek-ai/dsh-client-ui-trajectory`）。
+   - **原生会话删除与全文搜索索引（`dsh-workspace` / `dsh-session-persistence-jsonl` / `dsh-session-search-sqlite`）**：`0.4.0-rc.1` 在 `WorkspaceRegistry` 新增 `deleteSession(id)`（统一级联删除子孙 `subagent`/`side`、更新内存索引并触发 `session-persistence/flush`），`dsh-web-app` 默认启用 `dsh-session-search-sqlite`（`warmup: true`）且仅在 `session-persistence/flush` 事件上同步清理全文搜索索引；`dsh-session-persistence-sqlite` 暴露 `capabilities(): { delete: false }`。UI 侧 `dsh-client-ui-workspace` 尚未暴露删除入口，插件会话管理无冲突仍需保留；同时 `workspace/session-stop` 仅取消进行中轮次而不会关闭已打开会话，故活跃会话延迟删除（`pending.json`）机制仍不可替代。
+   - **首页与控件结构微调**：`dsh-client-ui-conversation` 新增 `conversation.hero.headline` 插槽（`HeroGreeting` 带 `.greeting { text-align: center }`）、`conversation.hero.workspace.mark`（`ExecHostMark`）以及包裹 `conversation.input.model` 的 `display: contents` 容器；`dsh-client-ui-model-selection` 新增 `teamMode` 与 `conversation.input.model.teamIcon`；`dsh-client-ui-chat` 移除 `ChatSnapshot.legacy`（独立 `tool-call` 节点判定继续有效）；`dsh-client-ui-settings-general` 改用兄弟 `::before` 顶分隔线（与 `.facet-group` 兼容）；`dsh-client-ui-plugin-manager` 全面重构为 `MyPluginsWorkspace` + `PluginDetailShell`；`dsh-client-ui-theme` 全部 `--dsw-*` token 名 0 变更（本插件全部 83 项 `--dsw-*` token 100% 命中），但 `DockKit`、`DropZone`、`Trajectory` 与新增 `dsh-client-ui-code-viewer` 大量消费了此前未覆盖的 3 项硬编码蓝色 token。
+2. **代码适配改动**：
+   - **`package.json`**：将 `engines.dsh` 扩展至 `>=0.2.2-rc.5 <0.5.0-0`（经 `0.4.0-rc.1` 真实 `evaluatePluginCompatibility` 核验，`0.2.2-rc.5`–`0.4.9` 通过，`0.2.2-rc.4` 与 `0.5.0-rc.1` 拦截）。
+   - **`session-manager.js`**：新增 DSH `0.4+` 原生删除通道（`supportsNativeDelete` / `removeNative` / `forgetPendingAll`），冷删优先调用 `ctx.workspaceRegistry.deleteSession(id)` 并在 `serializePending` 锁外执行以避免与 `workspace/session-unarchiving` 锁顺序死锁，为根会话及所有已删子孙会话补发 `api-session/removed` 并保持 `dsh-session-search-sqlite` 索引一致；在 `isUnsupportedPersistence` 中补充 `capabilities()?.delete === false` 判定；完整保留活跃会话延迟删除及 `0.2.x`–`0.3.x` JSONL 直删回退路径。
+   - **`src/glass.js`**：引入 `NON_CHAT_VIEW_SELECTOR`，同时匹配 `0.3.x` 的 `[data-conversation-composer-overlay]` 与 `0.4.0+` 的 `[data-slot="conversation.view"] > [data-slot-item][data-plugin]:not([data-plugin=""]):not([data-plugin="@deepseek-ai/dsh-client-ui-chat"])`，确保轨迹等非对话视图下继续隐藏对话弥散光、强化档点阵与底座径向辉光。
+   - **`src/heatmap.js`**：为 Studio 三段式布局补充 `[data-slot="conversation.hero.headline"]` 左对齐覆盖，防止 `0.4.0-rc.1` 新增的 `HeroGreeting`（`text-align: center`）与左对齐热力图/输入框错位。
+   - **`src/themes.js`**：为四套配色与四套强调色补齐 3 项新消费的蓝色 token 覆盖（`--dsw-alias-brand-primary-new-colorprimary-new-color`、`--dsw-alias-trajectory-accent`、`--dsw-alias-bg-document-selection`）。
+   - **`src/pet.js`**：更新 `chat?.legacy?.runningCalls` 兼容注释，标注 `0.4.0` 已移除 `ChatSnapshot.legacy`、以独立 `tool-call` 节点为准。
+3. **验证结果（2026-12-28，单测 + 隔离 DSH `0.4.0-rc.1` Web 实机回归）**：
+   - `npm run build`、`node --check client.js index.js session-manager.js`、`check-plugin-closure.mjs .`（6/6 通过）；单元测试核验全部 **83/83** `--dsw-*` token 命中 `0.4.0-rc.1` 主题表、原生 `deleteSession` 级联删除与并发 `workspace/session-unarchiving` 无死锁、`capabilities().delete === false` 拦截及延迟删除/重启清理。
+   - 将 `npm pack` 产出的 `dsh-obsidian-prism-0.8.0.tgz` 通过 `/Applications/DeepSeek Harness.app` 内置 `0.4.0-rc.1` CLI 装入干净隔离 Profile（开启 `dsh-experimental-forge-bundle`、`developerTools` 与本地推理测试模型，并写入 6 条合法 v4 会话日志含 `subagent`/`side`/`rewind`），实机与浏览器截图逐项核验：
+     - **首页与主题**：控制台 **0 报错**；首页 Studio 三段式布局左缘 0px 偏差（`469.296875 === 469.296875`），`heroGl: "webgl2"`、热力图正确计入 3 个主会话（排除 `subagent`/`side`、保留 `rewind`）、4 只像素伙伴正常渲染；雪石 + 鸢紫浅色主题实测 3 项新 token 实时同步（`#7C4DFF` / `rgba(124, 77, 255, 0.26)`）。
+     - **模型胶囊与星空滑轨**：`CrystalModelLabel` 在 `0.4.0-rc.1` 新容器（`display: contents`）下正常渲染触发胶囊且下拉项保持原生；`EffortSlider` 5 档（`Off`–`Xhigh`）键盘切换实时提交并将胶囊同步至 `data-effort-tier="max"` 与紫猫音符联动。
+     - **对话、会话面板与轨迹视图**：真实 v4 对话渲染正常；`1440×900` 停靠面板下 `::before` / `::after` 与 `[data-composer-seat]` 亚像素等宽（`867.609px` / `1153px`），`900×720` 浮层面板下像素伙伴自动降层至 `z-index: 8`；轨迹视图确认无旧 `data-conversation-composer-overlay` 属性、命中 `data-plugin="@deepseek-ai/dsh-client-ui-trajectory"`、`::before` / `::after` 均为 `display: none`。
+     - **会话管理与搜索索引同步**：删除前侧栏全文搜索命中 `demo-cold-1` 的 `PRISM_DELETE_SEARCH_SENTINEL`；右键点击原生「删除会话」确认后，磁盘同步移除 `demo-cold-1` 及子孙 `demo-cold-sub-1`，`dsh-session-search-sqlite` 索引自动清理对应行且再次搜索显示「无匹配会话」；删除已打开活跃会话 `demo-chat-1` 正常触发归档与 `pending.json` 延迟删除，在「设置 → 已归档会话」点击「取消删除」后恢复至侧栏并清空 `pending.json`。
+     - **新版插件详情页与热停用零残留**：`0.4.0-rc.1` `MyPluginsWorkspace` 与 `PluginDetailShell` 零兼容警告、`icon.svg`（36×36）/`preview.svg`（640×252）/`DETAIL.md` 渲染完整；热停用后 `bodyDswCount: 0`、`facetStyleCount: 0`、`facetDomCount: 0`、`--dsw-corner-shape` 还原 `superellipse(1.5)`、会话右键菜单无「删除会话」；热重新启用后 76 项 token、全部样式表、热力图、WebGL2 与 4 只像素伙伴完整恢复。

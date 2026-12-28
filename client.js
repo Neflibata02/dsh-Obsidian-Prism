@@ -7850,6 +7850,9 @@ var THEMES = [
       "--dsw-alias-label-caption": "#8A8A95",
       "--dsw-alias-label-dimmed": "#5C5C66",
       "--dsw-alias-brand-primary": "#3186FF",
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": "#3186FF",
+      "--dsw-alias-trajectory-accent": "#3186FF",
+      "--dsw-alias-bg-document-selection": "rgba(49, 134, 255, 0.34)",
       "--dsw-alias-label-primary-foreground": "#0F1115",
       "--dsw-alias-button-primary-hover": "#4B96FF",
       "--dsw-alias-button-info-fill": "#3186FF",
@@ -7925,6 +7928,9 @@ var THEMES = [
       "--dsw-alias-label-caption": "#8E887C",
       "--dsw-alias-label-dimmed": "#635E55",
       "--dsw-alias-brand-primary": "#D08A44",
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": "#D08A44",
+      "--dsw-alias-trajectory-accent": "#D08A44",
+      "--dsw-alias-bg-document-selection": "rgba(208, 138, 68, 0.34)",
       "--dsw-alias-label-primary-foreground": "#0F1115",
       "--dsw-alias-button-primary-hover": "#DC9A56",
       "--dsw-alias-button-info-fill": "#B9722E",
@@ -7999,6 +8005,9 @@ var THEMES = [
       "--dsw-alias-label-caption": "#5C6673",
       "--dsw-alias-label-dimmed": "#94A0B0",
       "--dsw-alias-brand-primary": "#256CE0",
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": "#256CE0",
+      "--dsw-alias-trajectory-accent": "#256CE0",
+      "--dsw-alias-bg-document-selection": "rgba(37, 108, 224, 0.28)",
       "--dsw-alias-label-primary-foreground": "#FFFFFF",
       "--dsw-alias-button-primary-hover": "#1D5BC4",
       "--dsw-alias-button-info-fill": "#256CE0",
@@ -8072,6 +8081,9 @@ var THEMES = [
       "--dsw-alias-label-caption": "#6A6255",
       "--dsw-alias-label-dimmed": "#9A9081",
       "--dsw-alias-brand-primary": "#A9631F",
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": "#A9631F",
+      "--dsw-alias-trajectory-accent": "#A9631F",
+      "--dsw-alias-bg-document-selection": "rgba(169, 99, 31, 0.26)",
       "--dsw-alias-label-primary-foreground": "#FFFFFF",
       "--dsw-alias-button-primary-hover": "#8F5319",
       "--dsw-alias-button-info-fill": "#A9631F",
@@ -8205,6 +8217,9 @@ var ACCENTS = [
     id: "cobalt",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-trajectory-accent": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-bg-document-selection": { light: "rgba(31, 111, 235, 0.28)", dark: "rgba(76, 155, 255, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#1F6FEB", dark: "#4C9BFF" },
       "--dsw-alias-button-primary-hover": { light: "#1A5FD0", dark: "#6AACFF" },
@@ -8221,6 +8236,9 @@ var ACCENTS = [
     id: "iris",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-trajectory-accent": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-bg-document-selection": { light: "rgba(124, 77, 255, 0.26)", dark: "rgba(167, 139, 250, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#7C4DFF", dark: "#A78BFA" },
       "--dsw-alias-button-primary-hover": { light: "#6A3DE6", dark: "#BCA5FF" },
@@ -8237,6 +8255,9 @@ var ACCENTS = [
     id: "amber",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-trajectory-accent": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-bg-document-selection": { light: "rgba(169, 99, 31, 0.26)", dark: "rgba(227, 166, 63, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#A9631F", dark: "#E3A63F" },
       "--dsw-alias-button-primary-hover": { light: "#8F5319", dark: "#F0B955" },
@@ -8253,6 +8274,9 @@ var ACCENTS = [
     id: "mono",
     tokens: {
       "--dsw-alias-brand-primary": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-trajectory-accent": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-bg-document-selection": { light: "rgba(74, 84, 98, 0.26)", dark: "rgba(196, 196, 206, 0.30)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
       "--dsw-alias-button-primary-fill": { light: "#4A5462", dark: "#C4C4CE" },
       "--dsw-alias-button-primary-hover": { light: "#3B4450", dark: "#D6D6DE" },
@@ -8314,6 +8338,7 @@ var ACTIVE_CHAT_SELECTOR = [
   ") [data-composer-card]"
 ].join("");
 var SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending])';
+var NON_CHAT_VIEW_SELECTOR = '[data-conversation-composer-overlay],[data-slot="conversation.view"] > [data-slot-item][data-plugin]:not([data-plugin=""]):not([data-plugin="@deepseek-ai/dsh-client-ui-chat"])';
 var MATERIALS = {
   standard: {
     menuOpacity: 93,
@@ -8461,12 +8486,12 @@ function buildGlassCss(theme, level) {
     // 杜绝右下角色块截断、竖向接缝及切换会话瞬间的宽光闪烁。
     `[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::before{right:${activeEndInset};background:radial-gradient(ellipse 64% 46% at 50% 104%,${coreGlow},transparent 72%),radial-gradient(ellipse 36% 34% at 68% 102%,${accentGlow},transparent 68%),radial-gradient(ellipse 36% 32% at 32% 106%,${secondaryGlow},transparent 70%)}`,
     '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"]):has([data-session-panel-moving])::before{transition:right 160ms cubic-bezier(0.4,0,0.2,1)}',
-    // 轨迹/统计等全铺数据视图（[data-conversation-composer-overlay]）自带独立底色与滚动表，隐去底层对话弥散光与点阵，
+    // 轨迹/统计等全铺数据视图自带独立底色与滚动表，隐去底层对话弥散光与点阵，
     // 避免数据表底部的 5px 滚动条留缝渗光或在表格上叠加突兀色块。
-    '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::before{display:none}',
+    `[data-conversation-region="chat"]:has(${NON_CHAT_VIEW_SELECTOR})::before{display:none}`,
     // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时使用与 active::before 同轴且在边缘前自然归零的底部辉光；
     // 在轨迹/统计覆盖视图下自动让出径向辉光，保留宿主原生干净渐隐遮罩。
-    `[data-conversation-region="chat"][data-content-phase="active"]:not(:has([data-conversation-composer-overlay])) [data-composer-seat][data-conversation-region="composer"]{background:radial-gradient(ellipse 64% 160% at 50% 120%,${seatCoreGlow},transparent 72%),radial-gradient(ellipse 36% 140% at 68% 118%,${seatAccentGlow},transparent 68%),radial-gradient(ellipse 36% 135% at 32% 122%,${seatSecondaryGlow},transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-base) 0%,transparent) 0px,color-mix(in srgb,var(--dsw-alias-bg-base) 92%,transparent) 36px,var(--dsw-alias-bg-base) 76px)}`
+    `[data-conversation-region="chat"][data-content-phase="active"]:not(:has(${NON_CHAT_VIEW_SELECTOR})) [data-composer-seat][data-conversation-region="composer"]{background:radial-gradient(ellipse 64% 160% at 50% 120%,${seatCoreGlow},transparent 72%),radial-gradient(ellipse 36% 140% at 68% 118%,${seatAccentGlow},transparent 68%),radial-gradient(ellipse 36% 135% at 32% 122%,${seatSecondaryGlow},transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-base) 0%,transparent) 0px,color-mix(in srgb,var(--dsw-alias-bg-base) 92%,transparent) 36px,var(--dsw-alias-bg-base) 76px)}`
   ];
   if (isStrong && material.dot[scheme] > 0) {
     const dotColor = mix(optics.dotTint, material.dot[scheme], "transparent");
@@ -8474,7 +8499,7 @@ function buildGlassCss(theme, level) {
       `[data-conversation-region="chat"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,${dotColor} 1px,transparent 0);background-size:18px 18px;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%);mask-image:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 26%,transparent 56%)}`,
       `[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"])::after{right:${activeEndInset};-webkit-mask-image:radial-gradient(ellipse 64% 58% at 50% 100%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 44%,transparent 72%);mask-image:radial-gradient(ellipse 64% 58% at 50% 100%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.42) 44%,transparent 72%)}`,
       '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"]):has([data-session-panel-moving])::after{transition:right 160ms cubic-bezier(0.4,0,0.2,1)}',
-      '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::after{display:none}'
+      `[data-conversation-region="chat"]:has(${NON_CHAT_VIEW_SELECTOR})::after{display:none}`
     );
   }
   rules.push(
@@ -12967,6 +12992,12 @@ var HEATMAP_CSS = `
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) > * > * {
   justify-content: flex-start;
+}
+
+/* DSH 0.4+ 账号问候语（HeroGreeting）自带 text-align: center，Studio 三段式布局下保持与卡片左缘对齐。 */
+.facet-hero-stage[data-facet-studio="1"] [data-slot="conversation.hero.headline"],
+.facet-hero-stage[data-facet-studio="1"] [data-slot="conversation.hero.headline"] * {
+  text-align: left;
 }
 
 .facet-hero-stage[data-facet-studio="1"] [data-composer-seat] :has(> [data-slot="conversation.composer.bar"]) > :first-child:not([data-slot="conversation.composer.bar"]) :is(button, a, [role="button"]) {

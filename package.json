@@ -1,11 +1,11 @@
 {
   "name": "dsh-obsidian-prism",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "type": "module",
   "license": "GPL-3.0-only",
   "description": "Four dark/light palettes, switchable accents, squircle corners, a starfield reasoning slider, and session management for the DeepSeek Harness Web GUI.",
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+    "dsh": ">=0.2.2-rc.5 <0.5.0-0"
   },
   "repository": {
     "type": "git",

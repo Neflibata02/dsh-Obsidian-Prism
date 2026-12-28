@@ -14,6 +14,9 @@ const ACTIVE_CHAT_SELECTOR = [
   ') [data-composer-card]',
 ].join('')
 const SENDING_CARD_SELECTOR = '[data-conversation-region="chat"] [data-composer-card]:has([data-sending])'
+// DSH 0.3 用 [data-conversation-composer-overlay] 标记轨迹/统计等全铺视图；
+// DSH 0.4+ 移除了该属性，非对话视图在 [data-slot="conversation.view"] 内挂载为非 ui-chat 的 [data-slot-item]。
+const NON_CHAT_VIEW_SELECTOR = '[data-conversation-composer-overlay],[data-slot="conversation.view"] > [data-slot-item][data-plugin]:not([data-plugin=""]):not([data-plugin="@deepseek-ai/dsh-client-ui-chat"])'
 
 const MATERIALS = {
   standard: {
@@ -197,13 +200,13 @@ export function buildGlassCss(theme, level) {
       + 'transition:right 160ms cubic-bezier(0.4,0,0.2,1)'
       + '}',
 
-    // 轨迹/统计等全铺数据视图（[data-conversation-composer-overlay]）自带独立底色与滚动表，隐去底层对话弥散光与点阵，
+    // 轨迹/统计等全铺数据视图自带独立底色与滚动表，隐去底层对话弥散光与点阵，
     // 避免数据表底部的 5px 滚动条留缝渗光或在表格上叠加突兀色块。
-    '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::before{display:none}',
+    `[data-conversation-region="chat"]:has(${NON_CHAT_VIEW_SELECTOR})::before{display:none}`,
 
     // 活跃对话态底部 composerSeat 保留顶部 36px 文本渐隐遮罩，同时使用与 active::before 同轴且在边缘前自然归零的底部辉光；
     // 在轨迹/统计覆盖视图下自动让出径向辉光，保留宿主原生干净渐隐遮罩。
-    '[data-conversation-region="chat"][data-content-phase="active"]:not(:has([data-conversation-composer-overlay])) [data-composer-seat][data-conversation-region="composer"]{'
+    `[data-conversation-region="chat"][data-content-phase="active"]:not(:has(${NON_CHAT_VIEW_SELECTOR})) [data-composer-seat][data-conversation-region="composer"]{`
       + `background:`
       + `radial-gradient(ellipse 64% 160% at 50% 120%,${seatCoreGlow},transparent 72%),`
       + `radial-gradient(ellipse 36% 140% at 68% 118%,${seatAccentGlow},transparent 68%),`
@@ -234,7 +237,7 @@ export function buildGlassCss(theme, level) {
       '[data-conversation-region="chat"]:is([data-content-phase="active"],[data-content-phase="settling"]):has([data-session-panel-moving])::after{'
         + 'transition:right 160ms cubic-bezier(0.4,0,0.2,1)'
         + '}',
-      '[data-conversation-region="chat"]:has([data-conversation-composer-overlay])::after{display:none}',
+      `[data-conversation-region="chat"]:has(${NON_CHAT_VIEW_SELECTOR})::after{display:none}`,
     )
   }
 

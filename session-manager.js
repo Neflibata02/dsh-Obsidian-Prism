@@ -54,9 +54,15 @@ function rememberPending(path, id) {
   })
 }
 
-async function forgetPending(path, id) {
+async function forgetPendingAll(path, sessionIds) {
+  const removeSet = new Set(sessionIds)
   const ids = await readPending(path)
-  if (ids.includes(id)) await writePending(path, ids.filter(item => item !== id))
+  const next = ids.filter(item => !removeSet.has(item))
+  if (next.length !== ids.length) await writePending(path, next)
+}
+
+async function forgetPending(path, id) {
+  await forgetPendingAll(path, [id])
 }
 
 function isLive(ctx, id) {
@@ -85,8 +91,45 @@ function jsonlLocation(location) {
 
 /** Reject opt-in SQLite persistence before open(id, 'write') can trigger legacy JSONL migration. */
 function isUnsupportedPersistence(persistence) {
+  if (typeof persistence?.capabilities === 'function' && persistence.capabilities()?.delete === false) {
+    return true
+  }
   const ctorName = persistence?.constructor?.name
   return ctorName === 'SqliteSessionPersistence' || typeof persistence?.compactStorage === 'function'
+}
+
+function supportsNativeDelete(ctx) {
+  return typeof ctx.workspaceRegistry?.deleteSession === 'function'
+}
+
+/**
+ * Delete a cold Session through DSH 0.4+'s native WorkspaceRegistry.deleteSession API.
+ * Keeps persistence caches, search indexes (session-search-sqlite), workspace accounts,
+ * and subagent/side descendants in sync. Must be called outside serializePending to
+ * avoid lock-order inversion with workspace/session-unarchiving.
+ */
+async function removeNative(ctx, id) {
+  if (isUnsupportedPersistence(ctx.sessionPersistence)) return { status: 'unknown-location' }
+  try {
+    const deletedIds = await ctx.workspaceRegistry.deleteSession(id)
+    return {
+      status: 'deleted',
+      deletedIds: Array.isArray(deletedIds) && deletedIds.length > 0 ? deletedIds : [id],
+    }
+  } catch (error) {
+    if (error?.name === 'WorkspaceUnknownSessionError') return { status: 'missing' }
+    if (error?.name === 'WorkspaceSessionDeleteUnsupportedError' || error?.code === 'SESSION_DELETE_UNSUPPORTED') {
+      return { status: 'unknown-location' }
+    }
+    if (error?.name === 'SessionAlreadyOwnedError' || error?.name === 'WorkspaceSessionReleaseTimeoutError') {
+      return { status: 'session-busy' }
+    }
+    if (error?.name === 'WorkspaceSessionDeleteOriginError' || error?.name === 'WorkspaceSessionDeleteFailedError') {
+      ctx.logger.error('Session Manager native delete failed for %s: %s', id, error)
+      return { status: 'delete-failed' }
+    }
+    throw error
+  }
 }
 
 /** Detach a single JSONL session directory while the caller still owns its write lease. */
@@ -162,6 +205,22 @@ async function handleDelete(ctx, path, request) {
   if (!isSessionId(id)) return json(400, { ok: false, code: 'bad-request' })
 
   try {
+    if (supportsNativeDelete(ctx)) {
+      if (isLive(ctx, id)) return await deferRemoval(ctx, path, id)
+      const outcome = await removeNative(ctx, id)
+      if (outcome.status === 'deleted') {
+        await serializePending(() => forgetPendingAll(path, outcome.deletedIds))
+        for (const removedId of outcome.deletedIds) ctx.emit('api-session/removed', removedId)
+        return json(200, { ok: true, deferred: false })
+      }
+      if (outcome.status === 'missing') {
+        await serializePending(() => forgetPending(path, id))
+        await forgetSession(ctx, id)
+        return json(200, { ok: true, deferred: false, missing: true })
+      }
+      return json(outcome.status === 'session-busy' ? 409 : 500, { ok: false, code: outcome.status })
+    }
+
     const status = await serializePending(async () => {
       if (isLive(ctx, id)) return 'live'
       const result = await removeStored(ctx, id)
@@ -181,9 +240,36 @@ async function handleDelete(ctx, path, request) {
 }
 
 async function purgePending(ctx, path, signal) {
+  const nativeDelete = supportsNativeDelete(ctx)
   for (const id of await readPending(path)) {
     if (signal.aborted) return
     try {
+      if (nativeDelete) {
+        const shouldDelete = await serializePending(async () => {
+          if (signal.aborted || isLive(ctx, id) || !(await readPending(path)).includes(id)) return false
+          // A legacy pending write may have survived a failed or interrupted archive.
+          if (!ctx.workspaceRegistry.archivedSessionIds.includes(id)) {
+            await forgetPending(path, id)
+            return false
+          }
+          return true
+        })
+        if (!shouldDelete || signal.aborted || isLive(ctx, id) || !ctx.workspaceRegistry.archivedSessionIds.includes(id)) {
+          continue
+        }
+        const outcome = await removeNative(ctx, id)
+        if (outcome.status === 'deleted') {
+          await serializePending(() => forgetPendingAll(path, outcome.deletedIds))
+          for (const removedId of outcome.deletedIds) ctx.emit('api-session/removed', removedId)
+        } else if (outcome.status === 'missing') {
+          await serializePending(() => forgetPending(path, id))
+          await forgetSession(ctx, id)
+        } else {
+          ctx.logger.warn('Session Manager will retry %s at the next Host start: %s', id, outcome.status)
+        }
+        continue
+      }
+
       const status = await serializePending(async () => {
         if (signal.aborted || isLive(ctx, id) || !(await readPending(path)).includes(id)) return
         // A legacy pending write may have survived a failed or interrupted archive.

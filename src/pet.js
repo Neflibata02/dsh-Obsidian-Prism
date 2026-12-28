@@ -168,6 +168,7 @@ function selectLiveState(chat) {
     if (nodes.some(node => node?.kind === 'tool-call' && node.data?.root && !('kind' in node.data.root))) {
       return 'tool'
     }
+    // DSH 0.4+ removed ChatSnapshot.legacy; retain optional fallback for 0.2.x–0.3.x hosts.
     if (Array.isArray(chat?.legacy?.runningCalls) && chat.legacy.runningCalls.length > 0) {
       return 'tool'
     }
