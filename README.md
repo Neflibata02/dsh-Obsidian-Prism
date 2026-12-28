@@ -165,7 +165,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-obsidian-prism">
-    <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/npm-downloads.png" width="100%" alt="dsh-obsidian-prism npm 官方下载量统计（2026-12-03 至 2026-12-17）" />
+    <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/npm-downloads.png" width="100%" alt="dsh-obsidian-prism npm 官方下载量统计（2026-12-03 至 2026-12-27，共 2,796 次下载）" />
   </a>
 </p>
 

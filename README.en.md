@@ -78,7 +78,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-obsidian-prism">
-    <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/npm-downloads.png" width="100%" alt="dsh-obsidian-prism npm download statistics (2026-12-03 to 2026-12-17)" />
+    <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/npm-downloads.png" width="100%" alt="dsh-obsidian-prism npm download statistics (2,796 downloads from 2026-12-03 to 2026-12-27)" />
   </a>
 </p>
 
