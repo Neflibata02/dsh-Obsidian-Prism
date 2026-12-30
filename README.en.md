@@ -18,7 +18,7 @@ Four palettes, a starfield reasoning slider, a fluid home screen, and pixel comp
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH demo showing the home screen, palettes, and companions" />
 
-<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.8.1 adapts to DeepSeek Harness <code>0.4.0-rc.1</code> (extends <code>engines.dsh</code> to <code>&lt;0.5.0-0</code>, uses native <code>workspaceRegistry.deleteSession</code> with <code>session-search-sqlite</code> sync, updates non-chat view backdrop selectors and Studio hero headline alignment, and maps 3 additional blue theme tokens). v0.8.0 adds custom 1–4 companion squads with live pixel portrait cards, drag/keyboard reordering and click-to-lead (matching left-to-right stage order while preserving model-camp handoffs), differentiated dynamic winter outfits (all/per-pet), independent typing snow, Small/Regular sizing, idle-nap toggle, mini-crabs toggle, and 11 selectable desk ornaments. v0.7.2 fixes the docked Session Panel bottom-right seam and layout/layering edge cases; v0.7.0 flattens the plugin to the repository root under <code>dsh-obsidian-prism</code>.</sub>
+<sub>Recorded in an isolated DeepSeek Harness Web profile running v0.4.1 with fictional workspaces and sessions. dsh-obsidian-prism v0.8.2 adapts to DeepSeek Harness <code>0.4.0-rc.2</code> (keeps <code>--dsw-specific-input-major</code> a pure color for <code>ComposerPresetNotice</code> SVG arrows while applying optical sheen directly on the composer card, adds Lexical <code>beforeinput</code> handling for companion typing reactions and snow, reserves hero <code>AgentPresetSeat</code> width, excludes <code>[data-context-menu]</code> from rim lighting, maps 3 new theme tokens, and honors future <code>capabilities().delete === true</code> backends). v0.8.1 adapts to DeepSeek Harness <code>0.4.0-rc.1</code> (extends <code>engines.dsh</code> to <code>&lt;0.5.0-0</code>, uses native <code>workspaceRegistry.deleteSession</code> with <code>session-search-sqlite</code> sync, updates non-chat view backdrop selectors and Studio hero headline alignment, and maps 3 additional blue theme tokens). v0.8.0 adds custom 1–4 companion squads with live pixel portrait cards, drag/keyboard reordering and click-to-lead (matching left-to-right stage order while preserving model-camp handoffs), differentiated dynamic winter outfits (all/per-pet), independent typing snow, Small/Regular sizing, idle-nap toggle, mini-crabs toggle, and 11 selectable desk ornaments. v0.7.2 fixes the docked Session Panel bottom-right seam and layout/layering edge cases; v0.7.0 flattens the plugin to the repository root under <code>dsh-obsidian-prism</code>.</sub>
 
 </div>
 
@@ -64,7 +64,7 @@ In v0.5.0, use the sidebar menu to delete a session, or go to **Settings → Arc
 
 ## Install
 
-The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.4.0-rc.1** (`engines.dsh: >=0.2.2-rc.5 <0.5.0-0`). Building from source requires Node.js 20 or later.
+The plugin runs through the DeepSeek Harness Cordis plugin system. The tested host is **DeepSeek Harness Web 0.4.0-rc.2** (`engines.dsh: >=0.2.2-rc.5 <0.5.0-0`). Building from source requires Node.js 20 or later.
 
 ### Install and update from npm
 
@@ -87,7 +87,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 In the DSH sidebar, open **Plugins → Add plugin** and paste this address.
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.8.1
+github:Neflibata02/dsh-Obsidian-Prism#v0.8.2
 ```
 
 Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at the repository root with no subdirectory path required.
@@ -95,7 +95,7 @@ Starting with `v0.7.0`, the plugin manifest and prebuilt client live directly at
 For a Web Profile, you can also install from the command line.
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.1
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.2
 ```
 
 ### Build and link the local plugin
@@ -119,7 +119,7 @@ From the repository root, pack and install into the Web Profile.
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.2.tgz"
 ```
 
 Manage the desktop Profile in the DeepSeek Harness desktop app. For an existing local link, follow the Profile instructions above.

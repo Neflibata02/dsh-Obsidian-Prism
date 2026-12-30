@@ -314,9 +314,20 @@ function measureHeroWorkspaceRow(chatEl, cardRect, baseTop) {
     }
   }
 
+  // 1b. 显式识别左侧官方插槽 conversation.hero.agentPreset（DSH 0.4+ 默认挂载于工作区按钮右侧），
+  //     避免长工作区名称把预设芯片推过卡片 62% 位置时被启发式规则误判为右侧控件。
+  const agentPresetSlot = rowEl.querySelector('[data-slot="conversation.hero.agentPreset"]')
+  if (agentPresetSlot) {
+    for (const { rect } of collectVisibleBoxes(agentPresetSlot)) {
+      if (!inRowBand(rect)) continue
+      if (rect.right > leftRightMost) leftRightMost = rect.right
+    }
+  }
+
   // 2. 扫描行内其余交互控件（左侧工作区/模式选择，以及旧版宿主可能不在 hero.options 内的右侧控件）。
   for (const ctrl of Array.from(rowEl.querySelectorAll(HERO_ROW_CONTROLS_SELECTOR))) {
     if (optionsSlot && optionsSlot.contains(ctrl)) continue
+    if (agentPresetSlot && agentPresetSlot.contains(ctrl)) continue
     const cr = ctrl.getBoundingClientRect()
     if (!inRowBand(cr)) continue
     if (cr.left - cardRect.left > cardRect.width * 0.62) {
@@ -611,19 +622,44 @@ export function createComposerMascotOverlay(React) {
         }
       }
 
+      let pendingInputRaf = 0
+      let lastInputHandledAt = 0
+      const handleComposerTyping = target => {
+        if (disposed || !target?.isConnected) return
+        const editor = target.closest('[data-composer-input]') || target
+        const text = typeof editor.value === 'string' ? editor.value : (editor.textContent || '')
+        rigRef.current?.onUserType?.(text)
+        spawnTypingSnow()
+      }
       const onInput = event => {
         if (event.isComposing) return
         const target = event.target
         if (!(target instanceof Element) || !target.closest('[data-composer-card]')) return
-        const text = typeof target.value === 'string' ? target.value : (target.textContent || '')
-        rigRef.current?.onUserType?.(text)
-        spawnTypingSnow()
+        if (event.type === 'beforeinput') {
+          const inputType = typeof event.inputType === 'string' ? event.inputType : ''
+          if (inputType === 'insertCompositionText' || inputType === 'insertFromComposition') return
+          if (inputType && !/^(insert|delete|history)/i.test(inputType)) return
+          // DSH 0.4+ 的 Lexical 编辑器会 preventDefault() 拦截 beforeinput 并自行更新 DOM，
+          // 导致普通键入不再触发 input 事件；延至下一帧读取提交后的文本与选区坐标。
+          lastInputHandledAt = performance.now()
+          if (pendingInputRaf) window.cancelAnimationFrame(pendingInputRaf)
+          pendingInputRaf = window.requestAnimationFrame(() => {
+            pendingInputRaf = 0
+            handleComposerTyping(target)
+          })
+          return
+        }
+        if (event.type === 'input' && performance.now() - lastInputHandledAt < 32) return
+        lastInputHandledAt = performance.now()
+        handleComposerTyping(target)
       }
       const onKeyDown = event => {
-        if (event.key !== 'Enter' || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
+        if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return
+        if (event.metaKey && event.ctrlKey) return
         const target = event.target
         if (!(target instanceof Element) || !target.closest('[data-composer-card]')) return
-        const text = (typeof target.value === 'string' ? target.value : (target.textContent || '')).trim()
+        const editor = target.closest('[data-composer-input]') || target
+        const text = (typeof editor.value === 'string' ? editor.value : (editor.textContent || '')).trim()
         if (!text) return
         if (text.startsWith('/')) {
           const cmd = text.slice(1).split(/\s+/)[0]
@@ -632,6 +668,7 @@ export function createComposerMascotOverlay(React) {
           rigRef.current?.notify?.('send')
         }
       }
+      chatEl?.addEventListener('beforeinput', onInput, true)
       chatEl?.addEventListener('input', onInput, true)
       chatEl?.addEventListener('compositionend', onInput, true)
       chatEl?.addEventListener('keydown', onKeyDown, true)
@@ -678,9 +715,11 @@ export function createComposerMascotOverlay(React) {
       return () => {
         disposed = true
         if (syncRaf) window.cancelAnimationFrame(syncRaf)
+        if (pendingInputRaf) window.cancelAnimationFrame(pendingInputRaf)
         ro?.disconnect()
         mo?.disconnect()
         observedScroller?.removeEventListener('scroll', onScroll)
+        chatEl?.removeEventListener('beforeinput', onInput, true)
         chatEl?.removeEventListener('input', onInput, true)
         chatEl?.removeEventListener('compositionend', onInput, true)
         chatEl?.removeEventListener('keydown', onKeyDown, true)

@@ -165,6 +165,7 @@ const CHROME_EXCLUDE_SELECTOR = [
   '[data-dockkit-float]',
   '[data-session-panel]',
   '[data-model-menu]',
+  '[data-context-menu]',
 ].join(', ')
 
 // 预计算 superellipse(2)（即 CSS corner-shape: squircle，|x|^4 + |y|^4 = 1）单位角点表，24 段亚像素贴合。

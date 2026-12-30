@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Architecture-Zero--CDP%20%C2%B7%20Native%20Slots-2563eb?style=flat-square" alt="Zero-CDP Native Slots" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-8b5cf6?style=flat-square" alt="License GPL-3.0" />
 </p>
-<p><sub><strong>v0.8.1</strong> 适配 DeepSeek Harness <code>0.4.0-rc.1</code>：放宽 <code>engines.dsh</code> 至 <code>&lt;0.5.0-0</code>，会话管理接入原生 <code>workspaceRegistry.deleteSession</code>（级联删子孙会话并同步清理 <code>session-search-sqlite</code> 全文搜索索引），修复轨迹等非对话视图背景遮罩与 Studio 首页标题左对齐，并补齐 3 项新增蓝色主题 token。<strong>v0.8.0</strong> 全面升级像素伙伴设置与装扮：新增 4 格像素头像多选自由编队（1~4 只）、拖拽排序与点击名字设领队（舞台从左到右严格对应出场顺序，切换模型阵营仍自动轮值带队）、四宠差异化动态冬装（全员总开关 + 单宠独立穿脱）、独立打字落雪、小巧/标准尺寸、空闲打盹开关与 11 款桌面摆件自选，并将迷你蟹拆为独立开关。<strong>v0.7.2</strong> 修复停靠会话面板展开时右下角弥散光与微点阵接缝，并一并修复浮层会话面板层叠、轨迹/统计视图背景遮罩、会话切换 <code>settling</code> 过渡隐藏、左侧会话树亮条作用域及右侧边栏追光屏蔽。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录。</sub></p>
+<p><sub><strong>v0.8.2</strong> 适配 DeepSeek Harness <code>0.4.0-rc.2</code>：保持 <code>--dsw-specific-input-major</code> 纯色语义以修复 <code>ComposerPresetNotice</code> 气泡箭头（将光学高光下沉至输入框卡片），为 Lexical 输入框补充 <code>beforeinput</code> 监听以修复像素伙伴打字唤醒与落雪，显式识别首页 <code>AgentPresetSeat</code> 左侧避让、右键菜单追光排除 <code>[data-context-menu]</code>，并补齐 3 项新增主题 token 与原生删除后端能力前向兼容。<strong>v0.8.1</strong> 适配 DeepSeek Harness <code>0.4.0-rc.1</code>：放宽 <code>engines.dsh</code> 至 <code>&lt;0.5.0-0</code>，会话管理接入原生 <code>workspaceRegistry.deleteSession</code>（级联删子孙会话并同步清理 <code>session-search-sqlite</code> 全文搜索索引），修复轨迹等非对话视图背景遮罩与 Studio 首页标题左对齐，并补齐 3 项新增蓝色主题 token。<strong>v0.8.0</strong> 全面升级像素伙伴设置与装扮：新增 4 格像素头像多选自由编队（1~4 只）、拖拽排序与点击名字设领队（舞台从左到右严格对应出场顺序，切换模型阵营仍自动轮值带队）、四宠差异化动态冬装（全员总开关 + 单宠独立穿脱）、独立打字落雪、小巧/标准尺寸、空闲打盹开关与 11 款桌面摆件自选，并将迷你蟹拆为独立开关。<strong>v0.7.2</strong> 修复停靠会话面板展开时右下角弥散光与微点阵接缝，并一并修复浮层会话面板层叠、轨迹/统计视图背景遮罩、会话切换 <code>settling</code> 过渡隐藏、左侧会话树亮条作用域及右侧边栏追光屏蔽。<strong>v0.7.0</strong> 将插件清单与运行产物扁平化至仓库根目录。</sub></p>
 
 <img src="https://raw.githubusercontent.com/Neflibata02/dsh-Obsidian-Prism/main/assets/screenshots/hero-dark.webp" width="100%" alt="Obsidian Prism for DSH v0.4.1 界面动态演示" />
 
@@ -35,7 +35,7 @@
 
 ## 亮点
 
-- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 69～71 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
+- **四套配色 + 系统深浅自动配对**：内置**黑曜**、**暖炭**两套深色与**晶石**、**雪石**两套浅色，支持「自动配对」在冷色系（黑曜 / 晶石）或暖色系（暖炭 / 雪石）之间随系统/宿主明暗无缝切换；完整覆盖 72～74 项宿主 `--dsw-*` token 与 macOS 弹层表面色，侧栏当前选中会话呈现品牌色垂直亮条。
 - **强调色层 + 全局 Squircle 连续圆角**：提供钴蓝、鸢紫、琥珀、石墨四套强调色（明暗双值均满足对比度约束）与紧凑 / 标准 / 圆润三档圆角；通过 `shell.overlay` 声明式覆盖宿主 `--dsw-corner-shape: squircle`（并保留宿主圆形/开关/药丸的 `corner-shape: round` 例外），在支持连续圆角的环境中将输入框、按钮、菜单、弹窗统一绘制为连续超椭圆曲线，旧浏览器自动沿用原有圆角。
 - **三档光学磨砂与近场光标追光边框**：激活任意 Obsidian Prism 配色即自动启用标准档（支持关闭 / 标准 / 强化切换）；提供弹出菜单毛玻璃高光、底部环境弥散光（强化档含淡出静态微点阵），以及零宿主 DOM 篡改的输入框 1px 四色光谱近场追光边（随指针局部滑移、实时联动像素伙伴轮廓光，空闲 1.8 秒释放显存）。
 - **切工水晶模型胶囊**：激活 Obsidian Prism 配色时动态挂入官方单槽 `conversation.input.model.label`，严格仅定制触发按钮（`trigger`）的切面微高光、Squircle 圆角自适应与推理档位微光；下拉菜单与模型选项行（`menu` / `option`）保持宿主原生纯净样式。
@@ -150,7 +150,7 @@
 
 ### 环境要求
 
-- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.4.0-rc.1` Web，兼容范围 `>=0.2.2-rc.5 <0.5.0-0`）
+- **DeepSeek Harness (DSH)** 桌面端或 Web 端（实机验收环境为 `DSH 0.4.0-rc.2` Web，兼容范围 `>=0.2.2-rc.5 <0.5.0-0`）
 - **Node.js >= 20**（仅在从源码重新构建或执行闭包自检时需要）
 
 ### 方式一：从 npm 安装和更新（推荐）
@@ -174,7 +174,7 @@ dsh plugin --profile web add dsh-obsidian-prism
 在 DSH 侧栏打开 **插件 → 添加插件**，粘贴这条安装地址。
 
 ```text
-github:Neflibata02/dsh-Obsidian-Prism#v0.8.1
+github:Neflibata02/dsh-Obsidian-Prism#v0.8.2
 ```
 
 `v0.7.0` 起插件清单与已构建客户端直接位于仓库根目录，无需额外子目录参数。
@@ -182,7 +182,7 @@ github:Neflibata02/dsh-Obsidian-Prism#v0.8.1
 Web Profile 也可以用命令行安装。
 
 ```bash
-dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.1
+dsh plugin --profile web add github:Neflibata02/dsh-Obsidian-Prism#v0.8.2
 ```
 
 ### 方式三：源码构建并链接到 DSH Profile
@@ -206,7 +206,7 @@ node .agents/skills/dsh-plugin-development/scripts/check-plugin-closure.mjs .
 
 ```bash
 npm pack
-dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.1.tgz"
+dsh plugin --profile web add "$PWD/dsh-obsidian-prism-0.8.2.tgz"
 ```
 
 桌面 Profile 由 DSH 桌面应用管理。可通过应用管理插件，或按上面的本地链接方式接入。启动或刷新 DSH 后，打开 **设置 (Settings) → 通用 (General) → 皮肤 (Skin)**。
@@ -268,7 +268,7 @@ ObsidianPrismDSH/
 ├── assets/screenshots/                  # 实机展示素材（不进发布包）
 ├── src/                                 # 插件客户端模块化源码（不进发布包）
 │   ├── index.js                         # Cordis 插件入口与官方插槽编排
-│   ├── themes.js                        # 四套配色（69～71 项 token）、光学参数、四套强调色、三档圆角与自动配对
+│   ├── themes.js                        # 四套配色（72～74 项 token）、光学参数、四套强调色、三档圆角与自动配对
 │   ├── glass.js                         # 三档光学磨砂、底部弥散光与侧栏选中会话亮条
 │   ├── crystal.js                       # 切工水晶模型触发胶囊（conversation.input.model.label）
 │   ├── reasoning.js                     # 模型菜单星空推理滑轨（conversation.input.model.options）

@@ -113,8 +113,10 @@ export function glassTokens(theme, level) {
     '--dsw-alias-menu-group-header-fill': menu,
     '--dsw-menu-surface-fill': litSurface(menu, material),
     '--dsw-menu-backdrop-filter': material.menuFilter,
-    // The composer consumes a background shorthand and retains its own elevation.
-    '--dsw-specific-input-major': litSurface(input, material),
+    // Keep --dsw-specific-input-major a pure <color> because DSH 0.4+ also consumes it
+    // as SVG fill/stroke (e.g. ComposerPresetNotice's arrow) and plain card surfaces;
+    // the composer's specular top hairline & ambient reflection live on [data-composer-card] below.
+    '--dsw-specific-input-major': input,
     // The host applies these tint and wash colors over native macOS sidebar vibrancy.
     '--dsw-specific-sidebar-tint': mix(base['--dsw-specific-sidebar-tint'], material.tintOpacity, 'transparent'),
     '--dsw-specific-sidebar-wash-top': mix(washTopColor, material.glow + 3, 'transparent'),
@@ -245,6 +247,7 @@ export function buildGlassCss(theme, level) {
   // 仅使用 ::before，避免与无工作区态 .cardWorkspaceTrigger::after 虚线框冲突。
   rules.push(
     '[data-conversation-region="chat"] [data-composer-card]{'
+      + `background:${litSurface('var(--dsw-specific-input-major)', material)};`
       + `-webkit-backdrop-filter:${material.cardBlur};backdrop-filter:${material.cardBlur};`
       + `box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),${depthShadow};`
       + 'transition:box-shadow 260ms ease'

@@ -89,10 +89,12 @@ function jsonlLocation(location) {
     && isAbsolute(location.path) && /\.jsonl(?:\.zstd)?$/u.test(location.path)
 }
 
-/** Reject opt-in SQLite persistence before open(id, 'write') can trigger legacy JSONL migration. */
-function isUnsupportedPersistence(persistence) {
-  if (typeof persistence?.capabilities === 'function' && persistence.capabilities()?.delete === false) {
-    return true
+/** Reject backends that cannot delete, and block SQLite on legacy non-native paths before open(id, 'write') can trigger JSONL migration. */
+function isUnsupportedPersistence(persistence, { native = false } = {}) {
+  if (typeof persistence?.capabilities === 'function') {
+    const canDelete = persistence.capabilities()?.delete
+    if (canDelete === false) return true
+    if (native && canDelete === true) return false
   }
   const ctorName = persistence?.constructor?.name
   return ctorName === 'SqliteSessionPersistence' || typeof persistence?.compactStorage === 'function'
@@ -109,7 +111,7 @@ function supportsNativeDelete(ctx) {
  * avoid lock-order inversion with workspace/session-unarchiving.
  */
 async function removeNative(ctx, id) {
-  if (isUnsupportedPersistence(ctx.sessionPersistence)) return { status: 'unknown-location' }
+  if (isUnsupportedPersistence(ctx.sessionPersistence, { native: true })) return { status: 'unknown-location' }
   try {
     const deletedIds = await ctx.workspaceRegistry.deleteSession(id)
     return {

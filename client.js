@@ -7845,12 +7845,15 @@ var THEMES = [
       "--dsw-alias-appearance-selected-border": "#545464",
       "--dsw-alias-label-primary": "#ECECF2",
       "--dsw-alias-label-primary-bluish": "#D7E6FF",
+      "--dsw-alias-label-deep-diving": "#6EA4F5",
+      "--dsw-alias-label-deep-diving-shimmer": "#B8D8FF",
       "--dsw-alias-label-secondary": "#A6A6B2",
       "--dsw-alias-label-tertiary": "#76767F",
       "--dsw-alias-label-caption": "#8A8A95",
       "--dsw-alias-label-dimmed": "#5C5C66",
       "--dsw-alias-brand-primary": "#3186FF",
       "--dsw-alias-brand-primary-new-colorprimary-new-color": "#3186FF",
+      "--dsw-alias-onboarding-accent": "#3186FF",
       "--dsw-alias-trajectory-accent": "#3186FF",
       "--dsw-alias-bg-document-selection": "rgba(49, 134, 255, 0.34)",
       "--dsw-alias-label-primary-foreground": "#0F1115",
@@ -7923,12 +7926,15 @@ var THEMES = [
       "--dsw-alias-appearance-selected-border": "#666257",
       "--dsw-alias-label-primary": "#F0EDE6",
       "--dsw-alias-label-primary-bluish": "#F5DEC2",
+      "--dsw-alias-label-deep-diving": "#CFA06E",
+      "--dsw-alias-label-deep-diving-shimmer": "#F7DAB2",
       "--dsw-alias-label-secondary": "#ADA79B",
       "--dsw-alias-label-tertiary": "#7C776D",
       "--dsw-alias-label-caption": "#8E887C",
       "--dsw-alias-label-dimmed": "#635E55",
       "--dsw-alias-brand-primary": "#D08A44",
       "--dsw-alias-brand-primary-new-colorprimary-new-color": "#D08A44",
+      "--dsw-alias-onboarding-accent": "#D08A44",
       "--dsw-alias-trajectory-accent": "#D08A44",
       "--dsw-alias-bg-document-selection": "rgba(208, 138, 68, 0.34)",
       "--dsw-alias-label-primary-foreground": "#0F1115",
@@ -8000,12 +8006,15 @@ var THEMES = [
       "--dsw-alias-appearance-selected-border": "#5B7394",
       "--dsw-alias-label-primary": "#14181F",
       "--dsw-alias-label-primary-bluish": "#17469B",
+      "--dsw-alias-label-deep-diving": "#1F52AD",
+      "--dsw-alias-label-deep-diving-shimmer": "#102B63",
       "--dsw-alias-label-secondary": "#4A5462",
       "--dsw-alias-label-tertiary": "#6E7887",
       "--dsw-alias-label-caption": "#5C6673",
       "--dsw-alias-label-dimmed": "#94A0B0",
       "--dsw-alias-brand-primary": "#256CE0",
       "--dsw-alias-brand-primary-new-colorprimary-new-color": "#256CE0",
+      "--dsw-alias-onboarding-accent": "#256CE0",
       "--dsw-alias-trajectory-accent": "#256CE0",
       "--dsw-alias-bg-document-selection": "rgba(37, 108, 224, 0.28)",
       "--dsw-alias-label-primary-foreground": "#FFFFFF",
@@ -8076,12 +8085,15 @@ var THEMES = [
       "--dsw-alias-appearance-selected-border": "#7A6B56",
       "--dsw-alias-label-primary": "#1B1813",
       "--dsw-alias-label-primary-bluish": "#6E3E11",
+      "--dsw-alias-label-deep-diving": "#8A4E16",
+      "--dsw-alias-label-deep-diving-shimmer": "#522C0A",
       "--dsw-alias-label-secondary": "#574F42",
       "--dsw-alias-label-tertiary": "#7B7263",
       "--dsw-alias-label-caption": "#6A6255",
       "--dsw-alias-label-dimmed": "#9A9081",
       "--dsw-alias-brand-primary": "#A9631F",
       "--dsw-alias-brand-primary-new-colorprimary-new-color": "#A9631F",
+      "--dsw-alias-onboarding-accent": "#A9631F",
       "--dsw-alias-trajectory-accent": "#A9631F",
       "--dsw-alias-bg-document-selection": "rgba(169, 99, 31, 0.26)",
       "--dsw-alias-label-primary-foreground": "#FFFFFF",
@@ -8218,6 +8230,7 @@ var ACCENTS = [
     tokens: {
       "--dsw-alias-brand-primary": { light: "#1F6FEB", dark: "#4C9BFF" },
       "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#1F6FEB", dark: "#4C9BFF" },
+      "--dsw-alias-onboarding-accent": { light: "#1F6FEB", dark: "#4C9BFF" },
       "--dsw-alias-trajectory-accent": { light: "#1F6FEB", dark: "#4C9BFF" },
       "--dsw-alias-bg-document-selection": { light: "rgba(31, 111, 235, 0.28)", dark: "rgba(76, 155, 255, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
@@ -8229,7 +8242,9 @@ var ACCENTS = [
       "--dsw-alias-toast-action": { light: "#1A5FD0", dark: "#63A8FF" },
       "--dsw-alias-state-business-primary": { light: "#1F6FEB", dark: "#4C9BFF" },
       "--dsw-alias-state-business-tertiary": { light: "#E3EEFF", dark: "rgba(76, 155, 255, 0.18)" },
-      "--dsw-alias-label-primary-bluish": { light: "#16469A", dark: "#D6E8FF" }
+      "--dsw-alias-label-primary-bluish": { light: "#16469A", dark: "#D6E8FF" },
+      "--dsw-alias-label-deep-diving": { light: "#1B52B5", dark: "#72AAFA" },
+      "--dsw-alias-label-deep-diving-shimmer": { light: "#0E2D6B", dark: "#BDDCFF" }
     }
   },
   {
@@ -8237,6 +8252,7 @@ var ACCENTS = [
     tokens: {
       "--dsw-alias-brand-primary": { light: "#7C4DFF", dark: "#A78BFA" },
       "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#7C4DFF", dark: "#A78BFA" },
+      "--dsw-alias-onboarding-accent": { light: "#7C4DFF", dark: "#A78BFA" },
       "--dsw-alias-trajectory-accent": { light: "#7C4DFF", dark: "#A78BFA" },
       "--dsw-alias-bg-document-selection": { light: "rgba(124, 77, 255, 0.26)", dark: "rgba(167, 139, 250, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
@@ -8248,7 +8264,9 @@ var ACCENTS = [
       "--dsw-alias-toast-action": { light: "#6A3DE6", dark: "#B79DFF" },
       "--dsw-alias-state-business-primary": { light: "#7C4DFF", dark: "#A78BFA" },
       "--dsw-alias-state-business-tertiary": { light: "#EFE9FF", dark: "rgba(167, 139, 250, 0.18)" },
-      "--dsw-alias-label-primary-bluish": { light: "#4E29B5", dark: "#E5DCFF" }
+      "--dsw-alias-label-primary-bluish": { light: "#4E29B5", dark: "#E5DCFF" },
+      "--dsw-alias-label-deep-diving": { light: "#5D35C7", dark: "#B39DF7" },
+      "--dsw-alias-label-deep-diving-shimmer": { light: "#351A7A", dark: "#E2D6FF" }
     }
   },
   {
@@ -8256,6 +8274,7 @@ var ACCENTS = [
     tokens: {
       "--dsw-alias-brand-primary": { light: "#A9631F", dark: "#E3A63F" },
       "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#A9631F", dark: "#E3A63F" },
+      "--dsw-alias-onboarding-accent": { light: "#A9631F", dark: "#E3A63F" },
       "--dsw-alias-trajectory-accent": { light: "#A9631F", dark: "#E3A63F" },
       "--dsw-alias-bg-document-selection": { light: "rgba(169, 99, 31, 0.26)", dark: "rgba(227, 166, 63, 0.34)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
@@ -8267,7 +8286,9 @@ var ACCENTS = [
       "--dsw-alias-toast-action": { light: "#945518", dark: "#ECB352" },
       "--dsw-alias-state-business-primary": { light: "#A9631F", dark: "#E3A63F" },
       "--dsw-alias-state-business-tertiary": { light: "#F5E7D2", dark: "rgba(227, 166, 63, 0.18)" },
-      "--dsw-alias-label-primary-bluish": { light: "#6E3E11", dark: "#FCE7C2" }
+      "--dsw-alias-label-primary-bluish": { light: "#6E3E11", dark: "#FCE7C2" },
+      "--dsw-alias-label-deep-diving": { light: "#8A4E16", dark: "#DFB062" },
+      "--dsw-alias-label-deep-diving-shimmer": { light: "#522C0A", dark: "#FCE1A6" }
     }
   },
   {
@@ -8275,6 +8296,7 @@ var ACCENTS = [
     tokens: {
       "--dsw-alias-brand-primary": { light: "#4A5462", dark: "#C4C4CE" },
       "--dsw-alias-brand-primary-new-colorprimary-new-color": { light: "#4A5462", dark: "#C4C4CE" },
+      "--dsw-alias-onboarding-accent": { light: "#4A5462", dark: "#C4C4CE" },
       "--dsw-alias-trajectory-accent": { light: "#4A5462", dark: "#C4C4CE" },
       "--dsw-alias-bg-document-selection": { light: "rgba(74, 84, 98, 0.26)", dark: "rgba(196, 196, 206, 0.30)" },
       "--dsw-alias-label-primary-foreground": { light: "#FFFFFF", dark: "#0F1115" },
@@ -8286,7 +8308,9 @@ var ACCENTS = [
       "--dsw-alias-toast-action": { light: "#3B4450", dark: "#D0D0DA" },
       "--dsw-alias-state-business-primary": { light: "#4A5462", dark: "#C4C4CE" },
       "--dsw-alias-state-business-tertiary": { light: "#E6E9EE", dark: "rgba(196, 196, 206, 0.15)" },
-      "--dsw-alias-label-primary-bluish": { light: "#28303B", dark: "#E6E6EE" }
+      "--dsw-alias-label-primary-bluish": { light: "#28303B", dark: "#E6E6EE" },
+      "--dsw-alias-label-deep-diving": { light: "#3A4350", dark: "#B6B6C4" },
+      "--dsw-alias-label-deep-diving-shimmer": { light: "#181E27", dark: "#E8E8F0" }
     }
   }
 ];
@@ -8429,8 +8453,10 @@ function glassTokens(theme, level) {
     "--dsw-alias-menu-group-header-fill": menu,
     "--dsw-menu-surface-fill": litSurface(menu, material),
     "--dsw-menu-backdrop-filter": material.menuFilter,
-    // The composer consumes a background shorthand and retains its own elevation.
-    "--dsw-specific-input-major": litSurface(input, material),
+    // Keep --dsw-specific-input-major a pure <color> because DSH 0.4+ also consumes it
+    // as SVG fill/stroke (e.g. ComposerPresetNotice's arrow) and plain card surfaces;
+    // the composer's specular top hairline & ambient reflection live on [data-composer-card] below.
+    "--dsw-specific-input-major": input,
     // The host applies these tint and wash colors over native macOS sidebar vibrancy.
     "--dsw-specific-sidebar-tint": mix(base["--dsw-specific-sidebar-tint"], material.tintOpacity, "transparent"),
     "--dsw-specific-sidebar-wash-top": mix(washTopColor, material.glow + 3, "transparent"),
@@ -8503,7 +8529,7 @@ function buildGlassCss(theme, level) {
     );
   }
   rules.push(
-    `[data-conversation-region="chat"] [data-composer-card]{-webkit-backdrop-filter:${material.cardBlur};backdrop-filter:${material.cardBlur};box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),${depthShadow};transition:box-shadow 260ms ease}`,
+    `[data-conversation-region="chat"] [data-composer-card]{background:${litSurface("var(--dsw-specific-input-major)", material)};-webkit-backdrop-filter:${material.cardBlur};backdrop-filter:${material.cardBlur};box-shadow:inset 0 1px 0 0 ${innerTop},inset 0 -1px 0 0 ${optics.innerBottom},var(--dsw-elevation-soft),${depthShadow};transition:box-shadow 260ms ease}`,
     `[data-conversation-region="chat"] [data-composer-card]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(180deg,${rimTop} 0%,${optics.rimMid} 42%,${optics.rimBottom} 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:${material.restRimOpacity};transition:opacity 260ms ease}`,
     // 近场追光画布就绪时适度收敛常态静态边亮度，凸显光标滑过时的局部光谱折射。
     `[data-conversation-region="chat"]:has(.facet-rim-canvas) [data-composer-card]:not(:focus-within)::before{opacity:${Math.max(0.42, material.restRimOpacity - 0.34).toFixed(2)}}`,
@@ -10985,8 +11011,16 @@ function measureHeroWorkspaceRow(chatEl, cardRect, baseTop) {
       rightOptionsTop = rightOptionsTop === null ? rect.top : Math.min(rightOptionsTop, rect.top);
     }
   }
+  const agentPresetSlot = rowEl.querySelector('[data-slot="conversation.hero.agentPreset"]');
+  if (agentPresetSlot) {
+    for (const { rect } of collectVisibleBoxes(agentPresetSlot)) {
+      if (!inRowBand(rect)) continue;
+      if (rect.right > leftRightMost) leftRightMost = rect.right;
+    }
+  }
   for (const ctrl of Array.from(rowEl.querySelectorAll(HERO_ROW_CONTROLS_SELECTOR))) {
     if (optionsSlot && optionsSlot.contains(ctrl)) continue;
+    if (agentPresetSlot && agentPresetSlot.contains(ctrl)) continue;
     const cr = ctrl.getBoundingClientRect();
     if (!inRowBand(cr)) continue;
     if (cr.left - cardRect.left > cardRect.width * 0.62) {
@@ -11239,19 +11273,42 @@ function createComposerMascotOverlay(React3) {
           }
         }
       };
+      let pendingInputRaf = 0;
+      let lastInputHandledAt = 0;
+      const handleComposerTyping = (target) => {
+        if (disposed || !target?.isConnected) return;
+        const editor = target.closest("[data-composer-input]") || target;
+        const text = typeof editor.value === "string" ? editor.value : editor.textContent || "";
+        rigRef.current?.onUserType?.(text);
+        spawnTypingSnow();
+      };
       const onInput = (event) => {
         if (event.isComposing) return;
         const target = event.target;
         if (!(target instanceof Element) || !target.closest("[data-composer-card]")) return;
-        const text = typeof target.value === "string" ? target.value : target.textContent || "";
-        rigRef.current?.onUserType?.(text);
-        spawnTypingSnow();
+        if (event.type === "beforeinput") {
+          const inputType = typeof event.inputType === "string" ? event.inputType : "";
+          if (inputType === "insertCompositionText" || inputType === "insertFromComposition") return;
+          if (inputType && !/^(insert|delete|history)/i.test(inputType)) return;
+          lastInputHandledAt = performance.now();
+          if (pendingInputRaf) window.cancelAnimationFrame(pendingInputRaf);
+          pendingInputRaf = window.requestAnimationFrame(() => {
+            pendingInputRaf = 0;
+            handleComposerTyping(target);
+          });
+          return;
+        }
+        if (event.type === "input" && performance.now() - lastInputHandledAt < 32) return;
+        lastInputHandledAt = performance.now();
+        handleComposerTyping(target);
       };
       const onKeyDown = (event) => {
-        if (event.key !== "Enter" || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+        if (event.key !== "Enter" || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+        if (event.metaKey && event.ctrlKey) return;
         const target = event.target;
         if (!(target instanceof Element) || !target.closest("[data-composer-card]")) return;
-        const text = (typeof target.value === "string" ? target.value : target.textContent || "").trim();
+        const editor = target.closest("[data-composer-input]") || target;
+        const text = (typeof editor.value === "string" ? editor.value : editor.textContent || "").trim();
         if (!text) return;
         if (text.startsWith("/")) {
           const cmd = text.slice(1).split(/\s+/)[0];
@@ -11260,6 +11317,7 @@ function createComposerMascotOverlay(React3) {
           rigRef.current?.notify?.("send");
         }
       };
+      chatEl?.addEventListener("beforeinput", onInput, true);
       chatEl?.addEventListener("input", onInput, true);
       chatEl?.addEventListener("compositionend", onInput, true);
       chatEl?.addEventListener("keydown", onKeyDown, true);
@@ -11299,9 +11357,11 @@ function createComposerMascotOverlay(React3) {
       return () => {
         disposed = true;
         if (syncRaf) window.cancelAnimationFrame(syncRaf);
+        if (pendingInputRaf) window.cancelAnimationFrame(pendingInputRaf);
         ro?.disconnect();
         mo?.disconnect();
         observedScroller?.removeEventListener("scroll", onScroll);
+        chatEl?.removeEventListener("beforeinput", onInput, true);
         chatEl?.removeEventListener("input", onInput, true);
         chatEl?.removeEventListener("compositionend", onInput, true);
         chatEl?.removeEventListener("keydown", onKeyDown, true);
@@ -12208,7 +12268,8 @@ var CHROME_EXCLUDE_SELECTOR = [
   "[data-dockkit-pane]",
   "[data-dockkit-float]",
   "[data-session-panel]",
-  "[data-model-menu]"
+  "[data-model-menu]",
+  "[data-context-menu]"
 ].join(", ");
 var SQUIRCLE_STEPS = 24;
 var SQUIRCLE_UV = Array.from({ length: SQUIRCLE_STEPS + 1 }, (_, i) => {
